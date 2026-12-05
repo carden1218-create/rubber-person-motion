@@ -20682,17 +20682,27 @@ void main() {
     }
   }
 
-  // _entry_tabs_pink_v85.js
+  // _entry_tabs_pink_v87.js
+  var params = new URLSearchParams(window.location.search);
+  var rawView = (params.get("view") || "front").toLowerCase();
+  var initialView = rawView === "side" ? "side" : "front";
   var container = document.getElementById("canvas-container");
   var scene = new Scene();
   scene.background = new Color(15921645);
+  var CAMERA_DISTANCE = 5.15;
+  var CAMERA_TARGET_Y = 1.25;
+  var CAMERA_POS_Y = 1.298;
   var camera = new PerspectiveCamera(
     36,
     window.innerWidth / window.innerHeight,
     0.05,
     50
   );
-  camera.position.set(0, 0.988, 4.86);
+  if (initialView === "side") {
+    camera.position.set(CAMERA_DISTANCE, CAMERA_POS_Y, 0);
+  } else {
+    camera.position.set(0, CAMERA_POS_Y, CAMERA_DISTANCE);
+  }
   var renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -20700,7 +20710,7 @@ void main() {
   renderer.toneMapping = NoToneMapping;
   container.appendChild(renderer.domElement);
   var controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, 0.94, 0);
+  controls.target.set(0, CAMERA_TARGET_Y, 0);
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;
   controls.minDistance = 0.9;
@@ -21492,6 +21502,11 @@ void main() {
     const u = MathUtils.clamp(x, 0, 1);
     return u * u * u * (u * (u * 6 - 15) + 10);
   }
+  function smoothPulse(x, start, peak, end) {
+    if (x <= start || x >= end) return 0;
+    if (x < peak) return smootherstep2((x - start) / (peak - start));
+    return smootherstep2((end - x) / (end - peak));
+  }
   function raisedCos(angle, power = 2) {
     return Math.pow(0.5 + 0.5 * Math.cos(angle), power);
   }
@@ -21844,10 +21859,99 @@ void main() {
         out.flightHeight = 0.112 * smootherstep2(rawFlight);
         return out;
       }
+    },
+    {
+      id: "jump",
+      label: "\u8DF3\u8DC3",
+      period: 1.44,
+      sample(t, out) {
+        resetPoseToNeutral(out);
+        const period = 1.44;
+        const u = (t % period + period) % period / period;
+        const crouch = smoothPulse(u, 0.02, 0.2, 0.29);
+        const launch = smoothPulse(u, 0.21, 0.28, 0.39);
+        const airEnv = smoothPulse(u, 0.27, 0.46, 0.65);
+        const land = smoothPulse(u, 0.63, 0.73, 0.87);
+        const headLand = smoothPulse(u, 0.66, 0.77, 0.9);
+        const recEnv = smoothPulse(u, 0.74, 0.86, 0.99);
+        const airStart = 0.27;
+        const airEnd = 0.65;
+        const airU = MathUtils.clamp((u - airStart) / (airEnd - airStart), 0, 1);
+        const inAir = u > airStart && u < airEnd;
+        const parabola = inAir ? 4 * airU * (1 - airU) : 0;
+        const flightArc = parabola * (1.22 - 0.22 * parabola);
+        out.flightHeight = 0.33 * flightArc;
+        const airWobble1 = Math.sin(airU * Math.PI * 2.4);
+        const airWobble2 = Math.sin(airU * Math.PI * 2.4 - 0.75);
+        const airWobble3 = Math.sin(airU * Math.PI * 2.4 - 1.4);
+        const recPhase = MathUtils.clamp((u - 0.74) / 0.25, 0, 1) * Math.PI * 2;
+        const recWave = Math.sin(recPhase);
+        const recLag1 = Math.sin(recPhase - 0.62);
+        const recLag2 = Math.sin(recPhase - 1.2);
+        out.waistPos[0] = 0.014 * crouch + 0.022 * airEnv * airWobble1 + 0.036 * recEnv * recWave;
+        out.waistPos[1] = basePose.waistY;
+        out.waistPos[2] = -0.024 * crouch + 0.012 * launch + 0.02 * land;
+        out.rot.waist[0] = 0.22 * crouch - 0.08 * launch + 0.06 * airEnv + 0.26 * land + 0.035 * recEnv * Math.cos(recPhase);
+        out.rot.waist[1] = 0.04 * crouch + 0.09 * airEnv * airWobble1 - 0.05 * recEnv * recWave;
+        out.rot.waist[2] = -0.025 * crouch - 0.055 * airEnv * airWobble1 - 0.052 * recEnv * recWave;
+        out.rot.chest[0] = 0.18 * crouch - 0.1 * launch + 0.05 * airEnv + 0.24 * land + 0.045 * recEnv * Math.cos(recPhase - 0.5);
+        out.rot.chest[1] = -0.03 * crouch - 0.11 * airEnv * airWobble2 + 0.06 * recEnv * recLag1;
+        out.rot.chest[2] = -0.03 * crouch - 0.075 * airEnv * airWobble2 - 0.078 * recEnv * recLag1;
+        out.rot.neck[0] = -0.14 * crouch + 0.08 * launch - 0.04 * airEnv + 0.12 * headLand - 0.03 * recEnv * Math.cos(recPhase - 0.9);
+        out.rot.neck[1] = 0.05 * airEnv * airWobble2 - 0.03 * recEnv * recLag1;
+        out.rot.neck[2] = 0.02 * crouch + 0.045 * airEnv * airWobble2 + 0.042 * recEnv * recLag1 - 0.055 * recEnv * recLag2;
+        out.rot.head[0] = -0.12 * crouch + 0.12 * launch - 0.05 * airEnv + 0.085 * airEnv * airWobble2 + 0.18 * headLand + 0.04 * recEnv * Math.cos(recPhase - 1.2);
+        out.rot.head[1] = 0.06 * airEnv * airWobble3 - 0.04 * recEnv * recLag2;
+        out.rot.head[2] = 0.035 * crouch + 0.105 * airEnv * airWobble3 - 0.095 * recEnv * recLag2;
+        const airMask = smootherstep2((u - 0.23) / 0.05) * smootherstep2((0.67 - u) / 0.05);
+        const groundFlat = 1 - airMask;
+        const thighBase = -0.76 * crouch + 0.08 * launch - 0.34 * airEnv - 0.82 * land;
+        const shinBase = 1.1 * crouch - 0.02 * launch + 0.56 * airEnv + 1.16 * land;
+        const recKneeL = Math.max(0, 0.035 * recEnv + 0.022 * recEnv * recWave);
+        const recKneeR = Math.max(0, 0.035 * recEnv - 0.022 * recEnv * recWave);
+        const thighLX = thighBase - 0.18 * airEnv * airWobble1 - 0.06 * airEnv - 0.5 * recKneeL;
+        const thighRX = thighBase + 0.18 * airEnv * airWobble1 + 0.05 * airEnv - 0.5 * recKneeR;
+        const shinLX = smoothMinFloor(shinBase + 0.22 * airEnv * airWobble2 + recKneeL, 0.04, 0.03);
+        const shinRX = smoothMinFloor(shinBase - 0.22 * airEnv * airWobble2 + recKneeR, 0.04, 0.03);
+        const legSplay = 0.042 * crouch + 0.072 * airEnv + 0.048 * land;
+        const thighLZ = legSplay - out.rot.waist[2] * (0.85 * groundFlat + 0.25 * airMask) + 0.04 * airEnv * airWobble1;
+        const thighRZ = -legSplay - out.rot.waist[2] * (0.85 * groundFlat + 0.25 * airMask) + 0.04 * airEnv * airWobble1;
+        const totalPitchL = out.rot.waist[0] + thighLX + shinLX;
+        const totalPitchR = out.rot.waist[0] + thighRX + shinRX;
+        const airFootLX = 0.34 * launch + 0.26 * airEnv + 0.14 * airEnv * airWobble3;
+        const airFootRX = 0.34 * launch + 0.26 * airEnv - 0.14 * airEnv * airWobble3;
+        out.rot.thighL[0] = thighLX;
+        out.rot.thighL[2] = thighLZ;
+        out.rot.shinL[0] = shinLX;
+        out.rot.footL[0] = -totalPitchL * groundFlat + airFootLX * airMask;
+        out.rot.footL[1] = basePose.footLY;
+        out.rot.footL[2] = -(out.rot.waist[2] + thighLZ) * groundFlat;
+        out.rot.thighR[0] = thighRX;
+        out.rot.thighR[2] = thighRZ;
+        out.rot.shinR[0] = shinRX;
+        out.rot.footR[0] = -totalPitchR * groundFlat + airFootRX * airMask;
+        out.rot.footR[1] = basePose.footRY;
+        out.rot.footR[2] = -(out.rot.waist[2] + thighRZ) * groundFlat;
+        const armBack = 0.76 * crouch;
+        const armFlingX = -1.08 * launch - 0.88 * airEnv - 0.36 * land;
+        const armOutZ = 0.16 * crouch + 0.44 * launch + 0.62 * airEnv + 0.32 * land + 0.12 * recEnv;
+        out.rot.upperArmL[0] = basePose.upperArmLX + armBack + armFlingX + 0.22 * airEnv * airWobble1 - 0.08 * recEnv * recLag1;
+        out.rot.upperArmL[2] = basePose.upperArmLZ + armOutZ + 0.2 * airEnv * airWobble1 + 0.15 * recEnv * recLag1;
+        out.rot.forearmL[0] = basePose.forearmLX - 0.26 * crouch - 0.4 * launch - 0.48 * airEnv + 0.24 * airEnv * airWobble2 - 0.44 * land - 0.1 * recEnv;
+        out.rot.forearmL[2] = 0.16 * airEnv * airWobble2 + 0.14 * recEnv * recLag2;
+        out.rot.handL[0] = 0.16 * crouch + 0.22 * airEnv * airWobble3 - 0.12 * land;
+        out.rot.handL[2] = 0.2 * airEnv * airWobble3 + 0.16 * recEnv * recLag2;
+        out.rot.upperArmR[0] = basePose.upperArmRX + armBack + armFlingX - 0.22 * airEnv * airWobble1 + 0.08 * recEnv * recLag1;
+        out.rot.upperArmR[2] = basePose.upperArmRZ - armOutZ + 0.2 * airEnv * airWobble1 + 0.15 * recEnv * recLag1;
+        out.rot.forearmR[0] = basePose.forearmRX - 0.26 * crouch - 0.4 * launch - 0.48 * airEnv - 0.24 * airEnv * airWobble2 - 0.44 * land - 0.1 * recEnv;
+        out.rot.forearmR[2] = 0.16 * airEnv * airWobble2 + 0.14 * recEnv * recLag2;
+        out.rot.handR[0] = 0.16 * crouch - 0.22 * airEnv * airWobble3 - 0.12 * land;
+        out.rot.handR[2] = 0.2 * airEnv * airWobble3 + 0.16 * recEnv * recLag2;
+        return out;
+      }
     }
   ];
   var MOTION_MAP = new Map(MOTION_LIBRARY.map((m) => [m.id, m]));
-  var params = new URLSearchParams(window.location.search);
   var rawMode = (params.get("mode") || "idle").toLowerCase();
   var currentModeId = MOTION_MAP.has(rawMode) ? rawMode : "idle";
   var parsedTime = parseFloat(params.get("t"));
@@ -21904,7 +22008,8 @@ void main() {
         prevModeTime = currentModeTime;
         useSnapshotFrom = false;
       }
-      if (oldMotion && newMotion && oldMotion.period && newMotion.period) {
+      const canPhaseMatch = oldMotion && newMotion && oldMotion.period && newMotion.period && oldMotion.id !== "jump" && newMotion.id !== "jump";
+      if (canPhaseMatch) {
         const normPhase = (currentModeTime % oldMotion.period + oldMotion.period) % oldMotion.period / oldMotion.period;
         currentModeTime = normPhase * newMotion.period;
       } else if (newMotion && newMotion.period) {
