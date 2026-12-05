@@ -3,60 +3,107 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>粉色多边形小人 - 动作库</title>
+  <title>多边形小人 - 捏脸与动作库</title>
   <style>
+    :root {
+      --bg: #f2f1ed;
+      --panel-bg: rgba(255, 254, 251, 0.88);
+      --panel-border: rgba(206, 200, 188, 0.85);
+      --text-main: #242220;
+      --text-sub: #6b665e;
+      --accent: #e7617c;
+      --accent-dark: #d24766;
+      --accent-soft: rgba(231, 97, 124, 0.14);
+      --shadow-lg: 0 18px 42px rgba(42, 36, 30, 0.12), 0 2px 8px rgba(42, 36, 30, 0.06);
+      --shadow-sm: 0 2px 8px rgba(42, 36, 30, 0.06);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
+
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #f2f1ed;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
-      color: #1f1f1f;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      color: var(--text-main);
       user-select: none;
+      -webkit-font-smoothing: antialiased;
     }
+
     #canvas-container {
       width: 100%;
       height: 100%;
       position: relative;
+      touch-action: none;
     }
+
+    /* ---------------- Action Library Toolbar ---------------- */
     #toolbar {
       position: fixed;
       top: 18px;
       left: 20px;
+      right: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    #toolbar.hidden {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .toolbar-left,
+    .toolbar-right {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      z-index: 20;
+      pointer-events: auto;
     }
+
     #motion-buttons {
       display: flex;
       align-items: center;
       gap: 6px;
     }
+
     .motion-btn {
       appearance: none;
       border: 1px solid #cfccc4;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       color: #1f1f1f;
       font-size: 14px;
       font-weight: 500;
       letter-spacing: 0.04em;
       padding: 6px 14px;
-      border-radius: 8px;
+      border-radius: 10px;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-      backdrop-filter: blur(6px);
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+      backdrop-filter: blur(8px);
     }
+
     .motion-btn:hover {
       background: #ffffff;
       border-color: #9e9a90;
     }
+
+    .motion-btn:active {
+      transform: scale(0.97);
+    }
+
     .motion-btn.active {
       background: #e6e3da;
       border-color: #3a3834;
@@ -64,27 +111,31 @@
       font-weight: 600;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
+
     #speed-control {
       display: flex;
       align-items: center;
       gap: 8px;
       padding: 5px 12px;
       border: 1px solid #cfccc4;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.86);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.88);
       color: #1f1f1f;
       font-size: 13px;
-      backdrop-filter: blur(6px);
+      backdrop-filter: blur(8px);
     }
+
     #speed-control label {
       font-weight: 500;
       white-space: nowrap;
     }
+
     #speed-slider {
       width: 104px;
       accent-color: #3a3834;
       cursor: pointer;
     }
+
     #speed-value {
       min-width: 40px;
       text-align: right;
@@ -92,28 +143,593 @@
       font-weight: 600;
       color: #1f1f1f;
     }
+
+    #name-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid #d8d4cb;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    #name-badge-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    #back-to-creator-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #cfccc4;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    #back-to-creator-btn:hover {
+      background: #ffffff;
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    #back-to-creator-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ---------------- Creator Panel ---------------- */
+    #creator-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      transition: opacity 0.25s ease;
+    }
+
+    #creator-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #creator-title-float {
+      position: fixed;
+      top: 22px;
+      left: 26px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    #creator-live-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #2b2825;
+      padding-left: 4px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    #creator-panel {
+      position: fixed;
+      top: 50%;
+      right: 22px;
+      transform: translateY(-50%);
+      width: 316px;
+      max-height: calc(100vh - 44px);
+      overflow-y: auto;
+      pointer-events: auto;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(150, 142, 130, 0.35) transparent;
+    }
+
+    #creator-panel::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    #creator-panel::-webkit-scrollbar-thumb {
+      background: rgba(150, 142, 130, 0.35);
+      border-radius: 999px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed rgba(185, 178, 166, 0.55);
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--text-main);
+    }
+
+    .panel-subtitle {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    .control-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #46423c;
+      letter-spacing: 0.02em;
+    }
+
+    .section-value {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      font-variant-numeric: tabular-nums;
+      background: var(--accent-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    /* Color Swatches */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .color-swatch {
+      appearance: none;
+      position: relative;
+      height: 36px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.09), inset 0 -3px 0 rgba(0, 0, 0, 0.1);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .color-swatch:hover {
+      transform: translateY(-1px) scale(1.03);
+    }
+
+    .color-swatch:active {
+      transform: scale(0.96);
+    }
+
+    .color-swatch.active {
+      border-color: #2b2825;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #2b2825, 0 4px 10px rgba(0, 0, 0, 0.14);
+      transform: scale(1.03);
+    }
+
+    .color-swatch .swatch-check {
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      width: 15px;
+      height: 15px;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.28));
+    }
+
+    .color-swatch.active .swatch-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Eye Style Cards */
+    .eye-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .eye-option {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 4px 6px;
+      border-radius: 13px;
+      border: 1.5px solid #dfd9ce;
+      background: rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      color: #46423c;
+      font-size: 11px;
+      font-weight: 600;
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+    }
+
+    .eye-option:hover {
+      border-color: #b8b0a2;
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .eye-option:active {
+      transform: scale(0.97);
+    }
+
+    .eye-option.active {
+      border-color: var(--accent);
+      background: #ffffff;
+      color: var(--accent-dark);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .eye-preview-svg {
+      width: 46px;
+      height: 22px;
+      display: block;
+    }
+
+    /* Sliders */
+    .sliders-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(246, 243, 237, 0.72);
+      border: 1px solid rgba(215, 209, 198, 0.7);
+      border-radius: 15px;
+      padding: 11px 12px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .cute-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #ded9cf;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .cute-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .cute-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .cute-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    /* Name Input */
+    #name-input {
+      width: 100%;
+      border: 1.5px solid #dad4c8;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 8px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      user-select: text;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #name-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    #name-input::placeholder {
+      color: #a39c92;
+      font-weight: 400;
+    }
+
+    /* Action Buttons */
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .soft-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid #dad4c8;
+      background: rgba(255, 255, 255, 0.92);
+      color: #3c3833;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .soft-btn:hover {
+      background: #ffffff;
+      border-color: #b7afa2;
+    }
+
+    .soft-btn:active {
+      transform: scale(0.97);
+    }
+
+    #start-btn {
+      appearance: none;
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      box-shadow: 0 6px 16px var(--accent-soft), 0 2px 4px rgba(0, 0, 0, 0.12);
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #start-btn:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    #start-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
     #hint-label {
       position: fixed;
       bottom: 18px;
       left: 24px;
       font-size: 12px;
-      color: #555555;
+      color: #5c574f;
       pointer-events: none;
-      z-index: 10;
+      z-index: 15;
+    }
+
+    /* Responsive narrow viewport */
+    @media (max-width: 720px) {
+      #creator-title-float {
+        top: 14px;
+        left: 16px;
+      }
+
+      #creator-live-name {
+        font-size: 18px;
+      }
+
+      #creator-panel {
+        top: auto;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        transform: none;
+        width: auto;
+        max-height: 48vh;
+        border-radius: 20px;
+        padding: 14px 14px 12px;
+        gap: 11px;
+      }
+
+      #hint-label {
+        bottom: auto;
+        top: 16px;
+        left: auto;
+        right: 16px;
+      }
     }
   </style>
   </head>
 <body>
   <div id="canvas-container"></div>
-  <div id="toolbar">
-    <div id="motion-buttons" role="group" aria-label="动作库"></div>
-    <div id="speed-control">
-      <label for="speed-slider">速度</label>
-      <input id="speed-slider" type="range" min="0.25" max="3" step="0.05" value="1" />
-      <span id="speed-value">1.00×</span>
+
+  <!-- Action Library Toolbar -->
+  <div id="toolbar" class="hidden">
+    <div class="toolbar-left">
+      <div id="motion-buttons" role="group" aria-label="动作库"></div>
+      <div id="speed-control">
+        <label for="speed-slider">速度</label>
+        <input id="speed-slider" type="range" min="0.25" max="3" step="0.05" value="1" />
+        <span id="speed-value">1.00×</span>
+      </div>
+    </div>
+    <div class="toolbar-right">
+      <div id="name-badge">
+        <span id="name-badge-dot"></span>
+        <span id="name-badge-text">软骨小人</span>
+      </div>
+      <button id="back-to-creator-btn" type="button" title="返回捏脸界面">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+        </svg>
+        <span>重新捏脸</span>
+      </button>
     </div>
   </div>
-  <div id="hint-label">左键拖动旋转 · 滚轮缩放 · 右键平移</div>
+
+  <!-- Character Creator Overlay -->
+  <div id="creator-overlay">
+    <div id="creator-title-float">
+      <div class="brand-pill">
+        <span class="brand-dot" id="brand-dot"></span>
+        <span>开局捏脸</span>
+      </div>
+      <div id="creator-live-name">软骨小人</div>
+    </div>
+
+    <aside id="creator-panel" aria-label="捏脸选项面板">
+      <div class="panel-header">
+        <span class="panel-title">定制你的小人</span>
+        <span class="panel-subtitle">拖动小人可旋转预览</span>
+      </div>
+
+      <div class="control-section">
+        <div class="section-label-row">
+          <span>身体颜色</span>
+          <span class="section-value" id="color-label">草莓粉</span>
+        </div>
+        <div class="color-grid" id="color-swatches" role="radiogroup" aria-label="身体颜色"></div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-label-row">
+          <span>眼睛样式</span>
+          <span class="section-value" id="eye-label">经典大眼</span>
+        </div>
+        <div class="eye-grid" id="eye-options" role="radiogroup" aria-label="眼睛样式"></div>
+      </div>
+
+      <div class="sliders-group">
+        <div class="slider-item">
+          <div class="section-label-row">
+            <label for="head-slider">头大小</label>
+            <span class="section-value" id="head-value">100%</span>
+          </div>
+          <input id="head-slider" class="cute-range" type="range" min="0.88" max="1.15" step="0.01" value="1" />
+        </div>
+
+        <div class="slider-item">
+          <div class="section-label-row">
+            <label for="height-slider">身高</label>
+            <span class="section-value" id="height-value">100%</span>
+          </div>
+          <input id="height-slider" class="cute-range" type="range" min="0.88" max="1.14" step="0.01" value="1" />
+        </div>
+
+        <div class="slider-item">
+          <div class="section-label-row">
+            <label for="thick-slider">胖瘦</label>
+            <span class="section-value" id="thick-value">100%</span>
+          </div>
+          <input id="thick-slider" class="cute-range" type="range" min="0.82" max="1.22" step="0.01" value="1" />
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-label-row">
+          <label for="name-input">名字</label>
+        </div>
+        <input id="name-input" type="text" maxlength="16" placeholder="给小人起个名字…" value="软骨小人" autocomplete="off" />
+      </div>
+
+      <div class="secondary-actions">
+        <button id="random-btn" class="soft-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+            <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"></circle>
+            <circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"></circle>
+            <circle cx="12" cy="12" r="1.3" fill="currentColor"></circle>
+            <circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"></circle>
+            <circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"></circle>
+          </svg>
+          <span>随机</span>
+        </button>
+        <button id="reset-btn" class="soft-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>重置</span>
+        </button>
+      </div>
+
+      <button id="start-btn" type="button">开始</button>
+    </aside>
+  </div>
+
+  <div id="hint-label">左键拖动旋转 · 滚轮缩放</div>
 
   <script>
 (() => {
@@ -20682,41 +21298,11 @@ void main() {
     }
   }
 
-  // _entry_tabs_pink_v87.js
+  // _entry_tabs_pink_v88_creator.js
   var params = new URLSearchParams(window.location.search);
   var rawView = (params.get("view") || "front").toLowerCase();
   var initialView = rawView === "side" ? "side" : "front";
-  var container = document.getElementById("canvas-container");
-  var scene = new Scene();
-  scene.background = new Color(15921645);
-  var CAMERA_DISTANCE = 5.15;
-  var CAMERA_TARGET_Y = 1.25;
-  var CAMERA_POS_Y = 1.298;
-  var camera = new PerspectiveCamera(
-    36,
-    window.innerWidth / window.innerHeight,
-    0.05,
-    50
-  );
-  if (initialView === "side") {
-    camera.position.set(CAMERA_DISTANCE, CAMERA_POS_Y, 0);
-  } else {
-    camera.position.set(0, CAMERA_POS_Y, CAMERA_DISTANCE);
-  }
-  var renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.outputColorSpace = SRGBColorSpace;
-  renderer.toneMapping = NoToneMapping;
-  container.appendChild(renderer.domElement);
-  var controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, CAMERA_TARGET_Y, 0);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.07;
-  controls.minDistance = 0.9;
-  controls.maxDistance = 7;
-  controls.maxPolarAngle = Math.PI * 0.92;
-  controls.update();
+  var STORAGE_KEY = "rubberPersonCreator_v88";
   var PINK_PALETTE = [
     new Color(15834029),
     new Color(15635108),
@@ -20726,6 +21312,378 @@ void main() {
     new Color(14360411),
     new Color(13113938)
   ];
+  var COLOR_PRESETS = [
+    {
+      id: "pink",
+      label: "\u8349\u8393\u7C89",
+      accent: "#e7617c",
+      accentDark: "#cf385e",
+      swatchLight: "#f3a1b2",
+      swatchDark: "#e63a6d",
+      palette: PINK_PALETTE
+    },
+    {
+      id: "sky",
+      label: "\u6674\u7A7A\u84DD",
+      accent: "#4aa3e6",
+      accentDark: "#267bc7",
+      swatchLight: "#9cd8f7",
+      swatchDark: "#2c84d6",
+      palette: [
+        new Color(10148085),
+        new Color(8702962),
+        new Color(7126509),
+        new Color(5022692),
+        new Color(2983382),
+        new Color(2060226),
+        new Color(1596072)
+      ]
+    },
+    {
+      id: "mint",
+      label: "\u8584\u8377\u7EFF",
+      accent: "#3fba94",
+      accentDark: "#1f8f6d",
+      swatchLight: "#9ce8cc",
+      swatchDark: "#28a680",
+      palette: [
+        new Color(10283212),
+        new Color(8839104),
+        new Color(7197873),
+        new Color(4767384),
+        new Color(2795650),
+        new Color(1938031),
+        new Color(1473116)
+      ]
+    },
+    {
+      id: "lemon",
+      label: "\u5976\u6CB9\u9EC4",
+      accent: "#e8a825",
+      accentDark: "#c97e12",
+      swatchLight: "#fce38a",
+      swatchDark: "#eb9b23",
+      palette: [
+        new Color(16573322),
+        new Color(16439411),
+        new Color(16239449),
+        new Color(15906108),
+        new Color(15440675),
+        new Color(14451993),
+        new Color(13070354)
+      ]
+    },
+    {
+      id: "lavender",
+      label: "\u9999\u828B\u7D2B",
+      accent: "#9468db",
+      accentDark: "#6e3dbb",
+      swatchLight: "#cbb3f5",
+      swatchDark: "#824ecf",
+      palette: [
+        new Color(13349877),
+        new Color(12492784),
+        new Color(11504360),
+        new Color(10054876),
+        new Color(8605391),
+        new Color(7355323),
+        new Color(6106531)
+      ]
+    },
+    {
+      id: "peach",
+      label: "\u871C\u6843\u6A58",
+      accent: "#ef774e",
+      accentDark: "#cf4825",
+      swatchLight: "#fbb899",
+      swatchDark: "#e75d37",
+      palette: [
+        new Color(16496793),
+        new Color(16361604),
+        new Color(16160366),
+        new Color(15759953),
+        new Color(15162679),
+        new Color(13912872),
+        new Color(12336158)
+      ]
+    },
+    {
+      id: "matcha",
+      label: "\u9752\u679C\u7EFF",
+      accent: "#76bc42",
+      accentDark: "#4d9221",
+      swatchLight: "#bbe68c",
+      swatchDark: "#61ab2e",
+      palette: [
+        new Color(12314252),
+        new Color(11197816),
+        new Color(9818464),
+        new Color(8110149),
+        new Color(6400814),
+        new Color(5150242),
+        new Color(4095769)
+      ]
+    },
+    {
+      id: "milk",
+      label: "\u4E91\u6735\u767D",
+      accent: "#8f877b",
+      accentDark: "#6b6459",
+      swatchLight: "#faf8f5",
+      swatchDark: "#c4bcb0",
+      palette: [
+        new Color(16447733),
+        new Color(15986922),
+        new Color(15394269),
+        new Color(14472907),
+        new Color(13288118),
+        new Color(12103586),
+        new Color(10721932)
+      ]
+    }
+  ];
+  var COLOR_PRESET_MAP = new Map(COLOR_PRESETS.map((p) => [p.id, p]));
+  var EYE_STYLES = [
+    {
+      id: "classic",
+      label: "\u7ECF\u5178\u5927\u773C",
+      svg: `<svg class="eye-preview-svg" viewBox="0 0 46 22"><circle cx="14" cy="11" r="8.5" fill="#fff" stroke="#d5cfc4" stroke-width="1.2"/><circle cx="14.6" cy="11" r="4.1" fill="#3a508c"/><circle cx="32" cy="11" r="8.5" fill="#fff" stroke="#d5cfc4" stroke-width="1.2"/><circle cx="31.4" cy="11" r="4.1" fill="#3a508c"/></svg>`
+    },
+    {
+      id: "googly",
+      label: "\u5446\u840C\u659C\u89C6",
+      svg: `<svg class="eye-preview-svg" viewBox="0 0 46 22"><circle cx="14" cy="10.2" r="9" fill="#fff" stroke="#d5cfc4" stroke-width="1.2"/><circle cx="11.5" cy="8.2" r="3.6" fill="#3a508c"/><circle cx="32.5" cy="12" r="7.5" fill="#fff" stroke="#d5cfc4" stroke-width="1.2"/><circle cx="34.4" cy="13.8" r="3.3" fill="#3a508c"/></svg>`
+    },
+    {
+      id: "wide",
+      label: "\u60CA\u5446\u8C46\u773C",
+      svg: `<svg class="eye-preview-svg" viewBox="0 0 46 22"><circle cx="13.5" cy="11" r="9.2" fill="#fff" stroke="#d5cfc4" stroke-width="1.2"/><circle cx="13.8" cy="11" r="2.6" fill="#3a508c"/><circle cx="32.5" cy="11" r="9.2" fill="#fff" stroke="#d5cfc4" stroke-width="1.2"/><circle cx="32.2" cy="11" r="2.6" fill="#3a508c"/></svg>`
+    },
+    {
+      id: "sleepy",
+      label: "\u534A\u7741\u56F0\u56F0",
+      svg: `<svg class="eye-preview-svg" viewBox="0 0 46 22"><circle cx="14" cy="11.5" r="8.2" fill="#fff" stroke="#d5cfc4" stroke-width="1.2"/><circle cx="14.5" cy="13" r="3.8" fill="#3a508c"/><path d="M5.5 11.2 A8.5 8.5 0 0 1 22.5 11.2 Z" fill="var(--accent)"/><circle cx="32" cy="11.5" r="8.2" fill="#fff" stroke="#d5cfc4" stroke-width="1.2"/><circle cx="31.5" cy="13" r="3.8" fill="#3a508c"/><path d="M23.5 11.2 A8.5 8.5 0 0 1 40.5 11.2 Z" fill="var(--accent)"/></svg>`
+    },
+    {
+      id: "sparkle",
+      label: "\u661F\u661F\u4EAE\u773C",
+      svg: `<svg class="eye-preview-svg" viewBox="0 0 46 22"><circle cx="14" cy="11" r="8.6" fill="#fff" stroke="#d5cfc4" stroke-width="1.2"/><circle cx="14.5" cy="11" r="4.8" fill="#3a508c"/><circle cx="12.7" cy="9.2" r="1.5" fill="#fff"/><circle cx="32" cy="11" r="8.6" fill="#fff" stroke="#d5cfc4" stroke-width="1.2"/><circle cx="31.5" cy="11" r="4.8" fill="#3a508c"/><circle cx="29.7" cy="9.2" r="1.5" fill="#fff"/></svg>`
+    },
+    {
+      id: "crosseyed",
+      label: "\u6597\u9E21\u773C",
+      svg: `<svg class="eye-preview-svg" viewBox="0 0 46 22"><circle cx="14" cy="11" r="8.5" fill="#fff" stroke="#d5cfc4" stroke-width="1.2"/><circle cx="17.8" cy="11.4" r="3.8" fill="#3a508c"/><circle cx="32" cy="11" r="8.5" fill="#fff" stroke="#d5cfc4" stroke-width="1.2"/><circle cx="28.2" cy="11.4" r="3.8" fill="#3a508c"/></svg>`
+    }
+  ];
+  var EYE_STYLE_MAP = new Map(EYE_STYLES.map((s) => [s.id, s]));
+  var RANDOM_NAMES = [
+    "\u8F6F\u9AA8\u5C0F\u4EBA",
+    "\u679C\u51BB\u8C46",
+    "\u8F6F\u7CD6\u541B",
+    "\u8E66\u8E66\u7403",
+    "\u7CEF\u7C73\u56E2",
+    "\u68C9\u82B1\u7CD6",
+    "\u5E03\u4E01\u4ED4",
+    "\u5F39\u5F39\u4EBA",
+    "\u6CE1\u6CE1\u7CD6",
+    "\u6447\u6447\u4E50",
+    "\u5976\u51BB\u5B9D",
+    "\u6B6A\u6B6A\u5934",
+    "\u5C0F\u5446\u74DC",
+    "QQ\u7CD6",
+    "\u56E2\u5B50\u541B"
+  ];
+  var DEFAULT_APPEARANCE = {
+    color: "pink",
+    head: 1,
+    height: 1,
+    thick: 1,
+    eyes: "classic",
+    name: "\u8F6F\u9AA8\u5C0F\u4EBA"
+  };
+  var APPEARANCE_LIMITS = {
+    head: { min: 0.88, max: 1.15 },
+    height: { min: 0.88, max: 1.14 },
+    thick: { min: 0.82, max: 1.22 }
+  };
+  function normalizeHexColor(str) {
+    if (typeof str !== "string") return null;
+    const trimmed = str.trim().replace(/^#/, "");
+    if (/^[0-9a-fA-F]{6}$/.test(trimmed)) {
+      return "#" + trimmed.toLowerCase();
+    }
+    if (/^[0-9a-fA-F]{3}$/.test(trimmed)) {
+      return "#" + trimmed.split("").map((c) => c + c).join("").toLowerCase();
+    }
+    return null;
+  }
+  function buildPaletteFromHex(hex) {
+    const base = new Color(hex);
+    const hsl = { h: 0, s: 0, l: 0 };
+    base.getHSL(hsl);
+    const stops = [
+      { dl: 0.14, ds: -0.06, dh: -0.012 },
+      { dl: 0.1, ds: -0.04, dh: -8e-3 },
+      { dl: 0.05, ds: -0.02, dh: -4e-3 },
+      { dl: 0, ds: 0, dh: 0 },
+      { dl: -0.07, ds: 0.06, dh: 8e-3 },
+      { dl: -0.14, ds: 0.08, dh: 0.014 },
+      { dl: -0.2, ds: 0.08, dh: 0.018 }
+    ];
+    return stops.map((st) => {
+      const c = new Color();
+      const h = (hsl.h + st.dh + 1) % 1;
+      const s = MathUtils.clamp(hsl.s + st.ds, 0.05, 0.98);
+      const l = MathUtils.clamp(hsl.l + st.dl, 0.14, 0.94);
+      c.setHSL(h, s, l);
+      return c;
+    });
+  }
+  function resolvePalette(colorValue) {
+    if (COLOR_PRESET_MAP.has(colorValue)) {
+      const preset = COLOR_PRESET_MAP.get(colorValue);
+      return {
+        palette: preset.palette,
+        label: preset.label,
+        accent: preset.accent,
+        accentDark: preset.accentDark
+      };
+    }
+    const hex = normalizeHexColor(colorValue);
+    if (hex) {
+      const pal = buildPaletteFromHex(hex);
+      return {
+        palette: pal,
+        label: hex.toUpperCase(),
+        accent: "#" + pal[3].getHexString(),
+        accentDark: "#" + pal[5].getHexString()
+      };
+    }
+    const fallback = COLOR_PRESET_MAP.get("pink");
+    return {
+      palette: fallback.palette,
+      label: fallback.label,
+      accent: fallback.accent,
+      accentDark: fallback.accentDark
+    };
+  }
+  function sanitizeAppearance(input, base = DEFAULT_APPEARANCE) {
+    const out = { ...base };
+    if (!input || typeof input !== "object") return out;
+    if (typeof input.color === "string") {
+      const key = input.color.trim().toLowerCase();
+      if (COLOR_PRESET_MAP.has(key)) {
+        out.color = key;
+      } else {
+        const hex = normalizeHexColor(key);
+        if (hex) out.color = hex;
+      }
+    }
+    if (input.head !== void 0) {
+      const v = Number(input.head);
+      if (Number.isFinite(v)) {
+        out.head = Math.round(MathUtils.clamp(v, APPEARANCE_LIMITS.head.min, APPEARANCE_LIMITS.head.max) * 100) / 100;
+      }
+    }
+    if (input.height !== void 0) {
+      const v = Number(input.height);
+      if (Number.isFinite(v)) {
+        out.height = Math.round(MathUtils.clamp(v, APPEARANCE_LIMITS.height.min, APPEARANCE_LIMITS.height.max) * 100) / 100;
+      }
+    }
+    if (input.thick !== void 0) {
+      const v = Number(input.thick);
+      if (Number.isFinite(v)) {
+        out.thick = Math.round(MathUtils.clamp(v, APPEARANCE_LIMITS.thick.min, APPEARANCE_LIMITS.thick.max) * 100) / 100;
+      }
+    }
+    if (typeof input.eyes === "string") {
+      const key = input.eyes.trim().toLowerCase();
+      if (EYE_STYLE_MAP.has(key)) out.eyes = key;
+    }
+    if (typeof input.name === "string") {
+      out.name = input.name.trim().slice(0, 16);
+    }
+    return out;
+  }
+  function loadStoredAppearance() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      return sanitizeAppearance(JSON.parse(raw), DEFAULT_APPEARANCE);
+    } catch {
+      return null;
+    }
+  }
+  function saveAppearanceToStorage(cfg) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    } catch {
+    }
+  }
+  var forceReset = params.get("reset") === "1" || params.get("reset") === "true";
+  var appearance = forceReset ? { ...DEFAULT_APPEARANCE } : loadStoredAppearance() || { ...DEFAULT_APPEARANCE };
+  var urlOverrides = {};
+  if (params.has("color")) urlOverrides.color = params.get("color");
+  if (params.has("head")) urlOverrides.head = params.get("head");
+  if (params.has("height")) urlOverrides.height = params.get("height");
+  if (params.has("thick")) urlOverrides.thick = params.get("thick");
+  if (params.has("eyes")) urlOverrides.eyes = params.get("eyes");
+  if (params.has("name")) urlOverrides.name = params.get("name");
+  appearance = sanitizeAppearance(urlOverrides, appearance);
+  var rawCreatorParam = params.get("creator");
+  var isCreatorOpen = rawCreatorParam === null ? true : !(rawCreatorParam === "0" || rawCreatorParam.toLowerCase() === "false");
+  var container = document.getElementById("canvas-container");
+  var scene = new Scene();
+  scene.background = new Color(15921645);
+  var BASE_CAMERA_DISTANCE = 5.15;
+  var BASE_CAMERA_TARGET_Y = 1.25;
+  var BASE_CAMERA_POS_Y = 1.298;
+  var CREATOR_CAMERA_DISTANCE = 5.45;
+  var CREATOR_CAMERA_TARGET_Y = 1.24;
+  var CREATOR_CAMERA_POS_Y = 1.285;
+  var camera = new PerspectiveCamera(
+    36,
+    window.innerWidth / window.innerHeight,
+    0.05,
+    50
+  );
+  var renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.toneMapping = NoToneMapping;
+  container.appendChild(renderer.domElement);
+  var controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.minDistance = 0.9;
+  controls.maxDistance = 8.5;
+  controls.maxPolarAngle = Math.PI * 0.92;
+  controls.autoRotate = false;
+  controls.autoRotateSpeed = 1.15;
+  var userInteracting = false;
+  var resumeAutoRotateTimer = null;
+  controls.addEventListener("start", () => {
+    userInteracting = true;
+    cameraLerpActive = false;
+    if (resumeAutoRotateTimer) {
+      clearTimeout(resumeAutoRotateTimer);
+      resumeAutoRotateTimer = null;
+    }
+    controls.autoRotate = false;
+  });
+  controls.addEventListener("end", () => {
+    userInteracting = false;
+    if (isCreatorOpen && !isFrozen) {
+      resumeAutoRotateTimer = setTimeout(() => {
+        if (isCreatorOpen && !isFrozen && !userInteracting) {
+          controls.autoRotate = true;
+        }
+      }, 2200);
+    }
+  });
+  var activePalette = PINK_PALETTE;
   var bodyMaterial = new MeshBasicMaterial({
     vertexColors: true,
     flatShading: true
@@ -20738,14 +21696,17 @@ void main() {
     vertexColors: true,
     flatShading: true
   });
-  function samplePinkColor(normal, colorBias = 0, outColor = new Color()) {
+  function computeBodyShadeT(normal, colorBias = 0) {
     const light = -normal.x * 0.24 + normal.z * 0.46 + normal.y * 0.4;
-    const normalized = MathUtils.clamp(0.48 - light * 0.58 + colorBias, 0, 1);
-    const palettePos = normalized * (PINK_PALETTE.length - 1);
+    return MathUtils.clamp(0.48 - light * 0.58 + colorBias, 0, 1);
+  }
+  function sampleColorFromPalette(palette, normalized, outColor = new Color()) {
+    const t = MathUtils.clamp(normalized, 0, 1);
+    const palettePos = t * (palette.length - 1);
     const i0 = Math.floor(palettePos);
-    const i1 = Math.min(i0 + 1, PINK_PALETTE.length - 1);
+    const i1 = Math.min(i0 + 1, palette.length - 1);
     const frac = palettePos - i0;
-    return outColor.copy(PINK_PALETTE[i0]).lerp(PINK_PALETTE[i1], frac);
+    return outColor.copy(palette[i0]).lerp(palette[i1], frac);
   }
   function createSolidColorGeometry(baseGeom, lightColor, shadowColor) {
     const geom = baseGeom.index ? baseGeom.toNonIndexed() : baseGeom.clone();
@@ -20770,6 +21731,27 @@ void main() {
     }
     geom.setAttribute("color", new BufferAttribute(colors, 3));
     return geom;
+  }
+  var recolorableBodyMeshes = [];
+  var recolorableEyeExtras = [];
+  function applyPaletteToRecord(rec, palette) {
+    const colorAttr = rec.mesh.geometry.getAttribute("color");
+    const shadeTs = rec.shadeTs;
+    const tmp = new Color();
+    for (let i = 0; i < shadeTs.length; i++) {
+      sampleColorFromPalette(palette, shadeTs[i], tmp);
+      colorAttr.setXYZ(i, tmp.r, tmp.g, tmp.b);
+    }
+    colorAttr.needsUpdate = true;
+  }
+  function recolorAllBodyMeshes(palette) {
+    activePalette = palette;
+    for (const rec of recolorableBodyMeshes) {
+      applyPaletteToRecord(rec, palette);
+    }
+    for (const rec of recolorableEyeExtras) {
+      applyPaletteToRecord(rec, palette);
+    }
   }
   var characterRoot = new Group();
   characterRoot.name = "pinkLowPolyPerson";
@@ -20834,29 +21816,17 @@ void main() {
     const zCornerB = zBack + (zMid - zBack) * 0.08;
     return [
       [rx, zMid],
-      // 0: +X side
       [rx * 0.96, zSideF],
-      // 1: +X/+Z
       [xcF, zCornerF],
-      // 2: front-left
       [0, rzF],
-      // 3: front center ridge
       [-xcF, zCornerF],
-      // 4: front-right
       [-rx * 0.96, zSideF],
-      // 5: -X/+Z
       [-rx, zMid],
-      // 6: -X side
       [-rx * 0.96, zSideB],
-      // 7: -X/-Z
       [-xcB, zCornerB],
-      // 8: back-right
       [0, -rzB],
-      // 9: back center ridge
       [xcB, zCornerB],
-      // 10: back-left
       [rx * 0.96, zSideB]
-      // 11: +X/-Z
     ];
   }
   function buildUnifiedUpperBodySkinnedMesh() {
@@ -20872,6 +21842,7 @@ void main() {
     const handRIdx = skeleton.bones.indexOf(handR);
     const positions = [];
     const colors = [];
+    const shadeTs = [];
     const skinIndices = [];
     const skinWeights = [];
     const ab = new Vector3();
@@ -20894,9 +21865,10 @@ void main() {
       b1,
       w1
     });
-    const pushVert = (v, color) => {
+    const pushVert = (v, color, shadeT) => {
       positions.push(v.p.x, v.p.y, v.p.z);
       colors.push(color.r, color.g, color.b);
+      shadeTs.push(shadeT);
       skinIndices.push(v.b0, v.b1, 0, 0);
       skinWeights.push(v.w0, v.w1, 0, 0);
     };
@@ -20916,21 +21888,22 @@ void main() {
       return target.copy(n1).add(n2).normalize();
     };
     const pushQuadWithNormal = (a, b, c, d, flipWinding, shadeNormal, colorBias = 0) => {
-      samplePinkColor(shadeNormal, colorBias, tmpColor);
+      const shadeT = computeBodyShadeT(shadeNormal, colorBias);
+      sampleColorFromPalette(activePalette, shadeT, tmpColor);
       if (flipWinding) {
-        pushVert(a, tmpColor);
-        pushVert(b, tmpColor);
-        pushVert(c, tmpColor);
-        pushVert(a, tmpColor);
-        pushVert(c, tmpColor);
-        pushVert(d, tmpColor);
+        pushVert(a, tmpColor, shadeT);
+        pushVert(b, tmpColor, shadeT);
+        pushVert(c, tmpColor, shadeT);
+        pushVert(a, tmpColor, shadeT);
+        pushVert(c, tmpColor, shadeT);
+        pushVert(d, tmpColor, shadeT);
       } else {
-        pushVert(a, tmpColor);
-        pushVert(c, tmpColor);
-        pushVert(b, tmpColor);
-        pushVert(a, tmpColor);
-        pushVert(d, tmpColor);
-        pushVert(c, tmpColor);
+        pushVert(a, tmpColor, shadeT);
+        pushVert(c, tmpColor, shadeT);
+        pushVert(b, tmpColor, shadeT);
+        pushVert(a, tmpColor, shadeT);
+        pushVert(d, tmpColor, shadeT);
+        pushVert(c, tmpColor, shadeT);
       }
     };
     const pushQuad = (a, b, c, d, flipWinding = false, colorBias = 0) => {
@@ -20943,45 +21916,25 @@ void main() {
     const armRz = 0.077;
     const splitXZ = [
       [armCenterX + armRx, armCenterZ],
-      // 0: +X outer left arm
       [armCenterX + armRx * 0.72, armCenterZ + armRz * 0.72],
-      // 1: outer-front left arm
       [armCenterX, armCenterZ + armRz],
-      // 2: front left arm
       [0.194, 0.076],
-      // 3: front-left chest/armpit corner
       [0.106, 0.137],
-      // 4: front-left chest
       [0, 0.148],
-      // 5: front center chest (aligned with waist)
       [-0.106, 0.137],
-      // 6: front-right chest
       [-0.194, 0.076],
-      // 7: front-right chest/armpit corner
       [-armCenterX, armCenterZ + armRz],
-      // 8: front right arm
       [-armCenterX - armRx * 0.72, armCenterZ + armRz * 0.72],
-      // 9: outer-front right arm
       [-armCenterX - armRx, armCenterZ],
-      // 10: -X outer right arm
       [-armCenterX - armRx * 0.72, armCenterZ - armRz * 0.72],
-      // 11: outer-back right arm
       [-armCenterX, armCenterZ - armRz],
-      // 12: back right arm
       [-0.194, -0.083],
-      // 13: back-right chest/armpit corner
       [-0.106, -0.134],
-      // 14: back-right torso
       [0, -0.146],
-      // 15: back center torso (aligned with waist)
       [0.106, -0.134],
-      // 16: back-left torso
       [0.194, -0.083],
-      // 17: back-left chest/armpit corner
       [armCenterX, armCenterZ - armRz],
-      // 18: back left arm
       [armCenterX + armRx * 0.72, armCenterZ - armRz * 0.72]
-      // 19: outer-back left arm
     ];
     const ringAngles20 = Array.from({ length: 20 }, (_, i) => i / 20 * Math.PI * 2);
     function sampleOctagon20(i, rx, zFront, zBack) {
@@ -20997,16 +21950,13 @@ void main() {
       ];
     }
     const upperProfile = [
-      // Sloped shoulders + straight aligned upper chest (0.294 depth -> ~102px)
       { y: 1.636, rx: 0.326, zF: 0.148, zB: -0.146, blend: 0, b0: chestIdx, w0: 1, b1: chestIdx, w1: 0 },
       { y: 1.681, rx: 0.312, zF: 0.145, zB: -0.143, blend: 0.3, b0: chestIdx, w0: 1, b1: chestIdx, w1: 0 },
       { y: 1.731, rx: 0.272, zF: 0.135, zB: -0.133, blend: 0.62, b0: chestIdx, w0: 1, b1: chestIdx, w1: 0 },
       { y: 1.781, rx: 0.21, zF: 0.121, zB: -0.12, blend: 0.86, b0: chestIdx, w0: 0.9, b1: neckIdx, w1: 0.1 },
       { y: 1.821, rx: 0.146, zF: 0.109, zB: -0.111, blend: 0.96, b0: chestIdx, w0: 0.45, b1: neckIdx, w1: 0.55 },
-      // Neck column (smooth transition from chest into unchanged v80-width head)
       { y: 1.853, rx: 0.118, zF: 0.102, zB: -0.107, blend: 1, b0: neckIdx, w0: 0.9, b1: chestIdx, w1: 0.1 },
       { y: 1.92, rx: 0.117, zF: 0.101, zB: -0.105, blend: 1, b0: neckIdx, w0: 0.75, b1: headIdx, w1: 0.25 },
-      // Bald Wobbler head (kept identical to v84: width rx=0.135, depth zF=0.115/zB=-0.113)
       { y: 1.992, rx: 0.127, zF: 0.107, zB: -0.107, blend: 1, b0: headIdx, w0: 0.85, b1: neckIdx, w1: 0.15 },
       { y: 2.064, rx: 0.135, zF: 0.115, zB: -0.113, blend: 1, b0: headIdx, w0: 1, b1: headIdx, w1: 0 },
       { y: 2.127, rx: 0.134, zF: 0.114, zB: -0.112, blend: 1, b0: headIdx, w0: 1, b1: headIdx, w1: 0 },
@@ -21072,10 +22022,11 @@ void main() {
     for (let i = 0; i < 20; i++) {
       const next = (i + 1) % 20;
       triNormal(crownCenter.p, crownRow[next].p, crownRow[i].p, n1);
-      samplePinkColor(n1, 0, tmpColor);
-      pushVert(crownCenter, tmpColor);
-      pushVert(crownRow[next], tmpColor);
-      pushVert(crownRow[i], tmpColor);
+      const shadeT = computeBodyShadeT(n1, 0);
+      sampleColorFromPalette(activePalette, shadeT, tmpColor);
+      pushVert(crownCenter, tmpColor, shadeT);
+      pushVert(crownRow[next], tmpColor, shadeT);
+      pushVert(crownRow[i], tmpColor, shadeT);
     }
     const splitRing = upperRings[0];
     const L_pit = makeBodyVert(0.2, 1.591, -0.017, chestIdx, 0.85, upperArmLIdx, 0.15);
@@ -21127,7 +22078,6 @@ void main() {
         { bone: foreBone, ly: -0.12, rx: 0.052, rz: 0.061, b0: foreIdx, w0: 0.95, b1: upperIdx, w1: 0.05 },
         { bone: foreBone, ly: -0.265, rx: 0.047, rz: 0.056, b0: foreIdx, w0: 1, b1: upperIdx, w1: 0 },
         { bone: foreBone, ly: -0.335, rx: 0.044, rz: 0.052, b0: foreIdx, w0: 0.5, b1: handIdx, w1: 0.5 },
-        // Cute fingerless mitten/paddle hand (slightly wider than wrist, matching front_ref.png)
         { bone: handBone, ly: -0.032, rx: 0.052, rz: 0.059, b0: handIdx, w0: 1, b1: foreIdx, w1: 0 },
         { bone: handBone, ly: -0.088, rx: 0.05, rz: 0.056, b0: handIdx, w0: 1, b1: foreIdx, w1: 0 },
         { bone: handBone, ly: -0.124, rx: 0.036, rz: 0.041, b0: handIdx, w0: 1, b1: foreIdx, w1: 0 },
@@ -21157,10 +22107,11 @@ void main() {
       for (let i = 0; i < 8; i++) {
         const next = (i + 1) % 8;
         triNormal(capCenter.p, lastRow[i].p, lastRow[next].p, n1);
-        samplePinkColor(n1, 0.08, tmpColor);
-        pushVert(capCenter, tmpColor);
-        pushVert(lastRow[i], tmpColor);
-        pushVert(lastRow[next], tmpColor);
+        const shadeT = computeBodyShadeT(n1, 0.08);
+        sampleColorFromPalette(activePalette, shadeT, tmpColor);
+        pushVert(capCenter, tmpColor, shadeT);
+        pushVert(lastRow[i], tmpColor, shadeT);
+        pushVert(lastRow[next], tmpColor, shadeT);
       }
     }
     const leftArmSplitRow = [
@@ -21196,6 +22147,7 @@ void main() {
     mesh.frustumCulled = false;
     characterRoot.add(mesh);
     mesh.bind(skeleton);
+    recolorableBodyMeshes.push({ mesh, shadeTs: new Float32Array(shadeTs) });
     return mesh;
   }
   buildUnifiedUpperBodySkinnedMesh();
@@ -21211,6 +22163,7 @@ void main() {
     const footRIdx = skeleton.bones.indexOf(footR);
     const positions = [];
     const colors = [];
+    const shadeTs = [];
     const skinIndices = [];
     const skinWeights = [];
     const ab = new Vector3();
@@ -21233,9 +22186,10 @@ void main() {
       b1,
       w1
     });
-    const pushVert = (v, color) => {
+    const pushVert = (v, color, shadeT) => {
       positions.push(v.p.x, v.p.y, v.p.z);
       colors.push(color.r, color.g, color.b);
+      shadeTs.push(shadeT);
       skinIndices.push(v.b0, v.b1, 0, 0);
       skinWeights.push(v.w0, v.w1, 0, 0);
     };
@@ -21249,24 +22203,26 @@ void main() {
         triNormal(a.p, b.p, c.p, n1);
         triNormal(a.p, c.p, d.p, n2);
         quadNormal.copy(n1).add(n2).normalize();
-        samplePinkColor(quadNormal, colorBias, tmpColor);
-        pushVert(a, tmpColor);
-        pushVert(b, tmpColor);
-        pushVert(c, tmpColor);
-        pushVert(a, tmpColor);
-        pushVert(c, tmpColor);
-        pushVert(d, tmpColor);
+        const shadeT = computeBodyShadeT(quadNormal, colorBias);
+        sampleColorFromPalette(activePalette, shadeT, tmpColor);
+        pushVert(a, tmpColor, shadeT);
+        pushVert(b, tmpColor, shadeT);
+        pushVert(c, tmpColor, shadeT);
+        pushVert(a, tmpColor, shadeT);
+        pushVert(c, tmpColor, shadeT);
+        pushVert(d, tmpColor, shadeT);
       } else {
         triNormal(a.p, c.p, b.p, n1);
         triNormal(a.p, d.p, c.p, n2);
         quadNormal.copy(n1).add(n2).normalize();
-        samplePinkColor(quadNormal, colorBias, tmpColor);
-        pushVert(a, tmpColor);
-        pushVert(c, tmpColor);
-        pushVert(b, tmpColor);
-        pushVert(a, tmpColor);
-        pushVert(d, tmpColor);
-        pushVert(c, tmpColor);
+        const shadeT = computeBodyShadeT(quadNormal, colorBias);
+        sampleColorFromPalette(activePalette, shadeT, tmpColor);
+        pushVert(a, tmpColor, shadeT);
+        pushVert(c, tmpColor, shadeT);
+        pushVert(b, tmpColor, shadeT);
+        pushVert(a, tmpColor, shadeT);
+        pushVert(d, tmpColor, shadeT);
+        pushVert(c, tmpColor, shadeT);
       }
     };
     function makeLowerTorsoRing(worldY, rx, zFront, zBack, b0 = waistIdx, w0 = 1, b1 = waistIdx, w1 = 0) {
@@ -21339,7 +22295,6 @@ void main() {
         rings.push(row);
       }
       const footSections = [
-        // Ankle collar (gently coordinated with shin)
         {
           wFoot: 0.45,
           pts: [
@@ -21353,7 +22308,6 @@ void main() {
             [0.041, 0.025, -0.048]
           ]
         },
-        // Soft ankle-to-heel bend
         {
           wFoot: 0.85,
           pts: [
@@ -21367,7 +22321,6 @@ void main() {
             [0.044, -0.084, -0.052]
           ]
         },
-        // Midfoot (plump rounded instep, flat sole resting on y = 0 -> ly = -0.100)
         {
           wFoot: 1,
           pts: [
@@ -21381,7 +22334,6 @@ void main() {
             [0.046, -0.1, 0.024]
           ]
         },
-        // Plump forefoot / ball of foot
         {
           wFoot: 1,
           pts: [
@@ -21395,7 +22347,6 @@ void main() {
             [0.046, -0.1, 0.112]
           ]
         },
-        // Cute rounded toe box
         {
           wFoot: 1,
           pts: [
@@ -21409,7 +22360,6 @@ void main() {
             [0.038, -0.098, 0.152]
           ]
         },
-        // Soft rounded toe tip ring
         {
           wFoot: 1,
           pts: [
@@ -21447,10 +22397,11 @@ void main() {
       for (let i = 0; i < 8; i++) {
         const next = (i + 1) % 8;
         triNormal(toeCap.p, lastRow[i].p, lastRow[next].p, n1);
-        samplePinkColor(n1, 0.04, tmpColor);
-        pushVert(toeCap, tmpColor);
-        pushVert(lastRow[i], tmpColor);
-        pushVert(lastRow[next], tmpColor);
+        const shadeT = computeBodyShadeT(n1, 0.04);
+        sampleColorFromPalette(activePalette, shadeT, tmpColor);
+        pushVert(toeCap, tmpColor, shadeT);
+        pushVert(lastRow[i], tmpColor, shadeT);
+        pushVert(lastRow[next], tmpColor, shadeT);
       }
     }
     emitFullLegWithConnectedCuteFoot(1, leftLegSplitRow);
@@ -21466,6 +22417,7 @@ void main() {
     mesh.frustumCulled = false;
     characterRoot.add(mesh);
     mesh.bind(skeleton);
+    recolorableBodyMeshes.push({ mesh, shadeTs: new Float32Array(shadeTs) });
     return mesh;
   }
   buildUnifiedLowerBodySkinnedMesh();
@@ -21473,31 +22425,283 @@ void main() {
   var eyeWhiteShade = new Color(16185596);
   var pupilLight = new Color(4283033);
   var pupilDark = new Color(3294586);
-  function addFrontSphereEye(side) {
+  var eyesContainer = new Group();
+  eyesContainer.name = "eyesContainer";
+  head.add(eyesContainer);
+  function createBodyShadedGeometry(baseGeom, colorBias = 0) {
+    const geom = baseGeom.index ? baseGeom.toNonIndexed() : baseGeom.clone();
+    geom.computeVertexNormals();
+    const pos = geom.getAttribute("position");
+    const normAttr = geom.getAttribute("normal");
+    const triCount = pos.count / 3;
+    const colors = new Float32Array(pos.count * 3);
+    const shadeTs = new Float32Array(pos.count);
+    const nVec = new Vector3();
+    const tmp = new Color();
+    for (let t = 0; t < triCount; t++) {
+      nVec.set(normAttr.getX(t * 3), normAttr.getY(t * 3), normAttr.getZ(t * 3)).normalize();
+      const shadeT = computeBodyShadeT(nVec, colorBias);
+      sampleColorFromPalette(activePalette, shadeT, tmp);
+      for (let v = 0; v < 3; v++) {
+        const vIdx = t * 3 + v;
+        shadeTs[vIdx] = shadeT;
+        colors[vIdx * 3] = tmp.r;
+        colors[vIdx * 3 + 1] = tmp.g;
+        colors[vIdx * 3 + 2] = tmp.b;
+      }
+    }
+    geom.setAttribute("color", new BufferAttribute(colors, 3));
+    return { geom, shadeTs };
+  }
+  function clearEyesContainer() {
+    recolorableEyeExtras.length = 0;
+    eyesContainer.traverse((obj) => {
+      if (obj.isMesh && obj.geometry) {
+        obj.geometry.dispose();
+      }
+    });
+    while (eyesContainer.children.length > 0) {
+      eyesContainer.remove(eyesContainer.children[0]);
+    }
+  }
+  function addSphereEye({
+    x,
+    y,
+    z,
+    radius = 0.047,
+    pupilCap = 0.48,
+    pupilRotX = 0,
+    pupilRotY = 0,
+    sparkle = false,
+    sleepyLid = false
+  }) {
     const eyeGroup = new Group();
-    const eyeRadius = 0.047;
-    eyeGroup.position.set(side * 0.055, 0.159, 0.098);
-    const scleraBase = new SphereGeometry(eyeRadius, 22, 14);
+    eyeGroup.position.set(x, y, z);
+    const scleraBase = new SphereGeometry(radius, 22, 14);
     const scleraGeom = createSolidColorGeometry(scleraBase, eyeWhiteLight, eyeWhiteShade);
+    scleraBase.dispose();
     eyeGroup.add(new Mesh(scleraGeom, eyeWhiteMaterial));
     const pupilBase = new SphereGeometry(
-      eyeRadius + 8e-4,
+      radius + 8e-4,
       18,
       10,
       0,
       Math.PI * 2,
       0,
-      0.48
+      pupilCap
     );
     pupilBase.rotateX(Math.PI / 2);
     const pupilGeom = createSolidColorGeometry(pupilBase, pupilLight, pupilDark);
+    pupilBase.dispose();
     const pupilMesh = new Mesh(pupilGeom, pupilMaterial);
-    pupilMesh.rotation.y = -side * 0.04;
+    pupilMesh.rotation.set(pupilRotX, pupilRotY, 0);
     eyeGroup.add(pupilMesh);
-    head.add(eyeGroup);
+    if (sparkle) {
+      const dotBase = new SphereGeometry(
+        radius + 17e-4,
+        12,
+        8,
+        0,
+        Math.PI * 2,
+        0,
+        0.16
+      );
+      dotBase.rotateX(Math.PI / 2);
+      const dotGeom = createSolidColorGeometry(dotBase, eyeWhiteLight, eyeWhiteLight);
+      dotBase.dispose();
+      const dotMesh = new Mesh(dotGeom, eyeWhiteMaterial);
+      dotMesh.rotation.set(pupilRotX - 0.24, pupilRotY - 0.18, 0);
+      eyeGroup.add(dotMesh);
+    }
+    if (sleepyLid) {
+      const lidBase = new SphereGeometry(
+        radius + 24e-4,
+        16,
+        10,
+        0,
+        Math.PI * 2,
+        0,
+        Math.PI * 0.47
+      );
+      const { geom: lidGeom, shadeTs } = createBodyShadedGeometry(lidBase, -0.02);
+      lidBase.dispose();
+      const lidMesh = new Mesh(lidGeom, bodyMaterial);
+      lidMesh.rotation.x = 0.1;
+      eyeGroup.add(lidMesh);
+      recolorableEyeExtras.push({ mesh: lidMesh, shadeTs });
+    }
+    eyesContainer.add(eyeGroup);
   }
-  addFrontSphereEye(1);
-  addFrontSphereEye(-1);
+  function rebuildEyes(styleId) {
+    clearEyesContainer();
+    const id = EYE_STYLE_MAP.has(styleId) ? styleId : "classic";
+    if (id === "classic") {
+      for (const side of [1, -1]) {
+        addSphereEye({
+          x: side * 0.055,
+          y: 0.159,
+          z: 0.098,
+          radius: 0.047,
+          pupilCap: 0.48,
+          pupilRotY: -side * 0.04
+        });
+      }
+    } else if (id === "googly") {
+      addSphereEye({
+        x: 0.056,
+        y: 0.163,
+        z: 0.098,
+        radius: 0.05,
+        pupilCap: 0.41,
+        pupilRotX: -0.18,
+        pupilRotY: 0.2
+      });
+      addSphereEye({
+        x: -0.054,
+        y: 0.154,
+        z: 0.099,
+        radius: 0.042,
+        pupilCap: 0.43,
+        pupilRotX: 0.16,
+        pupilRotY: 0.16
+      });
+    } else if (id === "wide") {
+      for (const side of [1, -1]) {
+        addSphereEye({
+          x: side * 0.056,
+          y: 0.16,
+          z: 0.098,
+          radius: 0.051,
+          pupilCap: 0.29,
+          pupilRotY: -side * 0.02
+        });
+      }
+    } else if (id === "sleepy") {
+      for (const side of [1, -1]) {
+        addSphereEye({
+          x: side * 0.055,
+          y: 0.159,
+          z: 0.098,
+          radius: 0.047,
+          pupilCap: 0.46,
+          pupilRotX: 0.08,
+          pupilRotY: -side * 0.04,
+          sleepyLid: true
+        });
+      }
+    } else if (id === "sparkle") {
+      for (const side of [1, -1]) {
+        addSphereEye({
+          x: side * 0.055,
+          y: 0.159,
+          z: 0.098,
+          radius: 0.048,
+          pupilCap: 0.55,
+          pupilRotY: -side * 0.04,
+          sparkle: true
+        });
+      }
+    } else if (id === "crosseyed") {
+      for (const side of [1, -1]) {
+        addSphereEye({
+          x: side * 0.055,
+          y: 0.159,
+          z: 0.098,
+          radius: 0.047,
+          pupilCap: 0.44,
+          pupilRotX: 0.04,
+          pupilRotY: -side * 0.34
+        });
+      }
+    }
+  }
+  var currentBuiltEyeStyle = null;
+  function getHeadScaleComponents(cfg) {
+    const aspectComp = Math.pow(cfg.height / cfg.thick, 0.35);
+    return {
+      x: cfg.head * aspectComp,
+      y: cfg.head / aspectComp,
+      z: cfg.head * aspectComp
+    };
+  }
+  function getStandingHeightRatio(cfg) {
+    const hs = getHeadScaleComponents(cfg);
+    const standingCrownY = (1.965 + 0.294 * hs.y) * cfg.height;
+    return standingCrownY / 2.259;
+  }
+  function applyAppearanceToCharacter(cfg) {
+    const colorInfo = resolvePalette(cfg.color);
+    if (currentBuiltEyeStyle !== cfg.eyes) {
+      activePalette = colorInfo.palette;
+      rebuildEyes(cfg.eyes);
+      currentBuiltEyeStyle = cfg.eyes;
+    }
+    recolorAllBodyMeshes(colorInfo.palette);
+    characterRoot.scale.set(cfg.thick, cfg.height, cfg.thick);
+    const hs = getHeadScaleComponents(cfg);
+    head.scale.set(hs.x, hs.y, hs.z);
+    document.documentElement.style.setProperty("--accent", colorInfo.accent);
+    document.documentElement.style.setProperty("--accent-dark", colorInfo.accentDark);
+    const ac = new Color(colorInfo.accent);
+    const softRgba = `rgba(${Math.round(ac.r * 255)}, ${Math.round(ac.g * 255)}, ${Math.round(ac.b * 255)}, 0.16)`;
+    document.documentElement.style.setProperty("--accent-soft", softRgba);
+  }
+  var cameraLerpActive = false;
+  var cameraGoalPos = new Vector3();
+  var cameraGoalTarget = new Vector3();
+  function getDesiredCameraFrame(forCreator, viewName = "front") {
+    if (forCreator) {
+      const dist2 = CREATOR_CAMERA_DISTANCE;
+      const targetY2 = CREATOR_CAMERA_TARGET_Y;
+      const posY2 = CREATOR_CAMERA_POS_Y;
+      return {
+        pos: viewName === "side" ? new Vector3(dist2, posY2, 0) : new Vector3(0, posY2, dist2),
+        target: new Vector3(0, targetY2, 0)
+      };
+    }
+    const hRatio = getStandingHeightRatio(appearance);
+    const aspect2 = Math.max(0.35, window.innerWidth / window.innerHeight);
+    const widthGuard = aspect2 < 0.72 ? 0.72 / aspect2 * 0.92 : 1;
+    const frameScale = Math.max(hRatio, hRatio * widthGuard);
+    const dist = BASE_CAMERA_DISTANCE * frameScale;
+    const targetY = BASE_CAMERA_TARGET_Y * hRatio;
+    const posY = BASE_CAMERA_POS_Y * hRatio;
+    return {
+      pos: viewName === "side" ? new Vector3(dist, posY, 0) : new Vector3(0, posY, dist),
+      target: new Vector3(0, targetY, 0)
+    };
+  }
+  function updateCameraViewportOffset() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    camera.aspect = w / h;
+    if (isCreatorOpen) {
+      if (w > 720) {
+        const panelSpace = Math.min(350, w * 0.39);
+        const offsetX = panelSpace * 0.5;
+        camera.setViewOffset(w, h, offsetX, 0, w, h);
+      } else {
+        const offsetY = h * 0.17;
+        camera.setViewOffset(w, h, 0, offsetY, w, h);
+      }
+    } else {
+      camera.clearViewOffset();
+    }
+    camera.updateProjectionMatrix();
+  }
+  function setCameraFrame(forCreator, { immediate = false, view = "front" } = {}) {
+    const frame = getDesiredCameraFrame(forCreator, view);
+    if (immediate || isFrozen) {
+      cameraLerpActive = false;
+      camera.position.copy(frame.pos);
+      controls.target.copy(frame.target);
+      controls.update();
+    } else {
+      cameraGoalPos.copy(frame.pos);
+      cameraGoalTarget.copy(frame.target);
+      cameraLerpActive = true;
+    }
+  }
   function smootherstep2(x) {
     const u = MathUtils.clamp(x, 0, 1);
     return u * u * u * (u * (u * 6 - 15) + 10);
@@ -21630,10 +22834,11 @@ void main() {
     }
     characterRoot.updateMatrixWorld(true);
     const minFootY = computeLowestFootY();
-    const targetGroundY = Math.max(0, pose.flightHeight);
+    const scaleY = characterRoot.scale.y || 1;
+    const targetGroundY = Math.max(0, pose.flightHeight * scaleY);
     const dy = targetGroundY - minFootY;
     if (Math.abs(dy) > 1e-6) {
-      waist.position.y += dy;
+      waist.position.y += dy / scaleY;
       characterRoot.updateMatrixWorld(true);
     }
   }
@@ -21969,12 +23174,71 @@ void main() {
   var fromPose = createNeutralPose();
   var targetPose = createNeutralPose();
   var blendedPose = createNeutralPose();
+  var toolbarEl = document.getElementById("toolbar");
+  var creatorOverlayEl = document.getElementById("creator-overlay");
+  var hintLabelEl = document.getElementById("hint-label");
   var buttonsContainer = document.getElementById("motion-buttons");
   var speedSlider = document.getElementById("speed-slider");
   var speedValueEl = document.getElementById("speed-value");
+  var nameBadgeEl = document.getElementById("name-badge");
+  var nameBadgeTextEl = document.getElementById("name-badge-text");
+  var backToCreatorBtn = document.getElementById("back-to-creator-btn");
+  var colorSwatchesEl = document.getElementById("color-swatches");
+  var colorLabelEl = document.getElementById("color-label");
+  var eyeOptionsEl = document.getElementById("eye-options");
+  var eyeLabelEl = document.getElementById("eye-label");
+  var headSlider = document.getElementById("head-slider");
+  var headValueEl = document.getElementById("head-value");
+  var heightSlider = document.getElementById("height-slider");
+  var heightValueEl = document.getElementById("height-value");
+  var thickSlider = document.getElementById("thick-slider");
+  var thickValueEl = document.getElementById("thick-value");
+  var nameInput = document.getElementById("name-input");
+  var creatorLiveNameEl = document.getElementById("creator-live-name");
+  var randomBtn = document.getElementById("random-btn");
+  var resetBtn = document.getElementById("reset-btn");
+  var startBtn = document.getElementById("start-btn");
   var buttonElements = /* @__PURE__ */ new Map();
+  var swatchElements = /* @__PURE__ */ new Map();
+  var eyeOptionElements = /* @__PURE__ */ new Map();
+  for (const preset of COLOR_PRESETS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "color-swatch";
+    btn.dataset.color = preset.id;
+    btn.title = preset.label;
+    btn.setAttribute("aria-label", preset.label);
+    btn.style.background = `linear-gradient(140deg, ${preset.swatchLight} 0%, ${preset.swatchDark} 100%)`;
+    btn.innerHTML = `<svg class="swatch-check" viewBox="0 0 24 24" fill="none" stroke="${preset.id === "milk" || preset.id === "lemon" ? "#2b2825" : "#ffffff"}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+    btn.addEventListener("click", () => setAppearance({ color: preset.id }));
+    colorSwatchesEl.appendChild(btn);
+    swatchElements.set(preset.id, btn);
+  }
+  for (const style of EYE_STYLES) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "eye-option";
+    btn.dataset.eyes = style.id;
+    btn.innerHTML = `${style.svg}<span>${style.label}</span>`;
+    btn.addEventListener("click", () => setAppearance({ eyes: style.id }));
+    eyeOptionsEl.appendChild(btn);
+    eyeOptionElements.set(style.id, btn);
+  }
+  for (const motion of MOTION_LIBRARY) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "motion-btn";
+    btn.textContent = motion.label;
+    btn.dataset.mode = motion.id;
+    btn.addEventListener("click", () => setMode(motion.id, false));
+    buttonsContainer.appendChild(btn);
+    buttonElements.set(motion.id, btn);
+  }
   function formatSpeed(val) {
     return `${val.toFixed(2)}\xD7`;
+  }
+  function formatPercent(val) {
+    return `${Math.round(val * 100)}%`;
   }
   function syncSpeedUI() {
     speedSlider.value = String(speedMultiplier);
@@ -21985,6 +23249,101 @@ void main() {
       btn.classList.toggle("active", id === currentModeId);
       btn.setAttribute("aria-pressed", id === currentModeId ? "true" : "false");
     }
+  }
+  function syncCreatorUI() {
+    const colorInfo = resolvePalette(appearance.color);
+    colorLabelEl.textContent = colorInfo.label;
+    for (const [id, btn] of swatchElements.entries()) {
+      const active = id === appearance.color;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-checked", active ? "true" : "false");
+    }
+    const eyeInfo = EYE_STYLE_MAP.get(appearance.eyes) || EYE_STYLES[0];
+    eyeLabelEl.textContent = eyeInfo.label;
+    for (const [id, btn] of eyeOptionElements.entries()) {
+      const active = id === appearance.eyes;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-checked", active ? "true" : "false");
+    }
+    headSlider.value = String(appearance.head);
+    headValueEl.textContent = formatPercent(appearance.head);
+    heightSlider.value = String(appearance.height);
+    heightValueEl.textContent = formatPercent(appearance.height);
+    thickSlider.value = String(appearance.thick);
+    thickValueEl.textContent = formatPercent(appearance.thick);
+    if (document.activeElement !== nameInput) {
+      nameInput.value = appearance.name;
+    }
+    const displayName = appearance.name || "\u8F6F\u9AA8\u5C0F\u4EBA";
+    creatorLiveNameEl.textContent = displayName;
+    nameBadgeTextEl.textContent = displayName;
+    nameBadgeEl.style.display = displayName ? "inline-flex" : "none";
+  }
+  function setAppearance(partial, opts = {}) {
+    appearance = sanitizeAppearance(partial, appearance);
+    applyAppearanceToCharacter(appearance);
+    syncCreatorUI();
+    applyPoseToSkeleton(blendedPose);
+    if (!isCreatorOpen) {
+      setCameraFrame(false, { immediate: Boolean(opts.immediate || isFrozen), view: initialView });
+    }
+    if (opts.save !== false) {
+      saveAppearanceToStorage(appearance);
+    }
+    return { ...appearance };
+  }
+  function resetAppearance(opts = {}) {
+    return setAppearance({ ...DEFAULT_APPEARANCE }, opts);
+  }
+  function randomizeAppearance(opts = {}) {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const randStep = (min, max) => {
+      const raw = min + Math.random() * (max - min);
+      return Math.round(raw * 100) / 100;
+    };
+    const next = {
+      color: pick(COLOR_PRESETS).id,
+      head: randStep(0.92, 1.12),
+      height: randStep(0.91, 1.11),
+      thick: randStep(0.86, 1.18),
+      eyes: pick(EYE_STYLES).id,
+      name: pick(RANDOM_NAMES)
+    };
+    return setAppearance(next, opts);
+  }
+  function enterCreator(opts = {}) {
+    isCreatorOpen = true;
+    creatorOverlayEl.classList.remove("hidden");
+    toolbarEl.classList.add("hidden");
+    hintLabelEl.textContent = "\u5DE6\u952E\u62D6\u52A8\u65CB\u8F6C\u9884\u89C8 \xB7 \u6EDA\u8F6E\u7F29\u653E";
+    controls.enablePan = false;
+    controls.autoRotate = !isFrozen;
+    if (!opts.keepMode && currentModeId !== "idle") {
+      setMode("idle", Boolean(opts.immediate || isFrozen));
+    }
+    updateCameraViewportOffset();
+    setCameraFrame(true, {
+      immediate: Boolean(opts.immediate || isFrozen),
+      view: opts.view || (opts.immediate ? initialView : "front")
+    });
+  }
+  function leaveCreator(opts = {}) {
+    saveAppearanceToStorage(appearance);
+    isCreatorOpen = false;
+    creatorOverlayEl.classList.add("hidden");
+    toolbarEl.classList.remove("hidden");
+    hintLabelEl.textContent = "\u5DE6\u952E\u62D6\u52A8\u65CB\u8F6C \xB7 \u6EDA\u8F6E\u7F29\u653E \xB7 \u53F3\u952E\u5E73\u79FB";
+    controls.enablePan = true;
+    controls.autoRotate = false;
+    if (resumeAutoRotateTimer) {
+      clearTimeout(resumeAutoRotateTimer);
+      resumeAutoRotateTimer = null;
+    }
+    updateCameraViewportOffset();
+    setCameraFrame(false, {
+      immediate: Boolean(opts.immediate || isFrozen),
+      view: opts.view || (opts.immediate ? initialView : "front")
+    });
   }
   function setMode(modeId, immediate = false) {
     if (!MOTION_MAP.has(modeId)) return;
@@ -22029,28 +23388,43 @@ void main() {
     if (isFrozen) smoothedSpeed = clamped;
     syncSpeedUI();
   }
-  for (const motion of MOTION_LIBRARY) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "motion-btn";
-    btn.textContent = motion.label;
-    btn.dataset.mode = motion.id;
-    btn.addEventListener("click", () => setMode(motion.id, false));
-    buttonsContainer.appendChild(btn);
-    buttonElements.set(motion.id, btn);
-  }
+  headSlider.addEventListener("input", (e) => {
+    setAppearance({ head: parseFloat(e.target.value) });
+  });
+  heightSlider.addEventListener("input", (e) => {
+    setAppearance({ height: parseFloat(e.target.value) });
+  });
+  thickSlider.addEventListener("input", (e) => {
+    setAppearance({ thick: parseFloat(e.target.value) });
+  });
+  nameInput.addEventListener("input", (e) => {
+    setAppearance({ name: e.target.value });
+  });
+  randomBtn.addEventListener("click", () => randomizeAppearance());
+  resetBtn.addEventListener("click", () => resetAppearance());
+  startBtn.addEventListener("click", () => leaveCreator({ immediate: false, view: "front" }));
+  backToCreatorBtn.addEventListener("click", () => enterCreator({ immediate: false, view: "front" }));
   speedSlider.addEventListener("input", (e) => {
     setSpeed(parseFloat(e.target.value));
   });
+  applyAppearanceToCharacter(appearance);
+  syncCreatorUI();
   syncButtonsUI();
   syncSpeedUI();
   MOTION_MAP.get(currentModeId).sample(currentModeTime, blendedPose);
   applyPoseToSkeleton(blendedPose);
+  if (isCreatorOpen) {
+    enterCreator({ immediate: true, keepMode: true, view: initialView });
+  } else {
+    leaveCreator({ immediate: true, view: initialView });
+  }
   window.rubberPerson = {
     root: characterRoot,
     skeleton,
     bones,
     motions: MOTION_LIBRARY,
+    colorPresets: COLOR_PRESETS.map(({ id, label, accent }) => ({ id, label, accent })),
+    eyeStyles: EYE_STYLES.map(({ id, label }) => ({ id, label })),
     setMode,
     setSpeed,
     setTime(t) {
@@ -22063,7 +23437,33 @@ void main() {
     },
     setFrozen(flag) {
       isFrozen = Boolean(flag);
-      if (isFrozen) smoothedSpeed = speedMultiplier;
+      if (isFrozen) {
+        smoothedSpeed = speedMultiplier;
+        controls.autoRotate = false;
+      } else if (isCreatorOpen && !userInteracting) {
+        controls.autoRotate = true;
+      }
+    },
+    getAppearance() {
+      return { ...appearance };
+    },
+    setAppearance(partial, opts) {
+      return setAppearance(partial, opts);
+    },
+    getCreatorConfig() {
+      return { ...appearance };
+    },
+    setCreatorConfig(partial, opts) {
+      return setAppearance(partial, opts);
+    },
+    resetAppearance,
+    randomizeAppearance,
+    enterCreator,
+    leaveCreator,
+    openCreator: enterCreator,
+    closeCreator: leaveCreator,
+    isCreatorOpen() {
+      return isCreatorOpen;
     }
   };
   var clock = new Clock();
@@ -22093,13 +23493,25 @@ void main() {
       }
       applyPoseToSkeleton(blendedPose);
     }
+    if (cameraLerpActive) {
+      const k = 1 - Math.exp(-rawDt * 8.5);
+      camera.position.lerp(cameraGoalPos, k);
+      controls.target.lerp(cameraGoalTarget, k);
+      if (camera.position.distanceTo(cameraGoalPos) < 5e-3 && controls.target.distanceTo(cameraGoalTarget) < 5e-3) {
+        camera.position.copy(cameraGoalPos);
+        controls.target.copy(cameraGoalTarget);
+        cameraLerpActive = false;
+      }
+    }
     controls.update();
     renderer.render(scene, camera);
   }
   window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    updateCameraViewportOffset();
+    if (!isCreatorOpen) {
+      setCameraFrame(false, { immediate: true, view: initialView });
+    }
   });
   animate();
 })();
