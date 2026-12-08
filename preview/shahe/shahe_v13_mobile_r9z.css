@@ -1,0 +1,489 @@
+/* 沙河造人台 v13 r9z — 移动端与展示态补充覆盖样式（加载于 shahe_v13_mobile_r9y.css 之后） */
+
+/* ==========================================================================
+   一、展示状态（body.is-showcase，电脑与手机通用）
+   ========================================================================== */
+body.is-showcase #btn-start,
+body.is-showcase .start-btn,
+body.is-showcase .start-btn-wrap {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.showcase-bar {
+  position: fixed !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  z-index: 60 !important;
+}
+
+.showcase-bar .back-edit-btn {
+  position: static !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  min-width: 112px !important;
+  padding: 0 20px !important;
+  font-size: 14px !important;
+  white-space: nowrap !important;
+}
+
+.showcase-bar .back-edit-btn:active {
+  transform: scale(0.96) !important;
+  filter: brightness(0.94) !important;
+}
+
+/* ==========================================================================
+   二、竖屏手机（max-width: 700px）
+   ========================================================================== */
+@media (max-width: 700px) {
+  /* 8 个页签一屏等宽放进 402 宽一行，无横向滚动 */
+  .tab-rail {
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    flex: 0 0 52px !important;
+    padding: 0 3px !important;
+    gap: 1px !important;
+    justify-content: space-between !important;
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: none !important;
+  }
+
+  .tab-btn {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 44px !important;
+    max-width: none !important;
+    height: 46px !important;
+    min-height: 44px !important;
+    max-height: 46px !important;
+    margin: 0 !important;
+    padding: 3px 1px !important;
+    gap: 2px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+  }
+
+  .tab-btn::before,
+  .tab-btn::after {
+    display: none !important;
+  }
+
+  .tab-btn .tab-icon {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .tab-btn .tab-label {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+  }
+
+  /* 面板适度紧凑：体型卡片 ≤ 76px，滑条行高 ≤ 34px */
+  .panel-header {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 10px !important;
+  }
+
+  .panel-body,
+  .panel-body.is-face-mode {
+    padding: 6px 10px 14px !important;
+    gap: 6px !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(122, 107, 84, 0.4) transparent !important;
+  }
+
+  .panel-body::-webkit-scrollbar {
+    width: 4px !important;
+  }
+
+  .panel-body::-webkit-scrollbar-thumb {
+    background: rgba(122, 107, 84, 0.4) !important;
+    border-radius: 999px !important;
+  }
+
+  .item-sections,
+  .item-sections.is-fill,
+  .item-sections.is-face-mode {
+    gap: 6px !important;
+  }
+
+  .item-grid,
+  .item-grid.is-dense {
+    gap: 6px !important;
+  }
+
+  .item-card {
+    min-height: 68px !important;
+    max-height: 76px !important;
+    padding: 4px 4px !important;
+    gap: 2px !important;
+  }
+
+  .item-card-thumb {
+    width: min(100%, 46px) !important;
+    height: 46px !important;
+  }
+
+  .body-extras {
+    gap: 4px !important;
+  }
+
+  .section-divider {
+    margin: 0 !important;
+  }
+
+  .body-sliders,
+  .face-sliders {
+    gap: 2px !important;
+  }
+
+  .slider-row,
+  .slider-row.face-slider-row {
+    grid-template-rows: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+  }
+
+  .slider-input {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 14px 0 !important;
+  }
+
+  .slider-input::-webkit-slider-thumb {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  .slider-input::-moz-range-thumb {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  /* 竖屏提示条在顶栏下方居中，不压任何按钮 */
+  #status-toast,
+  .status-toast {
+    top: 64px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    max-width: 86vw !important;
+  }
+}
+
+/* ==========================================================================
+   三、横屏手机（max-height: 520px and min-width: 560px and max-width: 1000px）
+   ========================================================================== */
+@media (max-height: 520px) and (min-width: 560px) and (max-width: 1000px) {
+  /* 顶栏压缩到 44px 高，工具按钮与开始按钮仍保持 ≥ 44px 触控区 */
+  .top-bar {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    flex: 0 0 44px !important;
+    padding: 0 58px 0 10px !important;
+  }
+
+  .brand-lockup,
+  .top-actions,
+  .tool-bar {
+    height: 44px !important;
+  }
+
+  .brand-title {
+    font-size: 16px !important;
+  }
+
+  .start-btn-wrap,
+  .start-btn-wrap.start-floating {
+    top: 0 !important;
+    right: 6px !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  .start-btn-wrap .start-halo,
+  .start-btn-wrap .start-btn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  .start-btn-wrap .start-flame-canvas {
+    width: 52px !important;
+    height: 60px !important;
+  }
+
+  .start-btn-wrap .start-label {
+    font-size: 14px !important;
+  }
+
+  /* 工作区重分配：舞台 52%，抽屉 48% */
+  .workspace {
+    height: calc(100vh - 44px) !important;
+    padding: 4px 6px !important;
+    gap: 6px !important;
+  }
+
+  .stage-pane,
+  body.m-drawer-min .stage-pane,
+  body.m-drawer-mid .stage-pane,
+  body.m-drawer-full .stage-pane {
+    flex: 0 0 52% !important;
+    width: 52% !important;
+    max-width: 52% !important;
+  }
+
+  /* 抽屉改为纵向：顶部横排 8 页签 + 下方面板 */
+  .drawer-group,
+  body.m-drawer-min .drawer-group,
+  body.m-drawer-mid .drawer-group,
+  body.m-drawer-full .drawer-group {
+    flex: 1 1 48% !important;
+    width: 48% !important;
+    max-width: 48% !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+
+  .tab-rail {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    flex: 0 0 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 2px !important;
+    overflow: hidden !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+
+  .tab-btn {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 44px !important;
+    max-width: none !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    flex-direction: column !important;
+    margin: 0 !important;
+    padding: 2px 1px !important;
+    gap: 1px !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+  }
+
+  .tab-btn::before,
+  .tab-btn::after {
+    display: none !important;
+  }
+
+  .tab-btn .tab-icon {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .tab-btn .tab-label {
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+  }
+
+  /* 面板紧凑：标题行 ≤ 32px，体型卡片 ≤ 64px，滑条行 ≤ 30px，常规卡片 ≤ 80px */
+  .panel-header {
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding: 0 8px !important;
+  }
+
+  .panel-title {
+    font-size: 14px !important;
+  }
+
+  .panel-count {
+    font-size: 11px !important;
+  }
+
+  .flower-reset-btn {
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 2px 8px !important;
+  }
+
+  .panel-body,
+  .panel-body.is-face-mode {
+    padding: 4px 8px 8px !important;
+    gap: 4px !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(122, 107, 84, 0.4) transparent !important;
+  }
+
+  .panel-body::-webkit-scrollbar {
+    width: 4px !important;
+  }
+
+  .panel-body::-webkit-scrollbar-thumb {
+    background: rgba(122, 107, 84, 0.4) !important;
+    border-radius: 999px !important;
+  }
+
+  .panel-body::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+
+  .item-sections,
+  .item-sections.is-fill,
+  .item-sections.is-face-mode {
+    gap: 4px !important;
+  }
+
+  .item-grid,
+  .item-grid.is-dense {
+    gap: 5px !important;
+  }
+
+  .item-card {
+    min-height: 60px !important;
+    max-height: 78px !important;
+    padding: 3px 4px !important;
+    gap: 2px !important;
+  }
+
+  .item-card-thumb {
+    width: min(100%, 44px) !important;
+    height: 44px !important;
+  }
+
+  .item-card-label,
+  .face-card-name {
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+  }
+
+  /* 身体页体型卡片压缩到 ≤ 64px，保证 874×402 下无需滚动即见 ≥ 4 条滑条 */
+  .item-grid.is-compact .item-card,
+  .panel-body:has(#body-extras:not(.is-hidden)) .item-card {
+    min-height: 56px !important;
+    max-height: 62px !important;
+    padding: 2px 4px !important;
+    gap: 1px !important;
+  }
+
+  .item-grid.is-compact .item-card-thumb,
+  .panel-body:has(#body-extras:not(.is-hidden)) .item-card-thumb {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .body-extras {
+    gap: 2px !important;
+  }
+
+  .section-divider {
+    margin: 0 !important;
+    line-height: 1.1 !important;
+  }
+
+  .section-divider-title {
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+  }
+
+  .body-sliders,
+  .face-sliders {
+    gap: 2px !important;
+  }
+
+  .slider-row,
+  .slider-row.face-slider-row {
+    grid-template-columns: 52px minmax(0, 1fr) 28px !important;
+    grid-template-rows: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+    gap: 6px !important;
+  }
+
+  .slider-label {
+    width: 52px !important;
+    font-size: 11px !important;
+  }
+
+  .slider-val {
+    width: 28px !important;
+    font-size: 11px !important;
+  }
+
+  .slider-input {
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 11px 0 !important;
+  }
+
+  .slider-input::-webkit-slider-thumb {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .slider-input::-moz-range-thumb {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .face-card {
+    min-height: 64px !important;
+    max-height: 76px !important;
+    padding: 3px 3px !important;
+  }
+
+  .face-card-thumb {
+    height: 44px !important;
+  }
+
+  /* 横屏提示移到左侧舞台顶部居中，不压任何按钮或页签 */
+  #status-toast,
+  .status-toast {
+    position: fixed !important;
+    top: 52px !important;
+    bottom: auto !important;
+    left: 26vw !important;
+    transform: translateX(-50%) !important;
+    max-width: 44vw !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    z-index: 60 !important;
+  }
+
+  body.is-showcase #status-toast,
+  body.is-showcase .status-toast {
+    left: 50% !important;
+    max-width: 80vw !important;
+  }
+}
