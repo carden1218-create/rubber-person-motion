@@ -1,0 +1,1140 @@
+/* 沙河造人台 v13 r10c — 手机竖屏/横屏布局覆盖样式（加载于 shahe_v13_ui_r10a.css 之后，桌面端零改动） */
+
+/* ==========================================================================
+   一、竖屏手机（max-width: 700px）
+   ========================================================================== */
+@media (max-width: 700px) {
+  html,
+  body {
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+
+  .scene-bg,
+  .app-shell,
+  .workspace {
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  /* 顶栏：完整落在安全区内，仅留撤销/重做/更多/开始，按钮 ≥ 40px、间距 ≥ 12px */
+  .top-bar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: calc(52px + env(safe-area-inset-top)) !important;
+    min-height: calc(52px + env(safe-area-inset-top)) !important;
+    max-height: calc(52px + env(safe-area-inset-top)) !important;
+    padding: env(safe-area-inset-top) calc(72px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left)) !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    z-index: 30 !important;
+  }
+
+  .brand-lockup {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    height: 44px !important;
+    gap: 5px !important;
+    overflow: hidden !important;
+  }
+
+  .brand-gem {
+    display: inline-flex !important;
+    width: 16px !important;
+    height: 16px !important;
+    flex: 0 0 16px !important;
+  }
+
+  .brand-seal {
+    display: none !important;
+  }
+
+  .brand-title {
+    font-size: 16px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+
+  .top-actions {
+    flex: 0 0 auto !important;
+    height: 44px !important;
+  }
+
+  .tool-bar {
+    height: 44px !important;
+    gap: 12px !important;
+  }
+
+  .top-bar #btn-random,
+  .top-bar #btn-save,
+  .top-bar #btn-camera {
+    display: none !important;
+  }
+
+  .top-bar #btn-undo,
+  .top-bar #btn-redo,
+  .top-bar #m-more-btn,
+  .top-bar .tool-btn,
+  .top-bar .tool-btn.tool-icon-only,
+  .top-bar .tool-btn.tool-text-only,
+  .top-bar .tool-btn.tool-btn-accent {
+    width: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    flex: 0 0 40px !important;
+  }
+
+  .top-bar .tool-btn::after {
+    inset: -2px !important;
+  }
+
+  .top-bar .tool-btn .btn-icon,
+  .top-bar .tool-btn .btn-icon-sm {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  /* 竖屏「更多」下拉菜单：r7d 古风米色克制风格 */
+  #m-more-menu.m-more-menu {
+    position: fixed !important;
+    top: calc(54px + env(safe-area-inset-top)) !important;
+    right: calc(12px + env(safe-area-inset-right)) !important;
+    min-width: 148px !important;
+    padding: 6px !important;
+    border-radius: 12px !important;
+    background: #F4ECDD !important;
+    border: 1px solid rgba(112, 86, 56, 0.36) !important;
+    box-shadow: 0 8px 22px rgba(45, 35, 26, 0.16) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    z-index: 65 !important;
+    box-sizing: border-box !important;
+  }
+
+  #m-more-menu.m-more-menu[hidden] {
+    display: none !important;
+  }
+
+  #m-more-menu .m-more-item {
+    width: 100% !important;
+    min-height: 44px !important;
+    height: 44px !important;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    color: #3A2C20 !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    cursor: pointer !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+
+  #m-more-menu .m-more-item:active {
+    background: rgba(138, 118, 86, 0.18) !important;
+  }
+
+  #m-more-menu .m-more-item-icon {
+    width: 18px !important;
+    height: 18px !important;
+    flex: 0 0 18px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #4A3828 !important;
+  }
+
+  #m-more-menu .m-more-item-icon svg {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* 右上「开始」火焰圆钮：完整落在安全区内，右侧 ≥ 12px + safe-area */
+  .start-btn-wrap,
+  .start-btn-wrap.start-floating {
+    position: fixed !important;
+    top: calc(2px + env(safe-area-inset-top)) !important;
+    right: calc(12px + env(safe-area-inset-right)) !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    z-index: 48 !important;
+  }
+
+  .start-btn-wrap .start-halo,
+  .start-btn-wrap .start-btn {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+  }
+
+  .start-btn-wrap .start-flame-canvas {
+    width: 56px !important;
+    height: 64px !important;
+    left: 50% !important;
+    top: 44% !important;
+    transform: translate(-50%, -50%) !important;
+  }
+
+  .start-btn-wrap .start-label {
+    font-size: 15px !important;
+    line-height: 1 !important;
+  }
+
+  /* 舞台区：顶栏下沿到抽屉上沿，跟随抽屉高度同步动画 */
+  .stage-pane,
+  body.m-drawer-min .stage-pane,
+  body.m-drawer-mid .stage-pane,
+  body.m-drawer-full .stage-pane {
+    position: fixed !important;
+    top: calc(52px + env(safe-area-inset-top)) !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: var(--m-drawer-h, 196px) !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transition: bottom 250ms ease !important;
+    overflow: hidden !important;
+    z-index: 10 !important;
+  }
+
+  body.m-drawer-dragging .stage-pane {
+    transition: none !important;
+  }
+
+  .stage-pedestal {
+    bottom: 42px !important;
+  }
+
+  /* 小号分段视角控件：叠在舞台左下角、抽屉之上，不压住居中人物 */
+  .stage-controls,
+  body.m-drawer-min .stage-controls,
+  body.m-drawer-mid .stage-controls,
+  body.m-drawer-full .stage-controls {
+    position: absolute !important;
+    left: calc(12px + env(safe-area-inset-left)) !important;
+    right: auto !important;
+    bottom: 8px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: auto !important;
+    max-width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)) !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 5px !important;
+    z-index: 16 !important;
+    pointer-events: auto !important;
+  }
+
+  .view-segment {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 2px !important;
+    gap: 2px !important;
+    border-radius: 999px !important;
+    background: rgba(244, 236, 221, 0.88) !important;
+    border: 1px solid rgba(138, 118, 86, 0.36) !important;
+    box-shadow: 0 2px 8px rgba(45, 35, 26, 0.10) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+  }
+
+  .view-btn {
+    min-width: 0 !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 8px !important;
+    gap: 3px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+  }
+
+  .view-btn .view-icon {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .view-btn span {
+    font-size: 12px !important;
+    line-height: 1.15 !important;
+  }
+
+  .drag-hint {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 8px !important;
+    gap: 3px !important;
+    border-radius: 999px !important;
+    background: rgba(244, 236, 221, 0.82) !important;
+    border: 1px solid rgba(138, 118, 86, 0.30) !important;
+    font-size: 11px !important;
+  }
+
+  .drag-hint .drag-icon {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .drag-hint span {
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+  }
+
+  /* 底部抽屉：三档停靠，默认收起（页签 + 一排卡片），250ms ease 动画 */
+  .drawer-group,
+  body.m-drawer-min .drawer-group,
+  body.m-drawer-mid .drawer-group,
+  body.m-drawer-full .drawer-group {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: var(--m-drawer-h, 196px) !important;
+    max-height: 58dvh !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: 18px 18px 0 0 !important;
+    border-top: 1px solid rgba(138, 118, 86, 0.34) !important;
+    background: #EFE6D5 !important;
+    box-shadow: 0 -4px 16px rgba(45, 35, 26, 0.12) !important;
+    overflow: hidden !important;
+    transition: height 250ms ease !important;
+    z-index: 35 !important;
+    box-sizing: border-box !important;
+  }
+
+  body.m-drawer-dragging .drawer-group {
+    transition: none !important;
+  }
+
+  .m-drawer-handle {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    flex: 0 0 44px !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: grab !important;
+    touch-action: none !important;
+  }
+
+  body.m-drawer-dragging .m-drawer-handle {
+    cursor: grabbing !important;
+  }
+
+  .m-drawer-grip {
+    width: 48px !important;
+    height: 5px !important;
+    border-radius: 999px !important;
+    background: rgba(80, 60, 40, 0.55) !important;
+  }
+
+  /* 横向可滑动页签条：每项 ≥ 56px 宽、≥ 44px 高、文字 ≥ 13px，支持鼠标拖动与边缘淡出提示 */
+  .tab-rail {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    flex: 0 0 52px !important;
+    padding: 4px calc(12px + env(safe-area-inset-right)) 4px calc(12px + env(safe-area-inset-left)) !important;
+    scroll-padding-inline: 12px !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-x: contain !important;
+    scroll-snap-type: x proximity !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    background: rgba(244, 237, 223, 0.92) !important;
+    border-bottom: 1px solid rgba(138, 118, 86, 0.22) !important;
+    cursor: grab !important;
+    box-sizing: border-box !important;
+  }
+
+  .tab-rail.is-dragging {
+    cursor: grabbing !important;
+    scroll-snap-type: none !important;
+  }
+
+  .tab-rail.has-fade-right:not(.has-fade-left) {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%) !important;
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%) !important;
+  }
+
+  .tab-rail.has-fade-left:not(.has-fade-right) {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 28px, #000 100%) !important;
+    mask-image: linear-gradient(to right, transparent 0%, #000 28px, #000 100%) !important;
+  }
+
+  .tab-rail.has-fade-left.has-fade-right {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 28px, #000 calc(100% - 28px), transparent 100%) !important;
+    mask-image: linear-gradient(to right, transparent 0%, #000 28px, #000 calc(100% - 28px), transparent 100%) !important;
+  }
+
+  .tab-rail::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  .tab-rail .tab-btn {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 58px !important;
+    max-width: none !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding: 3px 8px !important;
+    gap: 2px !important;
+    border-radius: 10px !important;
+    scroll-snap-align: start !important;
+  }
+
+  .tab-rail .tab-btn .tab-icon {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  .tab-rail .tab-btn .tab-label {
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1.15 !important;
+    color: #3E3328 !important;
+  }
+
+  .tab-rail .tab-btn.is-active {
+    background: linear-gradient(180deg, #D84F47 0%, #B5322D 65%, #962522 100%) !important;
+    box-shadow: inset 0 0 0 1px rgba(252, 229, 190, 0.65) !important;
+  }
+
+  .tab-rail .tab-btn.is-active .tab-label {
+    color: #FFFBF0 !important;
+    font-weight: 600 !important;
+  }
+
+  /* 收起态也展示面板卡片行，仅隐藏标题栏腾出空间 */
+  body.m-drawer-min .inspector-panel {
+    display: flex !important;
+  }
+
+  body.m-drawer-min .panel-header {
+    display: none !important;
+  }
+
+  .panel-header {
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left)) !important;
+  }
+
+  .panel-title {
+    font-size: 16px !important;
+  }
+
+  .panel-count {
+    font-size: 13px !important;
+  }
+
+  /* 面板内容：隐藏系统滚动条、顺滑滚动、底部留安全余量 */
+  .panel-body,
+  .panel-body.is-face-mode {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    padding: 8px calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)) !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  .panel-body::-webkit-scrollbar,
+  .panel-body.is-face-mode::-webkit-scrollbar,
+  .skin-dot-row::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  .item-card {
+    min-height: 82px !important;
+    max-height: none !important;
+    padding: 6px 4px !important;
+    gap: 4px !important;
+  }
+
+  .item-card-thumb {
+    width: min(100%, 52px) !important;
+    height: 52px !important;
+  }
+
+  .item-card-label,
+  .face-card-name {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+  }
+
+  .section-divider-title,
+  .skin-title,
+  .skin-title span,
+  .skin-current-name {
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+  }
+
+  .face-btn,
+  .face-sub-label {
+    font-size: 14px !important;
+  }
+
+  /* 滑条：标签与数值 ≥ 14px，行高 ≥ 48px，触控区 ≥ 44px */
+  .body-sliders,
+  .face-sliders {
+    gap: 4px !important;
+  }
+
+  .slider-row,
+  .slider-row.face-slider-row {
+    display: grid !important;
+    grid-template-columns: 64px minmax(0, 1fr) 36px !important;
+    grid-template-rows: 48px !important;
+    align-items: center !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: none !important;
+    gap: 8px !important;
+  }
+
+  .slider-label {
+    width: 64px !important;
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+  }
+
+  .slider-val {
+    width: 36px !important;
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  .slider-input {
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 21px 0 !important;
+    background-clip: content-box !important;
+    touch-action: none !important;
+  }
+
+  .slider-input::-webkit-slider-thumb {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  .slider-input::-moz-range-thumb {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  .skin-dot-label {
+    font-size: 13px !important;
+  }
+
+  /* 提示条：位于安全顶栏下方 */
+  #status-toast,
+  .status-toast {
+    top: calc(58px + env(safe-area-inset-top)) !important;
+  }
+}
+
+/* ==========================================================================
+   二、横屏手机（max-height: 520px and min-width: 560px and max-width: 1000px）
+   放置在竖屏规则之后，确保 667×375 等尺寸由横屏样式接管
+   ========================================================================== */
+@media (max-height: 520px) and (min-width: 560px) and (max-width: 1000px) {
+  html,
+  body {
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+
+  .scene-bg,
+  .app-shell {
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  .app-shell {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  /* 顶栏：完整在安全区内，右侧预留开始钮与 ≥ 12px + safe-area */
+  .top-bar {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    height: calc(46px + env(safe-area-inset-top)) !important;
+    min-height: calc(46px + env(safe-area-inset-top)) !important;
+    max-height: calc(46px + env(safe-area-inset-top)) !important;
+    flex: 0 0 calc(46px + env(safe-area-inset-top)) !important;
+    padding: env(safe-area-inset-top) calc(66px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left)) !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    z-index: 30 !important;
+  }
+
+  .brand-title {
+    font-size: 16px !important;
+  }
+
+  .tool-bar {
+    gap: 6px !important;
+  }
+
+  .top-bar #btn-random,
+  .top-bar #btn-save,
+  .top-bar #btn-camera {
+    display: inline-flex !important;
+  }
+
+  #m-more-btn,
+  #m-more-menu {
+    display: none !important;
+  }
+
+  .top-bar #btn-undo,
+  .top-bar #btn-redo,
+  .top-bar #btn-random,
+  .top-bar #btn-save,
+  .top-bar #btn-camera,
+  .top-bar .tool-btn,
+  .top-bar .tool-btn.tool-icon-only,
+  .top-bar .tool-btn.tool-text-only,
+  .top-bar .tool-btn.tool-btn-accent {
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    flex: 0 0 36px !important;
+  }
+
+  .top-bar .tool-btn::after {
+    inset: -4px !important;
+  }
+
+  /* 右上「开始」钮：完整在安全区内，右侧 ≥ 12px + safe-area */
+  .start-btn-wrap,
+  .start-btn-wrap.start-floating {
+    position: fixed !important;
+    top: calc(1px + env(safe-area-inset-top)) !important;
+    right: calc(12px + env(safe-area-inset-right)) !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    z-index: 48 !important;
+  }
+
+  .start-btn-wrap .start-halo,
+  .start-btn-wrap .start-btn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  .start-btn-wrap .start-flame-canvas {
+    width: 50px !important;
+    height: 58px !important;
+    left: 50% !important;
+    top: 44% !important;
+    transform: translate(-50%, -50%) !important;
+  }
+
+  .start-btn-wrap .start-label {
+    font-size: 14px !important;
+  }
+
+  /* 工作区：flex 占满剩余安全高度，顶栏下留 ≥ 8px 呼吸空间，底边完整不裁切 */
+  .workspace {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex: 1 1 0% !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    padding: 10px calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)) !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  /* 左侧舞台：人物居中偏上，视角分段控件在左下角不挡人物 */
+  .stage-pane,
+  body.m-drawer-min .stage-pane,
+  body.m-drawer-mid .stage-pane,
+  body.m-drawer-full .stage-pane {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    flex: 0 0 48% !important;
+    width: 48% !important;
+    max-width: 48% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transition: none !important;
+    overflow: hidden !important;
+  }
+
+  .stage-interactive {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 44px !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .stage-pedestal {
+    bottom: 4px !important;
+  }
+
+  .stage-controls,
+  body.m-drawer-min .stage-controls,
+  body.m-drawer-mid .stage-controls,
+  body.m-drawer-full .stage-controls {
+    position: absolute !important;
+    left: 2px !important;
+    right: auto !important;
+    bottom: 2px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 5px !important;
+    z-index: 16 !important;
+  }
+
+  .view-segment {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 2px !important;
+    gap: 2px !important;
+    border-radius: 999px !important;
+    background: rgba(244, 236, 221, 0.88) !important;
+    border: 1px solid rgba(138, 118, 86, 0.36) !important;
+  }
+
+  .view-btn {
+    min-width: 0 !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 7px !important;
+    gap: 3px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+  }
+
+  .view-btn .view-icon {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .view-btn span {
+    font-size: 12px !important;
+  }
+
+  .drag-hint {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 7px !important;
+    gap: 3px !important;
+    border-radius: 999px !important;
+    background: rgba(244, 236, 221, 0.82) !important;
+    border: 1px solid rgba(138, 118, 86, 0.30) !important;
+    font-size: 11px !important;
+  }
+
+  .drag-hint .drag-icon {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .drag-hint span {
+    font-size: 11px !important;
+  }
+
+  /* 右侧面板区：整体落在安全区高度内，边框与底部完整 */
+  .drawer-group,
+  body.m-drawer-min .drawer-group,
+  body.m-drawer-mid .drawer-group,
+  body.m-drawer-full .drawer-group {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    flex: 1 1 52% !important;
+    width: 52% !important;
+    max-width: 52% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transition: none !important;
+    overflow: hidden !important;
+  }
+
+  .m-drawer-handle {
+    display: none !important;
+  }
+
+  /* 横屏页签条：横向可滑动、不拥挤、≥ 56px 宽、≥ 44px 高、字号 ≥ 12px */
+  .tab-rail {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    flex: 0 0 46px !important;
+    padding: 1px 0 !important;
+    margin: 0 !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-x: contain !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+
+  .tab-rail::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  .tab-rail .tab-btn {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 56px !important;
+    max-width: none !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding: 3px 8px !important;
+    gap: 2px !important;
+    border-radius: 9px !important;
+  }
+
+  .tab-rail .tab-btn:not(.is-active) {
+    background: rgba(239, 230, 213, 0.90) !important;
+  }
+
+  .tab-rail .tab-btn .tab-icon {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  .tab-rail .tab-btn .tab-label {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1.15 !important;
+    color: #3E3328 !important;
+  }
+
+  .tab-rail .tab-btn.is-active {
+    background: linear-gradient(180deg, #D84F47 0%, #B5322D 65%, #962522 100%) !important;
+    box-shadow: inset 0 0 0 1px rgba(252, 229, 190, 0.65) !important;
+  }
+
+  .tab-rail .tab-btn.is-active .tab-label {
+    color: #FFFBF0 !important;
+    font-weight: 600 !important;
+  }
+
+  .inspector-panel,
+  body.m-drawer-min .inspector-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 0% !important;
+    height: auto !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .panel-surface {
+    flex: 1 1 0% !important;
+    height: auto !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    border: 1px solid rgba(138, 118, 86, 0.44) !important;
+    border-radius: 12px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .panel-header,
+  body.m-drawer-min .panel-header {
+    display: flex !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding: 0 10px !important;
+  }
+
+  .panel-title {
+    font-size: 15px !important;
+  }
+
+  .panel-count {
+    font-size: 12px !important;
+  }
+
+  /* 面板内部滚动：无系统滚动条，底部留余量，最后一行滑条不被切掉 */
+  .panel-body,
+  .panel-body.is-face-mode {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    padding: 6px 10px calc(16px + env(safe-area-inset-bottom)) !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  .panel-body::-webkit-scrollbar,
+  .panel-body.is-face-mode::-webkit-scrollbar,
+  .skin-dot-row::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  .item-card-label,
+  .face-card-name {
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+  }
+
+  .section-divider-title,
+  .skin-title,
+  .skin-title span,
+  .skin-current-name {
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+  }
+
+  .face-btn,
+  .face-sub-label {
+    font-size: 14px !important;
+  }
+
+  /* 横屏滑条同样保持 ≥ 14px 字号、≥ 48px 行高、≥ 44px 触控区 */
+  .body-sliders,
+  .face-sliders {
+    gap: 4px !important;
+  }
+
+  .slider-row,
+  .slider-row.face-slider-row {
+    display: grid !important;
+    grid-template-columns: 64px minmax(0, 1fr) 36px !important;
+    grid-template-rows: 48px !important;
+    align-items: center !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: none !important;
+    gap: 8px !important;
+  }
+
+  .slider-label {
+    width: 64px !important;
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+  }
+
+  .slider-val {
+    width: 36px !important;
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  .slider-input {
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 21px 0 !important;
+    background-clip: content-box !important;
+    touch-action: none !important;
+  }
+
+  .slider-input::-webkit-slider-thumb {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  .slider-input::-moz-range-thumb {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  .skin-dot-label {
+    font-size: 12px !important;
+  }
+
+  #status-toast,
+  .status-toast {
+    top: calc(52px + env(safe-area-inset-top)) !important;
+    left: 24vw !important;
+  }
+}
+
+/* ==========================================================================
+   三、展示态兜底：隐藏所有编辑态元素并确保舞台铺满整屏、不被抽屉变量影响
+   ========================================================================== */
+body.is-showcase .drawer-group,
+body.is-showcase.m-drawer-min .drawer-group,
+body.is-showcase.m-drawer-mid .drawer-group,
+body.is-showcase.m-drawer-full .drawer-group,
+body.is-showcase.m-drawer-dragging .drawer-group,
+body.is-showcase .tab-rail,
+body.is-showcase.m-drawer-min .tab-rail,
+body.is-showcase.m-drawer-mid .tab-rail,
+body.is-showcase.m-drawer-full .tab-rail,
+body.is-showcase .m-drawer-handle,
+body.is-showcase.m-drawer-min .m-drawer-handle,
+body.is-showcase.m-drawer-mid .m-drawer-handle,
+body.is-showcase.m-drawer-full .m-drawer-handle,
+body.is-showcase .stage-controls,
+body.is-showcase.m-drawer-min .stage-controls,
+body.is-showcase.m-drawer-mid .stage-controls,
+body.is-showcase.m-drawer-full .stage-controls,
+body.is-showcase .view-segment,
+body.is-showcase .drag-hint,
+body.is-showcase .top-actions,
+body.is-showcase #m-more-btn,
+body.is-showcase #m-more-menu {
+  display: none !important;
+}
+
+body.is-showcase .stage-pane,
+body.is-showcase.m-drawer-min .stage-pane,
+body.is-showcase.m-drawer-mid .stage-pane,
+body.is-showcase.m-drawer-full .stage-pane {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  transition: none !important;
+}
+
+body.is-showcase .stage-interactive {
+  bottom: 0 !important;
+  height: 100% !important;
+}
