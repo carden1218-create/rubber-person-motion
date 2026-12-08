@@ -1,0 +1,257 @@
+/* ==========================================================================
+   沙河造人台 v13 r7c_b — 身体页纵向布局精准补丁
+   仅作用于身体页（:has(#body-extras:not(.is-hidden))），绝不影响其他页签：
+   放大体型卡片至面板高度 ~25%、7 根滑条均匀撑满中间区（消除头尾大块空白）、
+   恢复清晰字号与 1920 下 22px 手柄、三尺寸零滚动条零溢出
+   ========================================================================== */
+
+/* ---------- 1920×1080 默认身体页布局 ---------- */
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) {
+  padding: 16px 22px 18px;
+  gap: 14px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-sections {
+  flex-shrink: 0;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card {
+  height: 224px;
+  min-height: 224px;
+  padding: 14px 10px 12px;
+  gap: 10px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card-thumb {
+  width: 146px;
+  height: 146px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card-label {
+  font-size: 15px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-extras {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(7, minmax(44px, 1fr));
+  align-items: center;
+  gap: 0;
+  padding: 2px 2px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-row {
+  height: 100%;
+  min-height: 44px;
+  grid-template-columns: 76px 1fr 38px;
+  gap: 16px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-val {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-input {
+  height: 5px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-input::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border-width: 2.5px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border-width: 2.5px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .skin-section {
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .skin-header {
+  margin-bottom: 10px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .skin-dot-btn .circle-dot {
+  width: 34px;
+  height: 34px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .skin-dot-label {
+  font-size: 13.5px;
+}
+
+/* ---------- 1280×800 身体页布局（三段间距 ≤32px，滑条行高 ≥40px） ---------- */
+
+@media (max-width: 1400px), (max-height: 860px) {
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) {
+    padding: 12px 18px 14px;
+    gap: 10px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card {
+    height: 168px;
+    min-height: 168px;
+    padding: 10px 8px 8px;
+    gap: 6px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card-thumb {
+    width: 108px;
+    height: 108px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card-label {
+    font-size: 13.5px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-extras {
+    gap: 8px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders {
+    grid-template-rows: repeat(7, minmax(40px, 1fr));
+    padding: 0 2px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-row {
+    min-height: 40px;
+    grid-template-columns: 66px 1fr 34px;
+    gap: 12px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-label,
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-val {
+    font-size: 14px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-input {
+    height: 4.5px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-input::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 3.5px;
+    border-width: 2.2px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-input::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 3.5px;
+    border-width: 2.2px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .skin-header {
+    margin-bottom: 7px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .skin-dot-btn .circle-dot {
+    width: 28px;
+    height: 28px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .skin-dot-label {
+    font-size: 12.5px;
+  }
+}
+
+/* ---------- 1080×608 身体页布局（滑条行高 ≥26px，字号 ≥11.5px，零溢出） ---------- */
+
+@media (max-width: 1160px), (max-height: 680px) {
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) {
+    padding: 8px 14px 10px;
+    gap: 8px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card {
+    height: 126px;
+    min-height: 126px;
+    padding: 7px 6px 6px;
+    gap: 4px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card-thumb {
+    width: 80px;
+    height: 80px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card-label {
+    font-size: 12px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-extras {
+    gap: 6px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders {
+    grid-template-rows: repeat(7, minmax(26px, 1fr));
+    padding: 0 2px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-row {
+    min-height: 26px;
+    grid-template-columns: 58px 1fr 28px;
+    gap: 8px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-label,
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-val {
+    font-size: 11.5px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-input {
+    height: 4px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-input::-webkit-slider-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border-width: 2px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .slider-input::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border-width: 2px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .skin-header {
+    margin-bottom: 5px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .skin-dot-btn .circle-dot {
+    width: 22px;
+    height: 22px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .skin-dot-label {
+    font-size: 11px;
+  }
+}

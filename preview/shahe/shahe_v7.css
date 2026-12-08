@@ -1,0 +1,1175 @@
+:root {
+  --paper-bg: #FAF2E2;
+  --paper-light: #FFFBF0;
+  --paper-warm: #F0E1C6;
+  --ink-dark: #1C120A;
+  --ink-mid: #3F2B1C;
+  --ink-soft: #6B523C;
+  --lacquer-dark: #2B150D;
+  --lacquer-deep: #1B0C07;
+  --vermilion-hi: #DE482E;
+  --vermilion-mid: #B42B1B;
+  --vermilion-lo: #7F180E;
+  --gold-hi: #FFF7CE;
+  --gold-mid: #E8BE5A;
+  --gold-deep: #B88024;
+  --gold-dark: #70480F;
+  /* 小人粉色点缀（亮面 / 暗面） */
+  --pink-hi: #F7AFC2;
+  --pink-lit: #F28CA6;
+  --pink-shd: #D94F78;
+  --pink-deep: #B43860;
+  --tt-h: clamp(170px, 23.8vh, 232px);
+  --tt-bottom: clamp(12px, 2.1vh, 24px);
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #EFE1C6;
+  color: var(--ink-dark);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ==================== 外层刻面画框与干净浅暖底 ==================== */
+.app-frame {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: clamp(58px, 7.4vh, 72px) 1fr clamp(50px, 6.4vh, 60px);
+  gap: clamp(6px, 0.85vh, 10px);
+  padding: clamp(8px, 1.0vh, 12px) clamp(12px, 1.3vw, 18px);
+  background:
+    radial-gradient(ellipse at 44% 30%, #FFFBF2 0%, #FAF1DF 58%, #EEDDC0 100%);
+  border-top: 3px solid #C89B54;
+  border-left: 3px solid #BC8E48;
+  border-right: 3px solid #7C5424;
+  border-bottom: 3px solid #6E491E;
+  box-shadow:
+    inset 0 0 0 2px #FCF4E2,
+    inset 0 0 0 4px #C4954C;
+}
+
+/* 四角切角黄铜包角 */
+.frame-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  z-index: 20;
+  pointer-events: none;
+  border: 3px solid #D49C36;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 248, 212, 0.85),
+    1px 1px 2px rgba(62, 36, 10, 0.28);
+}
+.frame-corner::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: linear-gradient(135deg, #FFF7CC 0%, #D9A036 55%, #784D10 100%);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+.fc-tl { top: 4px; left: 4px; border-right: none; border-bottom: none; }
+.fc-tl::after { top: 2px; left: 2px; }
+.fc-tr { top: 4px; right: 4px; border-left: none; border-bottom: none; }
+.fc-tr::after { top: 2px; right: 2px; }
+.fc-bl { bottom: 4px; left: 4px; border-right: none; border-top: none; }
+.fc-bl::after { bottom: 2px; left: 2px; }
+.fc-br { bottom: 4px; right: 4px; border-left: none; border-top: none; }
+.fc-br::after { bottom: 2px; right: 2px; }
+
+/* 桃花刻面小花通用定位与柔和投影 */
+.peach-blossom {
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(62, 24, 34, 0.24));
+}
+
+/* ==================== 顶部刻面实木横梁 ==================== */
+.top-beam {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 12px 4px;
+  /* 平滑木纹刻面斜坡渐变（左上亮、右下暗，无噪点） */
+  background:
+    linear-gradient(180deg, rgba(255, 248, 226, 0.56) 0%, rgba(255, 248, 226, 0.14) 24%, rgba(162, 114, 62, 0.08) 72%, rgba(92, 56, 22, 0.24) 100%),
+    repeating-linear-gradient(
+      178deg,
+      #E4C696 0px,
+      #DFBE8B 12px,
+      #D6B17A 16px,
+      #E2C392 28px
+    );
+  border-top: 2px solid #F6E2BA;
+  border-left: 2px solid #EBD0A0;
+  border-right: 2px solid #8A5E2C;
+  border-bottom: 3px solid #6E461C;
+  box-shadow: 0 4px 10px -4px rgba(52, 30, 12, 0.26);
+}
+
+.title-area {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 切角刻面深漆标题牌匾 */
+.title-plaque {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(8px, 0.8vw, 12px);
+  padding: clamp(5px, 0.72vh, 8px) clamp(20px, 2.0vw, 28px);
+  background:
+    linear-gradient(155deg, rgba(255, 234, 186, 0.16) 0%, rgba(255, 234, 186, 0.04) 42%, rgba(14, 5, 2, 0.28) 43%, rgba(18, 7, 3, 0.36) 100%),
+    linear-gradient(180deg, #3A1D12 0%, #29130B 56%, #1D0C06 100%);
+  border-top: 2.5px solid #F6D77C;
+  border-left: 2.5px solid #E5B952;
+  border-right: 2.5px solid #A4701E;
+  border-bottom: 2.5px solid #8A5A14;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  box-shadow:
+    inset 0 0 0 2.5px #220F08,
+    inset 0 0 0 3.8px rgba(242, 204, 104, 0.72);
+  filter: drop-shadow(0 3px 6px rgba(34, 18, 8, 0.36));
+}
+
+.plaque-stud {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: linear-gradient(135deg, #FFF8D2 0%, #E8B84E 52%, #7D4F10 100%);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+.ps-tl { top: 5px; left: 6px; }
+.ps-tr { top: 5px; right: 6px; }
+.ps-bl { bottom: 5px; left: 6px; }
+.ps-br { bottom: 5px; right: 6px; }
+
+.plaque-cloud {
+  width: clamp(28px, 2.5vw, 38px);
+  height: clamp(14px, 1.25vw, 19px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.plaque-cloud svg { width: 100%; height: 100%; display: block; }
+
+.plaque-seal-mini {
+  width: clamp(22px, 1.9vw, 28px);
+  height: clamp(22px, 1.9vw, 28px);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.plaque-seal-mini svg { width: 100%; height: 100%; display: block; }
+
+.plaque-title {
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 1.85vw, 27px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: #F7DA84;
+  background: linear-gradient(180deg, #FFF8D2 0%, #F5D272 48%, #C98E2A 82%, #F8DF8A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1.5px 0 #140804);
+}
+
+.plaque-dry-edge {
+  position: absolute;
+  left: 14px;
+  bottom: -9px;
+  width: 110px;
+  height: 12px;
+  opacity: 0.78;
+  pointer-events: none;
+}
+.plaque-dry-edge svg { width: 100%; height: 100%; }
+
+.plaque-blossom {
+  width: 22px;
+  height: 22px;
+  right: 2px;
+  bottom: -2px;
+  z-index: 4;
+}
+
+.title-ink-dots {
+  width: 52px;
+  height: 30px;
+  opacity: 0.88;
+  pointer-events: none;
+}
+.title-ink-dots svg { width: 100%; height: 100%; }
+
+/* 挂在横梁下的切角刻面古铜牌工具栏 */
+.top-tools {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(8px, 0.85vw, 13px);
+}
+
+.bronze-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: clamp(5px, 0.72vh, 8px) clamp(13px, 1.2vw, 18px);
+  margin-top: 3px;
+  cursor: pointer;
+  color: #1B1007;
+  font-family: var(--font-sans);
+  font-size: clamp(14px, 1.05vw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  /* 刻面古铜双坡渐变（左上亮金铜，右下沉稳古铜） */
+  background:
+    linear-gradient(148deg, #F6E6BD 0%, #E7CC92 48%, #D6B472 49%, #C29952 100%);
+  border-top: 2px solid #FFF4D4;
+  border-left: 2px solid #F3DCAA;
+  border-right: 2px solid #7E551C;
+  border-bottom: 2.5px solid #654012;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px));
+  text-shadow: 0 1px 0 rgba(255, 250, 232, 0.72);
+  filter: drop-shadow(0 2.5px 3.5px rgba(52, 30, 12, 0.24));
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.bronze-tag .tag-ring {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  background: #5A3810;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  opacity: 0.72;
+}
+
+.bronze-tag-seal {
+  background:
+    linear-gradient(148deg, #F9D7CA 0%, #ECB6A2 48%, #DE9B84 49%, #C67C64 100%);
+  border-top-color: #FFEBE2;
+  border-left-color: #F6CAB8;
+  border-right-color: #8C2E1E;
+  border-bottom-color: #742214;
+  color: #380D06;
+}
+
+.bronze-tag:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05) drop-shadow(0 4px 6px rgba(52, 30, 12, 0.28));
+}
+
+.bronze-tag:active {
+  transform: translateY(1px);
+  filter: brightness(0.97) drop-shadow(0 1px 2px rgba(52, 30, 12, 0.22));
+}
+
+.tag-icon {
+  width: clamp(22px, 1.72vw, 26px);
+  height: clamp(22px, 1.72vw, 26px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.tag-icon svg { width: 100%; height: 100%; display: block; }
+
+/* ==================== 中间三栏主体 ==================== */
+.main-grid {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: clamp(214px, 16.8vw, 252px) 1fr clamp(334px, 26.8vw, 412px);
+  gap: clamp(10px, 1.1vw, 16px);
+  min-height: 0;
+}
+
+/* ==================== 左侧刻面木轴与 12 块切角刻面木牌 ==================== */
+.left-rail {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  padding: 2px 0 2px 10px;
+  min-height: 0;
+}
+
+.rail-rod {
+  position: absolute;
+  left: 12px;
+  top: 2px;
+  bottom: 2px;
+  width: 9px;
+  background: linear-gradient(90deg, #966436 0%, #B8824E 35%, #6E4220 36%, #4B2A12 100%);
+  border-left: 1px solid #CFA06A;
+  border-right: 1px solid #351C0A;
+  box-shadow: 2px 0 5px rgba(42, 22, 8, 0.28);
+  z-index: 1;
+}
+.rail-rod::before,
+.rail-rod::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  width: 13px;
+  height: 7px;
+  background: linear-gradient(90deg, #FFF0B4 0%, #E0AB42 45%, #8A5A16 100%);
+  border: 1px solid #4E2F0A;
+  clip-path: polygon(2px 0, calc(100% - 2px) 0, 100% 50%, calc(100% - 2px) 100%, 2px 100%, 0 50%);
+}
+.rail-rod::before { top: -2px; }
+.rail-rod::after { bottom: -2px; }
+
+.tab-list {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(2px, 0.36vh, 4px);
+  padding-left: 4px;
+}
+
+.tab-plaque {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(7px, 0.72vw, 11px);
+  height: calc((100% - 34px) / 12);
+  min-height: 36px;
+  padding: 0 14px 0 15px;
+  cursor: pointer;
+  color: #190E06;
+  font-family: var(--font-serif);
+  font-size: clamp(15px, 1.18vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  /* 切角刻面多边形木牌 */
+  clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 11px) 100%, 0 100%);
+  border-top: 2px solid #FCF0D4;
+  border-left: 2px solid #F2DDB2;
+  border-right: 3px solid #8A5E2E;
+  border-bottom: 2.5px solid #785024;
+  filter: drop-shadow(2px 2.5px 3px rgba(52, 30, 12, 0.20));
+  transition: transform 0.22s cubic-bezier(0.22, 0.85, 0.36, 1), filter 0.16s ease, border-color 0.18s ease;
+}
+
+/* 四种柔和刻面木色 + 平滑木纹条纹（左上亮面、右下暗面，无噪点） */
+.tab-plaque.wood-1 {
+  background:
+    linear-gradient(164deg, rgba(255, 248, 228, 0.42) 0%, rgba(255, 248, 228, 0.12) 48%, rgba(122, 76, 30, 0.10) 49%, rgba(92, 54, 18, 0.18) 100%),
+    repeating-linear-gradient(177deg, #F0D9B0 0px, #E9CE9E 7px, #E2C38E 11px, #EED6AB 18px);
+}
+.tab-plaque.wood-2 {
+  background:
+    linear-gradient(164deg, rgba(255, 250, 232, 0.46) 0%, rgba(255, 250, 232, 0.14) 48%, rgba(138, 92, 34, 0.08) 49%, rgba(108, 66, 20, 0.16) 100%),
+    repeating-linear-gradient(182deg, #F5E2BC 0px, #EED7AA 8px, #E7CC98 12px, #F2DFB8 19px);
+}
+.tab-plaque.wood-3 {
+  background:
+    linear-gradient(164deg, rgba(255, 244, 220, 0.36) 0%, rgba(255, 244, 220, 0.08) 48%, rgba(108, 62, 24, 0.12) 49%, rgba(82, 46, 16, 0.20) 100%),
+    repeating-linear-gradient(176deg, #E4C496 0px, #DCB784 7px, #D3AA72 11px, #E1BF90 18px);
+}
+.tab-plaque.wood-4 {
+  background:
+    linear-gradient(164deg, rgba(255, 252, 238, 0.48) 0%, rgba(255, 252, 238, 0.16) 48%, rgba(132, 96, 46, 0.08) 49%, rgba(102, 70, 28, 0.14) 100%),
+    repeating-linear-gradient(181deg, #F7E8CA 0px, #F0DCBA 8px, #E8D0A8 12px, #F4E3C2 20px);
+}
+
+/* 刻面斜边微高光棱 */
+.tab-plaque::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(255, 252, 240, 0.34) 0%, rgba(255, 252, 240, 0) 35%, rgba(82, 48, 16, 0.08) 100%);
+}
+
+.len-s  { width: 71%; }
+.len-m  { width: 78%; }
+.len-l  { width: 84%; }
+.len-xl { width: 90%; }
+
+.tab-nail {
+  position: absolute;
+  left: -3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(135deg, #FFF6CA 0%, #DDA43A 52%, #6E450E 100%);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  z-index: 2;
+}
+
+.tab-icon {
+  position: relative;
+  z-index: 1;
+  width: clamp(32px, 2.7vw, 41px);
+  height: clamp(32px, 2.7vw, 41px);
+  max-height: 94%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.tab-icon svg { width: 100%; height: 100%; display: block; }
+
+.tab-label {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  white-space: nowrap;
+  padding: 1px 4px;
+  color: #190E06;
+  text-shadow: 0 1px 0 rgba(255, 250, 236, 0.78);
+}
+
+.tab-gem {
+  position: relative;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  background: linear-gradient(135deg, #B8823A 0%, #6E4618 100%);
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.tab-plaque:hover:not(.is-active) {
+  transform: translateX(8px);
+  filter: brightness(1.04) drop-shadow(3px 3px 4px rgba(52, 30, 12, 0.24));
+}
+
+.tab-plaque:active:not(.is-active) {
+  transform: translateX(5px);
+}
+
+/* 选中木牌：滑出 30px + 小人粉色刻面斜边（亮面 #F28CA6 / 暗面 #D94F78） */
+.tab-plaque.is-active {
+  transform: translateX(30px);
+  z-index: 6;
+  color: #1F0E06;
+  border-top: 2.5px solid var(--pink-lit);
+  border-left: 2.5px solid var(--pink-lit);
+  border-right: 4px solid var(--pink-shd);
+  border-bottom: 3px solid var(--pink-shd);
+  background:
+    linear-gradient(164deg, rgba(255, 251, 242, 0.68) 0%, rgba(255, 246, 232, 0.42) 48%, rgba(242, 140, 166, 0.14) 49%, rgba(217, 79, 120, 0.16) 100%),
+    repeating-linear-gradient(178deg, #FBF0D9 0px, #F6E4C2 8px, #EFE0BE 12px, #FAF0D8 19px);
+  box-shadow:
+    inset 0 1.5px 0 #FFD8E4,
+    inset -5px 0 0 var(--pink-lit);
+  filter: drop-shadow(4px 4px 6px rgba(82, 32, 48, 0.24));
+}
+
+.tab-plaque.is-active .tab-gem {
+  background: linear-gradient(135deg, var(--pink-hi) 0%, var(--pink-lit) 45%, var(--pink-shd) 100%);
+}
+
+/* ==================== 中央造人舞台 ==================== */
+.stage-panel {
+  position: relative;
+  overflow: hidden;
+  background: #FAF2E1;
+  border-top: 2.5px solid #C89B54;
+  border-left: 2.5px solid #BE904A;
+  border-right: 2.5px solid #865D2C;
+  border-bottom: 2.5px solid #765024;
+  box-shadow:
+    inset 0 0 0 4px #FCF4E4,
+    inset 0 0 0 5.5px #CFAF7C,
+    0 4px 12px rgba(56, 36, 16, 0.14);
+  min-height: 0;
+}
+
+.stage-dry-edge {
+  position: absolute;
+  z-index: 7;
+  width: 142px;
+  height: 13px;
+  opacity: 0.72;
+  pointer-events: none;
+}
+.stage-dry-edge svg { width: 100%; height: 100%; }
+.stage-dry-top { top: 2px; left: 26%; }
+.stage-dry-bot { bottom: 2px; right: 18%; transform: scaleX(-1); }
+
+.stage-ink-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lattice-corner {
+  position: absolute;
+  width: clamp(80px, 8.0vw, 114px);
+  height: clamp(80px, 8.0vw, 114px);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.84;
+}
+.lc-tl { top: 8px; left: 8px; }
+.lc-tr { top: 8px; right: 8px; transform: scaleX(-1); }
+.lc-bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+.lc-br { bottom: 8px; right: 8px; transform: scale(-1, -1); }
+
+.stage-interactive {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  cursor: grab;
+  touch-action: none;
+}
+.stage-interactive.is-dragging {
+  cursor: grabbing;
+}
+
+.turntable-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: var(--tt-bottom);
+  transform: translateX(-50%);
+  height: var(--tt-h);
+  aspect-ratio: 640 / 248;
+  max-width: 92%;
+  z-index: 2;
+}
+.turntable-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.turntable-props-front-svg {
+  position: absolute;
+  left: 50%;
+  bottom: var(--tt-bottom);
+  transform: translateX(-50%);
+  height: var(--tt-h);
+  aspect-ratio: 640 / 248;
+  max-width: 92%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.figure-stage {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--tt-bottom) + var(--tt-h) * 0.445);
+  transform: translateX(-50%);
+  height: clamp(395px, 59.5vh, 585px);
+  aspect-ratio: 400 / 700;
+  z-index: 4;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.figure-rig {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 94%;
+}
+
+.figure-layer {
+  position: absolute;
+  inset: 0;
+}
+.figure-layer svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stage-blossom {
+  width: 26px;
+  height: 26px;
+  left: 18px;
+  bottom: 16px;
+  z-index: 8;
+  opacity: 0.92;
+}
+
+.stage-seal {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  width: clamp(26px, 2.15vw, 32px);
+  height: clamp(26px, 2.15vw, 32px);
+  z-index: 8;
+  opacity: 0.92;
+  pointer-events: none;
+}
+.stage-seal svg { width: 100%; height: 100%; display: block; }
+
+/* ==================== 右侧刻面装裱面板 + 紫檀多宝格 ==================== */
+.right-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 0.85vh, 10px);
+  padding: clamp(10px, 1.2vh, 14px) clamp(12px, 1.1vw, 16px);
+  background: linear-gradient(155deg, #FFFBF0 0%, #FBF3E2 58%, #F2E4C8 100%);
+  border-top: 2.5px solid #D0A258;
+  border-left: 2.5px solid #C2934A;
+  border-right: 3px solid #7E5526;
+  border-bottom: 3px solid #6E491E;
+  box-shadow:
+    inset 0 0 0 2px #FCF4E2,
+    inset 0 0 0 3.5px #D6AC64,
+    0 4px 12px rgba(52, 34, 16, 0.16);
+  min-height: 0;
+}
+
+.panel-dry-edge {
+  position: absolute;
+  width: 128px;
+  height: 13px;
+  opacity: 0.78;
+  pointer-events: none;
+  z-index: 6;
+}
+.panel-dry-edge svg { width: 100%; height: 100%; }
+.panel-dry-top { top: -6px; right: 34px; }
+.panel-dry-bot { bottom: -6px; left: 20px; transform: scaleX(-1); }
+
+.panel-blossom {
+  width: 24px;
+  height: 24px;
+  top: -7px;
+  right: -6px;
+  z-index: 10;
+}
+
+.panel-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid #CE9634;
+  pointer-events: none;
+}
+.pc-tl { top: 4px; left: 4px; border-right: none; border-bottom: none; }
+.pc-tr { top: 4px; right: 4px; border-left: none; border-bottom: none; }
+.pc-bl { bottom: 4px; left: 4px; border-right: none; border-top: none; }
+.pc-br { bottom: 4px; right: 4px; border-left: none; border-top: none; }
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-head-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* 切角朱砂印签 + 粉色微高光 */
+.panel-cat-tag {
+  padding: 2px 11px;
+  background: linear-gradient(148deg, #DC4832 0%, #B82E1E 54%, #921E12 100%);
+  color: #FFF7E4;
+  font-family: var(--font-serif);
+  font-size: clamp(14px, 1.05vw, 16px);
+  font-weight: 700;
+  border-top: 1.5px solid var(--pink-hi);
+  border-left: 1.5px solid var(--pink-lit);
+  border-right: 1.5px solid #76160C;
+  border-bottom: 1.5px solid #66120A;
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+}
+
+.panel-title {
+  font-family: var(--font-serif);
+  font-size: clamp(17px, 1.32vw, 21px);
+  font-weight: 700;
+  color: var(--ink-dark);
+  letter-spacing: 0.08em;
+}
+
+.panel-rivets {
+  display: flex;
+  gap: 5px;
+  margin-right: 10px;
+}
+.panel-rivets span {
+  width: 7px;
+  height: 7px;
+  background: linear-gradient(135deg, #FFF6CA 0%, #D9A036 52%, #7A4E10 100%);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+.ink-divider {
+  width: 100%;
+  height: 12px;
+  margin: -4px 0 -2px;
+  opacity: 0.90;
+}
+.ink-divider svg { width: 100%; height: 100%; display: block; }
+
+/* 四条刻面竹节滑杆（小人粉色进度填充 + 八角刻面玉珠） */
+.sliders-box {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 0.72vh, 9px);
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 30px;
+  align-items: center;
+  gap: 8px;
+}
+
+.slider-label {
+  font-size: clamp(14px, 1.02vw, 16px);
+  font-weight: 700;
+  color: var(--ink-dark);
+}
+
+.slider-val {
+  font-size: clamp(13px, 0.98vw, 15px);
+  font-weight: 700;
+  color: var(--ink-mid);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bamboo-slider {
+  --pct: 50%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 11px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 48%, rgba(56, 28, 12, 0.16) 50%, rgba(56, 28, 12, 0.24) 100%),
+    linear-gradient(90deg, var(--pink-lit) 0%, var(--pink-shd) var(--pct), #DFC68E var(--pct), #C5A15C 100%);
+  border-top: 1.2px solid #8A6B36;
+  border-left: 1.2px solid #8A6B36;
+  border-right: 1.2px solid #5A421C;
+  border-bottom: 1.5px solid #5A421C;
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, 4px 100%, 0 50%);
+  outline: none;
+  cursor: pointer;
+}
+
+/* 八角刻面青玉珠滑块（左上亮、右下暗） */
+.bamboo-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background:
+    linear-gradient(135deg, #E2F6EA 0%, #98CBAE 45%, #5C9476 52%, #3D6B53 100%);
+  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+  border: 1.5px solid #2D4D3C;
+  filter: drop-shadow(0 2px 2.5px rgba(32, 24, 14, 0.34));
+  transition: transform 0.12s ease;
+}
+.bamboo-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.bamboo-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  background:
+    linear-gradient(135deg, #E2F6EA 0%, #98CBAE 45%, #5C9476 52%, #3D6B53 100%);
+  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+  border: 1.5px solid #2D4D3C;
+}
+
+/* 刻面矿彩色格 */
+.swatch-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.swatch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.swatch-title {
+  font-size: clamp(14px, 1.02vw, 16px);
+  font-weight: 700;
+  color: var(--ink-dark);
+}
+
+.swatch-name {
+  font-size: clamp(13px, 0.95vw, 15px);
+  font-weight: 600;
+  color: var(--ink-mid);
+}
+
+.swatch-row {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+}
+
+.swatch-btn {
+  height: clamp(22px, 2.7vh, 29px);
+  background:
+    linear-gradient(142deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.08) 48%, rgba(28, 14, 6, 0.10) 49%, rgba(28, 14, 6, 0.22) 100%),
+    var(--sw);
+  border-top: 1.5px solid rgba(255, 252, 240, 0.65);
+  border-left: 1.5px solid rgba(255, 252, 240, 0.45);
+  border-right: 1.5px solid #6E4E28;
+  border-bottom: 1.8px solid #5A3E1E;
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.swatch-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+.swatch-btn.is-active {
+  border: 2.2px solid var(--pink-shd);
+  box-shadow: inset 0 0 0 1.5px #FFF4D4;
+  transform: translateY(-1px);
+}
+
+/* 刻面紫檀多宝格不规则木格衣柜 */
+.duobaoge {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.08fr 1.08fr 0.92fr 0.92fr;
+  grid-template-rows: repeat(6, 1fr);
+  gap: 6px;
+  padding: 7px;
+  background:
+    linear-gradient(155deg, #5A2B16 0%, #421E0E 52%, #2F1308 100%);
+  border-top: 2.5px solid #8F522B;
+  border-left: 2.5px solid #7D4422;
+  border-right: 2.5px solid #2A1006;
+  border-bottom: 2.5px solid #220C04;
+  box-shadow:
+    inset 0 1.5px 0 rgba(246, 206, 128, 0.36),
+    inset 0 3px 10px rgba(18, 6, 2, 0.45);
+}
+
+.cell-hoodie   { grid-column: 1; grid-row: 1 / 4; }
+.cell-jeans    { grid-column: 2; grid-row: 1 / 5; }
+.cell-cap      { grid-column: 3 / 5; grid-row: 1 / 3; }
+.cell-glasses  { grid-column: 3; grid-row: 3 / 5; }
+.cell-sneakers { grid-column: 4; grid-row: 3 / 5; }
+.cell-trench   { grid-column: 1; grid-row: 4 / 7; }
+.cell-scarf    { grid-column: 2; grid-row: 5 / 7; }
+.cell-hair     { grid-column: 3 / 5; grid-row: 5 / 7; }
+
+.shelf-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 3px;
+  cursor: pointer;
+  overflow: hidden;
+  border-top: 2px solid #966B3C;
+  border-left: 2px solid #A47848;
+  border-right: 2px solid #F6E6C6;
+  border-bottom: 2px solid #FCF0D8;
+  background:
+    linear-gradient(148deg, #FFFBF0 0%, #FAF0DC 54%, #F0DFC0 100%);
+  box-shadow:
+    inset 3px 3px 6px rgba(48, 22, 8, 0.18),
+    inset -2px -2px 4px rgba(255, 250, 236, 0.52);
+  transition: transform 0.14s ease, border-color 0.16s ease, filter 0.14s ease;
+}
+
+.shelf-cell:hover {
+  border-color: #E2A638;
+  filter: brightness(1.03);
+}
+
+.shelf-cell:active {
+  transform: scale(0.985);
+}
+
+.shelf-cell.is-selected {
+  border-top: 2.4px solid var(--pink-lit);
+  border-left: 2.4px solid var(--pink-lit);
+  border-right: 2.4px solid var(--pink-shd);
+  border-bottom: 2.4px solid var(--pink-shd);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(242, 140, 166, 0.55),
+    inset 3px 3px 8px rgba(180, 56, 96, 0.14);
+}
+
+.cell-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 6px;
+  background: linear-gradient(135deg, var(--pink-lit) 0%, var(--pink-shd) 100%);
+  color: #FFF8EC;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid #FFE0EA;
+  clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 3;
+}
+
+.shelf-cell.is-selected .cell-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.item-art {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+}
+.item-art svg {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  display: block;
+}
+
+.cell-label {
+  font-size: clamp(12px, 0.92vw, 14px);
+  font-weight: 700;
+  color: var(--ink-dark);
+  line-height: 1.25;
+  padding-top: 1px;
+  white-space: nowrap;
+}
+
+/* 面板底部：刻面木质次按钮 + 朱红推光漆刻面开始按钮 */
+.panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 0.8vh, 8px);
+}
+
+.panel-sub-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.wood-sub-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: clamp(32px, 3.8vh, 38px);
+  cursor: pointer;
+  color: #1A1008;
+  font-size: clamp(14px, 1.05vw, 16px);
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 250, 232, 0.78);
+  background:
+    linear-gradient(156deg, #FAF0D8 0%, #F1DFB8 48%, #E6CD9C 49%, #D8BA82 100%);
+  border-top: 2px solid #FFF8E6;
+  border-left: 2px solid #F6E6C4;
+  border-right: 2px solid #8E6430;
+  border-bottom: 2.5px solid #765022;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  filter: drop-shadow(0 2px 3px rgba(52, 34, 16, 0.16));
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.wood-sub-btn:hover {
+  filter: brightness(1.04) drop-shadow(0 3px 4px rgba(52, 34, 16, 0.20));
+}
+.wood-sub-btn:active {
+  transform: translateY(1px);
+}
+
+.sub-icon {
+  width: 23px;
+  height: 23px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sub-icon svg { width: 100%; height: 100%; display: block; }
+
+.start-wrap {
+  position: relative;
+}
+
+/* 朱红红漆刻面开始按钮（保持朱红，切角多边形 + 鎏金斜边） */
+.btn-start {
+  width: 100%;
+  height: clamp(40px, 4.9vh, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  cursor: pointer;
+  color: #FFF7DE;
+  font-family: var(--font-serif);
+  font-size: clamp(19px, 1.48vw, 23px);
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-indent: 0.35em;
+  text-shadow: 0 1.5px 1px rgba(54, 10, 4, 0.72);
+  background:
+    linear-gradient(158deg, #E24D32 0%, #C8331E 47%, #A82314 48%, #88170C 100%);
+  border-top: 2.5px solid #FBE08C;
+  border-left: 2.5px solid #E8BD56;
+  border-right: 2.5px solid #9A6818;
+  border-bottom: 3px solid #7E5010;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  box-shadow:
+    inset 0 0 0 3px rgba(118, 18, 10, 0.65),
+    inset 0 0 0 4.5px rgba(248, 212, 114, 0.78);
+  filter: drop-shadow(0 3px 6px rgba(72, 18, 8, 0.32));
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.btn-start:hover {
+  filter: brightness(1.06) drop-shadow(0 4px 8px rgba(72, 18, 8, 0.38));
+  transform: translateY(-1px);
+}
+.btn-start:active {
+  transform: translateY(1px);
+  filter: brightness(0.96);
+}
+
+.start-stud {
+  width: 8px;
+  height: 8px;
+  background: linear-gradient(135deg, #FFF7CC 0%, #E8BD58 52%, #7A4C10 100%);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+.start-ink-dots {
+  position: absolute;
+  right: -6px;
+  top: -12px;
+  width: 40px;
+  height: 24px;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.start-ink-dots svg { width: 100%; height: 100%; }
+
+/* ==================== 底栏：居中三枚刻面古铜钱视角按钮 ==================== */
+.bottom-bar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px 0;
+  border-top: 2px solid #B68A4A;
+  box-shadow: inset 0 2px 0 rgba(255, 250, 232, 0.72);
+}
+
+.view-group {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.3vw, 20px);
+}
+
+.view-coin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: clamp(38px, 4.9vh, 46px);
+  padding: 0 clamp(18px, 1.6vw, 26px);
+  cursor: pointer;
+  color: #1A1008;
+  font-family: var(--font-serif);
+  font-size: clamp(15px, 1.15vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 0 rgba(255, 250, 232, 0.78);
+  background:
+    linear-gradient(152deg, #FCF2DC 0%, #F2DFB8 48%, #E6CB96 49%, #D8B678 100%);
+  border-top: 2px solid #FFF8E6;
+  border-left: 2px solid #F6E6C4;
+  border-right: 2px solid #8E6430;
+  border-bottom: 2.5px solid #765022;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  filter: drop-shadow(0 2px 4px rgba(56, 36, 16, 0.18));
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.view-coin-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04) drop-shadow(0 3px 5px rgba(56, 36, 16, 0.24));
+}
+.view-coin-btn:active {
+  transform: translateY(1px);
+}
+
+.view-coin-btn.is-active {
+  background:
+    linear-gradient(152deg, #F8E2A4 0%, #E5BA5E 48%, #CF9B3C 49%, #B57F26 100%);
+  border-top: 2.2px solid var(--pink-hi);
+  border-left: 2.2px solid var(--pink-lit);
+  border-right: 2.2px solid var(--pink-shd);
+  border-bottom: 2.8px solid var(--pink-shd);
+  color: #1C0E04;
+  filter: drop-shadow(0 3px 6px rgba(82, 34, 46, 0.24));
+}
+
+.coin-icon {
+  width: clamp(26px, 2.1vw, 32px);
+  height: clamp(26px, 2.1vw, 32px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.coin-icon svg { width: 100%; height: 100%; display: block; }

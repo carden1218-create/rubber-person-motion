@@ -1,0 +1,580 @@
+import {
+  Bone,
+  BufferAttribute,
+  Color,
+  Group,
+  MathUtils,
+  Mesh,
+  NoToneMapping,
+  PerspectiveCamera,
+  Scene,
+  Skeleton,
+  SphereGeometry,
+  SRGBColorSpace,
+  Vector3,
+  WebGLRenderer
+} from "three";
+
+import {
+  APPEARANCE_LIMITS,
+  applyPaletteToRecord,
+  BASE_CAMERA_DISTANCE,
+  BASE_CAMERA_POS_Y,
+  BASE_CAMERA_TARGET_Y,
+  buildUnifiedLowerBodySkinnedMesh,
+  buildUnifiedUpperBodySkinnedMesh,
+  computeBodyShadeT,
+  createBodyMaterials,
+  createSolidColorGeometry,
+  DEFAULT_APPEARANCE,
+  PINK_PALETTE,
+  resolvePalette,
+  sampleColorFromPalette
+} from "./shahe_v13_figure3d_a.js";
+
+var EYE_STYLE_IDS = new Set(["classic", "googly", "wide", "sleepy", "sparkle", "crosseyed"]);
+
+var FOOT_SOLE_SAMPLES = [
+  new Vector3(0, -0.092, -0.068),
+  new Vector3(0.044, -0.084, -0.052),
+  new Vector3(-0.044, -0.084, -0.052),
+  new Vector3(0, -0.1, 2e-3),
+  new Vector3(0.046, -0.1, 0.024),
+  new Vector3(-0.046, -0.1, 0.024),
+  new Vector3(0, -0.1, 0.106),
+  new Vector3(0.046, -0.1, 0.112),
+  new Vector3(-0.046, -0.1, 0.112),
+  new Vector3(0, -0.098, 0.15),
+  new Vector3(0.038, -0.098, 0.152),
+  new Vector3(-0.038, -0.098, 0.152),
+  new Vector3(0, -0.092, 0.171)
+];
+
+export function createShaheFigure(container, opts = {}) {
+  const initW = Math.max(1, (opts.width || (container && container.clientWidth) || window.innerWidth));
+  const initH = Math.max(1, (opts.height || (container && container.clientHeight) || window.innerHeight));
+
+  const scene = new Scene();
+  scene.background = null;
+
+  const camera = new PerspectiveCamera(36, initW / initH, 0.05, 50);
+  const renderer = new WebGLRenderer({
+    antialias: true,
+    alpha: true,
+    powerPreference: "high-performance"
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(initW, initH);
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.toneMapping = NoToneMapping;
+  if (container) {
+    container.innerHTML = "";
+    container.appendChild(renderer.domElement);
+  }
+
+  let activePalette = PINK_PALETTE;
+  const { bodyMaterial, eyeWhiteMaterial, pupilMaterial } = createBodyMaterials();
+  const recolorableBodyMeshes = [];
+  const recolorableEyeExtras = [];
+  const facetListeners = [];
+
+  const characterRoot = new Group();
+  characterRoot.name = "pinkLowPolyPerson";
+  scene.add(characterRoot);
+
+  const bones = {};
+  function makeBone(name, parent, x = 0, y = 0, z = 0) {
+    const b = new Bone();
+    b.name = name;
+    b.position.set(x, y, z);
+    parent.add(b);
+    bones[name] = b;
+    return b;
+  }
+
+  const waist = makeBone("waist", characterRoot, 0, 1.066, 0);
+  const chest = makeBone("chest", waist, 0, 0.42, 0);
+  const neck = makeBone("neck", chest, 0, 0.335, -3e-3);
+  const head = makeBone("head", neck, 0, 0.144, 3e-3);
+  const upperArmL = makeBone("upperArmL", chest, 0.262, 0.15, -0.028);
+  const forearmL = makeBone("forearmL", upperArmL, 0, -0.345, 0);
+  const handL = makeBone("handL", forearmL, 0, -0.335, 0);
+  const upperArmR = makeBone("upperArmR", chest, -0.262, 0.15, -0.028);
+  const forearmR = makeBone("forearmR", upperArmR, 0, -0.345, 0);
+  const handR = makeBone("handR", forearmR, 0, -0.335, 0);
+  const thighL = makeBone("thighL", waist, 0.112, -0.04, 0);
+  const shinL = makeBone("shinL", thighL, 0.043, -0.442, 4e-3);
+  const footL = makeBone("footL", shinL, 0.035, -0.484, -4e-3);
+  const thighR = makeBone("thighR", waist, -0.112, -0.04, 0);
+  const shinR = makeBone("shinR", thighR, -0.043, -0.442, 4e-3);
+  const footR = makeBone("footR", shinR, -0.035, -0.484, -4e-3);
+
+  const skeleton = new Skeleton(Object.values(bones));
+
+  const basePose = {
+    waistY: 1.066,
+    upperArmLX: -0.035,
+    upperArmLZ: 0.135,
+    forearmLX: -0.035,
+    upperArmRX: -0.035,
+    upperArmRZ: -0.135,
+    forearmRX: -0.035,
+    footLY: 0.08,
+    footRY: -0.08
+  };
+
+  function applyNeutralPose() {
+    waist.position.set(0, basePose.waistY, 0);
+    for (const b of Object.values(bones)) {
+      b.rotation.set(0, 0, 0);
+    }
+    upperArmL.rotation.set(basePose.upperArmLX, 0, basePose.upperArmLZ);
+    forearmL.rotation.set(basePose.forearmLX, 0, 0);
+    handL.rotation.set(0, 0, 0);
+    upperArmR.rotation.set(basePose.upperArmRX, 0, basePose.upperArmRZ);
+    forearmR.rotation.set(basePose.forearmRX, 0, 0);
+    handR.rotation.set(0, 0, 0);
+    footL.rotation.set(0, basePose.footLY, 0);
+    footR.rotation.set(0, basePose.footRY, 0);
+  }
+
+  characterRoot.position.set(0, 0, 0);
+  characterRoot.rotation.set(0, 0, 0);
+  applyNeutralPose();
+
+  const buildCtx = {
+    characterRoot,
+    skeleton,
+    bones,
+    activePalette,
+    bodyMaterial,
+    recolorableBodyMeshes
+  };
+  buildUnifiedUpperBodySkinnedMesh(buildCtx);
+  buildUnifiedLowerBodySkinnedMesh(buildCtx);
+
+  const eyeWhiteLight = new Color(16777215);
+  const eyeWhiteShade = new Color(16185596);
+  const pupilLight = new Color(4283033);
+  const pupilDark = new Color(3294586);
+  const eyesContainer = new Group();
+  eyesContainer.name = "eyesContainer";
+  head.add(eyesContainer);
+
+  function createBodyShadedGeometry(baseGeom, colorBias = 0) {
+    const geom = baseGeom.index ? baseGeom.toNonIndexed() : baseGeom.clone();
+    geom.computeVertexNormals();
+    const pos = geom.getAttribute("position");
+    const normAttr = geom.getAttribute("normal");
+    const triCount = pos.count / 3;
+    const colors = new Float32Array(pos.count * 3);
+    const shadeTs = new Float32Array(pos.count);
+    const nVec = new Vector3();
+    const tmp = new Color();
+    for (let t = 0; t < triCount; t++) {
+      nVec.set(normAttr.getX(t * 3), normAttr.getY(t * 3), normAttr.getZ(t * 3)).normalize();
+      const shadeT = computeBodyShadeT(nVec, colorBias);
+      sampleColorFromPalette(activePalette, shadeT, tmp);
+      for (let v = 0; v < 3; v++) {
+        const vIdx = t * 3 + v;
+        shadeTs[vIdx] = shadeT;
+        colors[vIdx * 3] = tmp.r;
+        colors[vIdx * 3 + 1] = tmp.g;
+        colors[vIdx * 3 + 2] = tmp.b;
+      }
+    }
+    geom.setAttribute("color", new BufferAttribute(colors, 3));
+    return { geom, shadeTs };
+  }
+
+  function clearEyesContainer() {
+    recolorableEyeExtras.length = 0;
+    eyesContainer.traverse((obj) => {
+      if (obj.isMesh && obj.geometry) {
+        obj.geometry.dispose();
+      }
+    });
+    while (eyesContainer.children.length > 0) {
+      eyesContainer.remove(eyesContainer.children[0]);
+    }
+  }
+
+  function addSphereEye({
+    x,
+    y,
+    z,
+    radius = 0.047,
+    pupilCap = 0.48,
+    pupilRotX = 0,
+    pupilRotY = 0,
+    sparkle = false,
+    sleepyLid = false
+  }) {
+    const eyeGroup = new Group();
+    eyeGroup.position.set(x, y, z);
+    const scleraBase = new SphereGeometry(radius, 22, 14);
+    const scleraGeom = createSolidColorGeometry(scleraBase, eyeWhiteLight, eyeWhiteShade);
+    scleraBase.dispose();
+    eyeGroup.add(new Mesh(scleraGeom, eyeWhiteMaterial));
+    const pupilBase = new SphereGeometry(
+      radius + 8e-4,
+      18,
+      10,
+      0,
+      Math.PI * 2,
+      0,
+      pupilCap
+    );
+    pupilBase.rotateX(Math.PI / 2);
+    const pupilGeom = createSolidColorGeometry(pupilBase, pupilLight, pupilDark);
+    pupilBase.dispose();
+    const pupilMesh = new Mesh(pupilGeom, pupilMaterial);
+    pupilMesh.rotation.set(pupilRotX, pupilRotY, 0);
+    eyeGroup.add(pupilMesh);
+    if (sparkle) {
+      const dotBase = new SphereGeometry(
+        radius + 17e-4,
+        12,
+        8,
+        0,
+        Math.PI * 2,
+        0,
+        0.16
+      );
+      dotBase.rotateX(Math.PI / 2);
+      const dotGeom = createSolidColorGeometry(dotBase, eyeWhiteLight, eyeWhiteLight);
+      dotBase.dispose();
+      const dotMesh = new Mesh(dotGeom, eyeWhiteMaterial);
+      dotMesh.rotation.set(pupilRotX - 0.24, pupilRotY - 0.18, 0);
+      eyeGroup.add(dotMesh);
+    }
+    if (sleepyLid) {
+      const lidBase = new SphereGeometry(
+        radius + 24e-4,
+        16,
+        10,
+        0,
+        Math.PI * 2,
+        0,
+        Math.PI * 0.47
+      );
+      const { geom: lidGeom, shadeTs } = createBodyShadedGeometry(lidBase, -0.02);
+      lidBase.dispose();
+      const lidMesh = new Mesh(lidGeom, bodyMaterial);
+      lidMesh.rotation.x = 0.1;
+      eyeGroup.add(lidMesh);
+      recolorableEyeExtras.push({ mesh: lidMesh, shadeTs });
+    }
+    eyesContainer.add(eyeGroup);
+  }
+
+  function rebuildEyes(styleId) {
+    clearEyesContainer();
+    const id = EYE_STYLE_IDS.has(styleId) ? styleId : "classic";
+    if (id === "classic") {
+      for (const side of [1, -1]) {
+        addSphereEye({
+          x: side * 0.055,
+          y: 0.159,
+          z: 0.098,
+          radius: 0.047,
+          pupilCap: 0.48,
+          pupilRotY: -side * 0.04
+        });
+      }
+    } else if (id === "googly") {
+      addSphereEye({
+        x: 0.056,
+        y: 0.163,
+        z: 0.098,
+        radius: 0.05,
+        pupilCap: 0.41,
+        pupilRotX: -0.18,
+        pupilRotY: 0.2
+      });
+      addSphereEye({
+        x: -0.054,
+        y: 0.154,
+        z: 0.099,
+        radius: 0.042,
+        pupilCap: 0.43,
+        pupilRotX: 0.16,
+        pupilRotY: 0.16
+      });
+    } else if (id === "wide") {
+      for (const side of [1, -1]) {
+        addSphereEye({
+          x: side * 0.056,
+          y: 0.16,
+          z: 0.098,
+          radius: 0.051,
+          pupilCap: 0.29,
+          pupilRotY: -side * 0.02
+        });
+      }
+    } else if (id === "sleepy") {
+      for (const side of [1, -1]) {
+        addSphereEye({
+          x: side * 0.055,
+          y: 0.159,
+          z: 0.098,
+          radius: 0.047,
+          pupilCap: 0.46,
+          pupilRotX: 0.08,
+          pupilRotY: -side * 0.04,
+          sleepyLid: true
+        });
+      }
+    } else if (id === "sparkle") {
+      for (const side of [1, -1]) {
+        addSphereEye({
+          x: side * 0.055,
+          y: 0.159,
+          z: 0.098,
+          radius: 0.048,
+          pupilCap: 0.55,
+          pupilRotY: -side * 0.04,
+          sparkle: true
+        });
+      }
+    } else if (id === "crosseyed") {
+      for (const side of [1, -1]) {
+        addSphereEye({
+          x: side * 0.055,
+          y: 0.159,
+          z: 0.098,
+          radius: 0.047,
+          pupilCap: 0.44,
+          pupilRotX: 0.04,
+          pupilRotY: -side * 0.34
+        });
+      }
+    }
+  }
+
+  function getHeadScaleComponents(cfg) {
+    const aspectComp = Math.pow(cfg.height / cfg.thick, 0.35);
+    return {
+      x: cfg.head * aspectComp,
+      y: cfg.head / aspectComp,
+      z: cfg.head * aspectComp
+    };
+  }
+
+  const _soleWorld = new Vector3();
+  function computeLowestFootY() {
+    let minY = Infinity;
+    for (let i = 0; i < FOOT_SOLE_SAMPLES.length; i++) {
+      _soleWorld.copy(FOOT_SOLE_SAMPLES[i]).applyMatrix4(footL.matrixWorld);
+      if (_soleWorld.y < minY) minY = _soleWorld.y;
+      _soleWorld.copy(FOOT_SOLE_SAMPLES[i]).applyMatrix4(footR.matrixWorld);
+      if (_soleWorld.y < minY) minY = _soleWorld.y;
+    }
+    return minY;
+  }
+
+  const appearance = { ...DEFAULT_APPEARANCE };
+  const rig = { shoulder: 1, arm: 1, leg: 1 };
+  let facetValue = 74;
+  let angleDeg = 0;
+  let currentBuiltEyeStyle = null;
+  let framing = {
+    distance: BASE_CAMERA_DISTANCE,
+    posY: BASE_CAMERA_POS_Y,
+    targetY: BASE_CAMERA_TARGET_Y,
+    offsetX: 0,
+    offsetY: 0
+  };
+
+  function getFacetContrast(val) {
+    const v = MathUtils.clamp(Number(val), 0, 100);
+    if (Math.abs(v - 74) < 0.01) return 1;
+    if (v < 74) return 0.36 + (v / 74) * 0.64;
+    return 1 + ((v - 74) / 26) * 0.95;
+  }
+
+  function recolorAllBodyMeshes(palette, contrast = 1) {
+    activePalette = palette;
+    for (const rec of recolorableBodyMeshes) {
+      applyPaletteToRecord(rec, palette, contrast);
+    }
+    for (const rec of recolorableEyeExtras) {
+      applyPaletteToRecord(rec, palette, contrast);
+    }
+  }
+
+  function groundCharacter() {
+    waist.position.set(0, basePose.waistY, 0);
+    characterRoot.updateMatrixWorld(true);
+    const minFootY = computeLowestFootY();
+    const scaleY = characterRoot.scale.y || 1;
+    const dy = -minFootY;
+    if (Math.abs(dy) > 1e-6) {
+      waist.position.y += dy / scaleY;
+      characterRoot.updateMatrixWorld(true);
+    }
+  }
+
+  function applyTransforms() {
+    characterRoot.scale.set(appearance.thick, appearance.height, appearance.thick);
+    characterRoot.rotation.set(0, (angleDeg * Math.PI) / 180, 0);
+
+    const sh = rig.shoulder;
+    const chestScaleX = 1 + (sh - 1) * 0.65;
+    chest.scale.set(chestScaleX, 1, 1);
+    neck.scale.set(1 / chestScaleX, 1, 1);
+    upperArmL.position.set(0.262 * (1 + (sh - 1) * 0.35), 0.15, -0.028);
+    upperArmR.position.set(-0.262 * (1 + (sh - 1) * 0.35), 0.15, -0.028);
+
+    const armS = rig.arm;
+    upperArmL.scale.set(1 / chestScaleX, armS, 1);
+    upperArmR.scale.set(1 / chestScaleX, armS, 1);
+    handL.scale.set(1, 1 / armS, 1);
+    handR.scale.set(1, 1 / armS, 1);
+
+    const legS = rig.leg;
+    thighL.scale.set(1, legS, 1);
+    thighR.scale.set(1, legS, 1);
+    footL.scale.set(1, 1 / legS, 1);
+    footR.scale.set(1, 1 / legS, 1);
+
+    const hs = getHeadScaleComponents(appearance);
+    head.scale.set(hs.x, hs.y, hs.z);
+
+    groundCharacter();
+  }
+
+  function applyCamera() {
+    const w = renderer.domElement.clientWidth || initW;
+    const h = renderer.domElement.clientHeight || initH;
+    camera.aspect = w / Math.max(1, h);
+    if (framing.offsetX || framing.offsetY) {
+      camera.setViewOffset(w, h, framing.offsetX, framing.offsetY, w, h);
+    } else {
+      camera.clearViewOffset();
+    }
+    camera.position.set(0, framing.posY, framing.distance);
+    camera.lookAt(0, framing.targetY, 0);
+    camera.updateProjectionMatrix();
+  }
+
+  function renderNow() {
+    characterRoot.updateMatrixWorld(true);
+    renderer.render(scene, camera);
+  }
+
+  function setAppearance(partial = {}) {
+    if (typeof partial.color === "string" && partial.color.trim()) {
+      appearance.color = partial.color.trim();
+    }
+    if (partial.head !== undefined && Number.isFinite(Number(partial.head))) {
+      appearance.head = MathUtils.clamp(Number(partial.head), APPEARANCE_LIMITS.head.min, APPEARANCE_LIMITS.head.max);
+    }
+    if (partial.height !== undefined && Number.isFinite(Number(partial.height))) {
+      appearance.height = MathUtils.clamp(Number(partial.height), APPEARANCE_LIMITS.height.min, APPEARANCE_LIMITS.height.max);
+    }
+    if (partial.thick !== undefined && Number.isFinite(Number(partial.thick))) {
+      appearance.thick = MathUtils.clamp(Number(partial.thick), APPEARANCE_LIMITS.thick.min, APPEARANCE_LIMITS.thick.max);
+    }
+    if (typeof partial.eyes === "string" && EYE_STYLE_IDS.has(partial.eyes)) {
+      appearance.eyes = partial.eyes;
+    }
+
+    const colorInfo = resolvePalette(appearance.color);
+    const contrast = getFacetContrast(facetValue);
+    if (currentBuiltEyeStyle !== appearance.eyes) {
+      activePalette = colorInfo.palette;
+      rebuildEyes(appearance.eyes);
+      currentBuiltEyeStyle = appearance.eyes;
+    }
+    recolorAllBodyMeshes(colorInfo.palette, contrast);
+    applyTransforms();
+    renderNow();
+    return { ...appearance };
+  }
+
+  function setRig(partial = {}) {
+    if (partial.shoulder !== undefined && Number.isFinite(Number(partial.shoulder))) {
+      rig.shoulder = MathUtils.clamp(Number(partial.shoulder), 0.78, 1.24);
+    }
+    if (partial.arm !== undefined && Number.isFinite(Number(partial.arm))) {
+      rig.arm = MathUtils.clamp(Number(partial.arm), 0.8, 1.22);
+    }
+    if (partial.leg !== undefined && Number.isFinite(Number(partial.leg))) {
+      rig.leg = MathUtils.clamp(Number(partial.leg), 0.82, 1.2);
+    }
+    applyTransforms();
+    renderNow();
+    return { ...rig };
+  }
+
+  function setFacet(val) {
+    facetValue = MathUtils.clamp(Number(val), 0, 100);
+    const contrast = getFacetContrast(facetValue);
+    const colorInfo = resolvePalette(appearance.color);
+    recolorAllBodyMeshes(colorInfo.palette, contrast);
+    for (const fn of facetListeners) {
+      try { fn(contrast, facetValue); } catch (_) {}
+    }
+    renderNow();
+    return facetValue;
+  }
+
+  function setAngle(deg) {
+    angleDeg = Number(deg) || 0;
+    characterRoot.rotation.y = (angleDeg * Math.PI) / 180;
+    renderNow();
+    return angleDeg;
+  }
+
+  function getAngle() {
+    return angleDeg;
+  }
+
+  function setFraming(next = {}) {
+    if (next.distance !== undefined) framing.distance = Number(next.distance);
+    if (next.posY !== undefined) framing.posY = Number(next.posY);
+    if (next.targetY !== undefined) framing.targetY = Number(next.targetY);
+    if (next.offsetX !== undefined) framing.offsetX = Number(next.offsetX);
+    if (next.offsetY !== undefined) framing.offsetY = Number(next.offsetY);
+    applyCamera();
+    renderNow();
+    return { ...framing };
+  }
+
+  function resize(w, h) {
+    const rw = Math.max(1, Math.round(Number(w) || initW));
+    const rh = Math.max(1, Math.round(Number(h) || initH));
+    renderer.setSize(rw, rh);
+    applyCamera();
+    renderNow();
+  }
+
+  // 初始化默认外观与相机，保证默认参数下与线上 v88 逐像素一致
+  setAppearance(DEFAULT_APPEARANCE);
+  applyCamera();
+  renderNow();
+
+  return {
+    getCanvas: () => renderer.domElement,
+    resize,
+    setFraming,
+    setAngle,
+    getAngle,
+    setAppearance,
+    setRig,
+    setFacet,
+    renderNow,
+    getBone: (name) => bones[name] || null,
+    getAppearance: () => ({ ...appearance }),
+    getRig: () => ({ ...rig }),
+    getFacet: () => facetValue,
+    onFacetChange: (fn) => { if (typeof fn === "function") facetListeners.push(fn); },
+    skeleton,
+    bones,
+    root: characterRoot,
+    scene,
+    camera,
+    renderer
+  };
+}

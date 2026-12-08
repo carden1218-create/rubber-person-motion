@@ -1,0 +1,823 @@
+import * as THREE from "three";
+import { createShaheFigure } from "./shahe_v13_figure3d_b_r4.js";
+import "./shahe_v13_garments3d_a_r4c.js";
+import { createGarments } from "./shahe_v13_garments3d_b_r4c.js";
+
+const CATALOG = window.SHAHE_CATALOG || { ITEMS: [], TAB_GROUPS: [] };
+const ITEMS = CATALOG.ITEMS || [];
+const TAB_GROUPS = CATALOG.TAB_GROUPS || [];
+const Z_SLOTS = ["bottom", "shoes", "top", "scarf", "hair", "hat", "glasses"];
+
+const SKIN_TONES = [
+  { id: "skin_pink",   label: "桃粉", colorKey: "pink",    swA: "#F8B0C2", swB: "#E86C8F" },
+  { id: "skin_rose",   label: "玫红", colorKey: "#d94f78", swA: "#EC6A90", swB: "#C23D66" },
+  { id: "skin_sakura", label: "浅樱", colorKey: "#f7c2d2", swA: "#FDE6ED", swB: "#F2B2C5" },
+  { id: "skin_ivory",  label: "柔白", colorKey: "milk",    swA: "#FAF2F0", swB: "#DFCBC7" },
+  { id: "skin_peach",  label: "蜜桃", colorKey: "#f0b496", swA: "#FAD3BF", swB: "#DF9F82" },
+  { id: "skin_jade",   label: "青瓷", colorKey: "#58c4be", swA: "#A4EAE5", swB: "#3FB5AE" }
+];
+
+const EYE_CARD_TO_STYLE = {
+  eyes_round: "classic",
+  eyes_almond: "wide",
+  eyes_sleepy: "sleepy",
+  eyes_bright: "sparkle"
+};
+
+const SLIDER_KEYS = ["height", "weight", "shoulder", "headRatio", "armLen", "legLen", "facet"];
+const SLIDER_ALIAS = {
+  height: "height",
+  weight: "weight",
+  shoulder: "shoulder",
+  headBody: "headRatio",
+  headRatio: "headRatio",
+  arm: "armLen",
+  armLen: "armLen",
+  leg: "legLen",
+  legLen: "legLen",
+  sharp: "facet",
+  facet: "facet"
+};
+
+const DEFAULT_SLIDERS = {
+  height: 62,
+  weight: 50,
+  shoulder: 58,
+  headRatio: 52,
+  armLen: 50,
+  legLen: 56,
+  facet: 74
+};
+
+const URL_PARAMS = new URLSearchParams(window.location.search);
+const URL_STILL = URL_PARAMS.get("still") === "1";
+const URL_BARE = URL_PARAMS.get("bare") === "1";
+const IDLE_DELAY_MS = 3000;
+const AUTO_SPEED_DEG_PER_SEC = 15;
+
+function getDefaultWorn() {
+  return URL_BARE ? {} : { top: "hoodie", bottom: "jeans" };
+}
+
+const state = {
+  angle: 0,
+  turning: false,
+  dragging: false,
+  rafId: null,
+  autoRotateEnabled: !URL_STILL,
+  autoRotating: false,
+  autoRafId: null,
+  autoLastTime: 0,
+  idleTimer: null,
+  selectedItem: 0,
+  activeTab: 0,
+  worn: getDefaultWorn(),
+  placeholderSelected: { body_type: "body_std", eye_shape: "eyes_round" },
+  sliders: Object.assign({}, DEFAULT_SLIDERS),
+  skinIndex: 0,
+  skinLabel: SKIN_TONES[0].label,
+  swatch: "#F28CA6",
+  swatchLabel: "桃粉",
+  history: [],
+  future: []
+};
+
+const $sceneBg = document.getElementById("scene-bg");
+const $stageBackdrop = document.getElementById("stage-backdrop");
+const $stageHalo = document.getElementById("stage-halo");
+const $stagePedestal = document.getElementById("stage-pedestal");
+const $startStar = document.getElementById("start-star");
+const $stage = document.getElementById("stage-interactive");
+const $stageControls = document.querySelector(".stage-controls");
+const $figureBody = document.getElementById("figure-body");
+const $panelCode = document.getElementById("panel-code");
+const $panelTitle = document.getElementById("panel-title");
+const $panelCount = document.getElementById("panel-count");
+const $itemSections = document.getElementById("item-sections");
+const $bodyExtras = document.getElementById("body-extras");
+const $skinDotRow = document.getElementById("skin-dot-row");
+const $skinCurrentName = document.getElementById("skin-current-name");
+const $toast = document.getElementById("status-toast");
+const $tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+const $viewButtons = Array.from(document.querySelectorAll(".view-btn"));
+
+let toastTimer = null;
+
+function clampNum(v, lo, hi) {
+  return v < lo ? lo : (v > hi ? hi : v);
+}
+
+function mapPiecewise(v, def, minOut, maxOut) {
+  const n = clampNum(Number(v), 0, 100);
+  if (n <= def) return minOut + (n / def) * (1 - minOut);
+  return 1 + ((n - def) / (100 - def)) * (maxOut - 1);
+}
+
+function mountSceneAndIcons() {
+  const scene = window.SHAHE_SCENE || {};
+  if ($sceneBg && scene.bg) $sceneBg.innerHTML = scene.bg;
+  if ($stageBackdrop && scene.stage_backdrop) $stageBackdrop.innerHTML = scene.stage_backdrop;
+  if ($stageHalo && scene.halo) $stageHalo.innerHTML = scene.halo;
+  if ($stagePedestal && scene.stage) $stagePedestal.innerHTML = scene.stage;
+  if ($startStar && scene.star_accent) $startStar.innerHTML = scene.star_accent;
+
+  const icons = window.SHAHE_ICONS || {};
+  document.querySelectorAll("[data-icon]").forEach((el) => {
+    if (el.classList.contains("tab-btn")) return;
+    const key = el.getAttribute("data-icon");
+    if (key && icons[key]) el.innerHTML = icons[key];
+  });
+}
+
+// ===== 挂载线上 v88 同款 3D 小人与 3D 衣物系统 =====
+const figure = $figureBody
+  ? createShaheFigure($figureBody, {
+      width: $figureBody.clientWidth || 480,
+      height: $figureBody.clientHeight || 820
+    })
+  : null;
+
+// 舞台取景：小人占屏高约 65%，脚底稳落须弥座汉白玉石台
+if (figure && typeof figure.setFraming === "function") {
+  figure.setFraming({ distance: 4.25, posY: 1.16, targetY: 1.11 });
+}
+
+const garments = figure ? createGarments(THREE, figure) : null;
+
+let lastObsW = 0;
+let lastObsH = 0;
+function syncFigureSize() {
+  if (!$figureBody || !figure) return;
+  const w = $figureBody.clientWidth;
+  const h = $figureBody.clientHeight;
+  if (w > 10 && h > 10 && (w !== lastObsW || h !== lastObsH)) {
+    lastObsW = w;
+    lastObsH = h;
+    figure.resize(w, h);
+  }
+}
+
+if (typeof ResizeObserver !== "undefined" && $figureBody) {
+  const ro = new ResizeObserver(syncFigureSize);
+  ro.observe($figureBody);
+}
+window.addEventListener("resize", syncFigureSize);
+
+function syncGarmentsTo3D() {
+  if (!garments) return;
+  for (const slot of Z_SLOTS) {
+    garments.wear(slot, state.worn[slot] || null);
+  }
+}
+
+function syncSlidersAndSkinTo3D() {
+  if (!figure) return;
+  const tone = SKIN_TONES[state.skinIndex] || SKIN_TONES[0];
+  const eyeStyle = EYE_CARD_TO_STYLE[state.placeholderSelected.eye_shape] || "classic";
+  figure.setAppearance({
+    color: tone.colorKey,
+    height: mapPiecewise(state.sliders.height, 62, 0.88, 1.14),
+    thick: mapPiecewise(state.sliders.weight, 50, 0.82, 1.22),
+    head: mapPiecewise(state.sliders.headRatio, 52, 0.70, 1.55),
+    eyes: eyeStyle
+  });
+  figure.setRig({
+    shoulder: mapPiecewise(state.sliders.shoulder, 58, 0.82, 1.20),
+    arm: mapPiecewise(state.sliders.armLen, 50, 0.82, 1.20),
+    leg: mapPiecewise(state.sliders.legLen, 56, 0.84, 1.18)
+  });
+  figure.setFacet(state.sliders.facet);
+}
+
+function updateViewButtons(angleDeg) {
+  const norm = ((angleDeg % 360) + 360) % 360;
+  let btnName = "front";
+  if ((norm >= 45 && norm < 135) || (norm >= 225 && norm < 315)) btnName = "side";
+  else if (norm >= 135 && norm < 225) btnName = "back";
+  $viewButtons.forEach((btn) => {
+    const active = btn.getAttribute("data-view") === btnName;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
+function applyAngle(deg) {
+  state.angle = Number(deg) || 0;
+  if (figure) figure.setAngle(state.angle);
+  updateViewButtons(state.angle);
+}
+
+// ===== 肤色 6 色点 =====
+function selectSkinIndex(idx, recordHistory) {
+  const clamped = Math.max(0, Math.min(SKIN_TONES.length - 1, Number(idx) || 0));
+  const tone = SKIN_TONES[clamped];
+  if (!tone) return state.skinIndex;
+  if (recordHistory && state.skinIndex !== clamped) pushHistory();
+  state.skinIndex = clamped;
+  state.skinLabel = tone.label;
+  renderSkinDots();
+  if (figure) figure.setAppearance({ color: tone.colorKey });
+  return state.skinIndex;
+}
+
+function renderSkinDots() {
+  if (!$skinDotRow) return;
+  $skinDotRow.innerHTML = "";
+  SKIN_TONES.forEach((tone, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "skin-dot-btn";
+    btn.setAttribute("role", "radio");
+    const selected = state.skinIndex === idx;
+    btn.classList.toggle("is-selected", selected);
+    btn.setAttribute("aria-checked", selected ? "true" : "false");
+    btn.setAttribute("aria-label", tone.label);
+    btn.title = tone.label;
+    btn.innerHTML =
+      `<span class="circle-dot" style="--dot-a:${tone.swA};--dot-b:${tone.swB};"></span>` +
+      `<span class="skin-dot-label">${tone.label}</span>`;
+    btn.addEventListener("click", () => {
+      pauseAutoRotateForIdle();
+      selectSkinIndex(idx, true);
+    });
+    $skinDotRow.appendChild(btn);
+  });
+  if ($skinCurrentName) $skinCurrentName.textContent = state.skinLabel;
+}
+
+// ===== 右侧物品网格渲染 =====
+function isCardSelected(groupKey, card) {
+  if (card.isColor) return state.swatch === card.color;
+  if (typeof card.itemIndex === "number") {
+    const item = ITEMS[card.itemIndex];
+    return Boolean(item && state.worn[item.slot] === item.key && !state.placeholderSelected[groupKey]);
+  }
+  if (card.action === "clearSlot") return !state.worn[card.slot] && !state.placeholderSelected[groupKey];
+  return state.placeholderSelected[groupKey] === card.id;
+}
+
+function renderItemSections() {
+  if (!$itemSections) return;
+  const groups = TAB_GROUPS[state.activeTab] || [];
+  const thumbs = window.SHAHE_THUMBS || {};
+  const icons = window.SHAHE_ICONS || {};
+  const checkSvg = icons.ui_check || "";
+  const noneSvg = icons.ui_none || "";
+
+  $itemSections.innerHTML = "";
+  $itemSections.classList.toggle("is-fill", groups.length === 1 && Boolean(groups[0].dense));
+
+  groups.forEach((group) => {
+    const section = document.createElement("section");
+    section.className = "item-group" + (group.dense ? " is-dense-group" : "");
+
+    if (groups.length > 1 || group.isColorGroup) {
+      const header = document.createElement("div");
+      header.className = "group-header";
+      const h3 = document.createElement("h3");
+      h3.className = "group-title";
+      h3.textContent = group.title;
+      header.appendChild(h3);
+
+      if (group.isColorGroup) {
+        const status = document.createElement("span");
+        status.className = "group-status";
+        status.id = "color-current-name";
+        status.textContent = `当前颜色：${state.swatchLabel}`;
+        header.appendChild(status);
+      }
+      section.appendChild(header);
+    }
+
+    if (group.isColorGroup) {
+      const dotGrid = document.createElement("div");
+      dotGrid.className = "color-dot-grid";
+      dotGrid.setAttribute("role", "radiogroup");
+      group.cards.forEach((card) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "color-dot-item";
+        const selected = isCardSelected(group.groupKey, card);
+        btn.classList.toggle("is-selected", selected);
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", selected ? "true" : "false");
+        const circleHtml = card.special === "rainbow"
+          ? '<span class="circle-dot is-rainbow"></span>'
+          : card.special === "gradient"
+            ? '<span class="circle-dot is-gradient"></span>'
+            : `<span class="circle-dot" style="--dot-a:${card.swA};--dot-b:${card.swB};"></span>`;
+        btn.innerHTML = circleHtml + `<span class="color-dot-name">${card.label}</span>`;
+        btn.addEventListener("click", () => handleCardClick(group.groupKey, card));
+        dotGrid.appendChild(btn);
+      });
+      section.appendChild(dotGrid);
+      $itemSections.appendChild(section);
+      return;
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "item-grid" + (group.compact ? " is-compact" : "") + (group.dense ? " is-dense" : "");
+    grid.setAttribute("role", "list");
+
+    group.cards.forEach((card) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "item-card";
+      btn.setAttribute("role", "listitem");
+      if (card.action) btn.classList.add("is-none");
+      if (isCardSelected(group.groupKey, card)) btn.classList.add("is-selected");
+
+      const svg = card.action ? noneSvg : ((card.thumb && thumbs[card.thumb]) ? thumbs[card.thumb] : "");
+      btn.innerHTML =
+        `<span class="item-card-thumb">${svg}</span>` +
+        `<span class="item-card-label">${card.label}</span>` +
+        `<span class="item-check" aria-hidden="true">${checkSvg}</span>`;
+      btn.addEventListener("click", () => handleCardClick(group.groupKey, card));
+      grid.appendChild(btn);
+    });
+
+    section.appendChild(grid);
+    $itemSections.appendChild(section);
+  });
+
+  if ($bodyExtras) $bodyExtras.classList.toggle("is-hidden", state.activeTab !== 0);
+  if (state.activeTab === 0) renderSkinDots();
+  if ($panelCount) $panelCount.textContent = `已穿 ${Object.keys(state.worn).length} 件`;
+}
+
+function handleCardClick(groupKey, card) {
+  pauseAutoRotateForIdle();
+  if (card.isColor) {
+    if (state.swatch !== card.color) {
+      pushHistory();
+      state.swatch = card.color;
+      state.swatchLabel = card.label;
+      renderItemSections();
+    }
+    return;
+  }
+  if (typeof card.itemIndex === "number") {
+    const item = ITEMS[card.itemIndex];
+    if (item && state.worn[item.slot] === item.key && !state.placeholderSelected[groupKey]) {
+      pushHistory();
+      delete state.worn[item.slot];
+      if (garments) garments.wear(item.slot, null);
+      renderItemSections();
+    } else {
+      selectAndEquipItem(card.itemIndex);
+    }
+    return;
+  }
+  if (card.action === "clearSlot") {
+    if (state.worn[card.slot] || state.placeholderSelected[groupKey]) {
+      pushHistory();
+      delete state.worn[card.slot];
+      delete state.placeholderSelected[groupKey];
+      if (garments) garments.wear(card.slot, null);
+      renderItemSections();
+    }
+    return;
+  }
+  if (state.placeholderSelected[groupKey] !== card.id) {
+    pushHistory();
+    state.placeholderSelected[groupKey] = card.id;
+    if (groupKey === "eye_shape" && EYE_CARD_TO_STYLE[card.id] && figure) {
+      figure.setAppearance({ eyes: EYE_CARD_TO_STYLE[card.id] });
+    }
+    renderItemSections();
+  }
+}
+
+// ===== 自动旋转与动画 =====
+function stopAutoRotateLoop() {
+  state.autoRotating = false;
+  if (state.autoRafId) {
+    cancelAnimationFrame(state.autoRafId);
+    state.autoRafId = null;
+  }
+}
+
+function startAutoRotateLoop() {
+  if (!state.autoRotateEnabled || state.turning || state.dragging || state.autoRotating) return;
+  state.autoRotating = true;
+  state.autoLastTime = performance.now();
+
+  function autoTick(now) {
+    if (!state.autoRotating || !state.autoRotateEnabled || state.turning || state.dragging) {
+      state.autoRotating = false;
+      state.autoRafId = null;
+      return;
+    }
+    const dt = Math.min(0.1, Math.max(0, (now - state.autoLastTime) / 1000));
+    state.autoLastTime = now;
+    applyAngle(state.angle + AUTO_SPEED_DEG_PER_SEC * dt);
+    state.autoRafId = requestAnimationFrame(autoTick);
+  }
+  state.autoRafId = requestAnimationFrame(autoTick);
+}
+
+function scheduleIdleAutoRotate() {
+  clearTimeout(state.idleTimer);
+  if (!state.autoRotateEnabled) return;
+  state.idleTimer = setTimeout(startAutoRotateLoop, IDLE_DELAY_MS);
+}
+
+function pauseAutoRotateForIdle() {
+  stopAutoRotateLoop();
+  scheduleIdleAutoRotate();
+}
+
+function animateToAngle(targetAngle, durationMs = 680) {
+  stopAutoRotateLoop();
+  clearTimeout(state.idleTimer);
+  if (state.rafId) {
+    cancelAnimationFrame(state.rafId);
+    state.rafId = null;
+  }
+  const startAngle = state.angle;
+  const delta = targetAngle - startAngle;
+  if (Math.abs(delta) < 0.01) {
+    state.turning = false;
+    applyAngle(targetAngle);
+    scheduleIdleAutoRotate();
+    return;
+  }
+  state.turning = true;
+  const startTime = performance.now();
+  function tick(now) {
+    const t = Math.min(1, (now - startTime) / durationMs);
+    const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    applyAngle(startAngle + delta * eased);
+    if (t < 1) {
+      state.rafId = requestAnimationFrame(tick);
+    } else {
+      state.turning = false;
+      state.rafId = null;
+      applyAngle(targetAngle);
+      scheduleIdleAutoRotate();
+    }
+  }
+  state.rafId = requestAnimationFrame(tick);
+}
+
+// ===== 历史记录与小人重置 =====
+function snapshotState() {
+  return {
+    worn: Object.assign({}, state.worn),
+    placeholderSelected: Object.assign({}, state.placeholderSelected),
+    selectedItem: state.selectedItem,
+    sliders: Object.assign({}, state.sliders),
+    skinIndex: state.skinIndex,
+    skinLabel: state.skinLabel,
+    swatch: state.swatch,
+    swatchLabel: state.swatchLabel
+  };
+}
+
+function pushHistory() {
+  state.history.push(snapshotState());
+  if (state.history.length > 30) state.history.shift();
+  state.future.length = 0;
+}
+
+function restoreSnapshot(snap) {
+  if (!snap) return;
+  state.worn = Object.assign({}, snap.worn);
+  state.placeholderSelected = Object.assign({}, snap.placeholderSelected);
+  state.selectedItem = snap.selectedItem;
+  state.sliders = Object.assign({}, DEFAULT_SLIDERS, snap.sliders || {});
+  state.skinIndex = typeof snap.skinIndex === "number" ? snap.skinIndex : 0;
+  state.skinLabel = snap.skinLabel || SKIN_TONES[0].label;
+  state.swatch = snap.swatch || "#F28CA6";
+  state.swatchLabel = snap.swatchLabel || "桃粉";
+  syncSliderInputs();
+  syncSlidersAndSkinTo3D();
+  syncGarmentsTo3D();
+  renderItemSections();
+}
+
+function resetCharacter(recordHistory = true, notify = false) {
+  stopAutoRotateLoop();
+  clearTimeout(state.idleTimer);
+  if (state.rafId) {
+    cancelAnimationFrame(state.rafId);
+    state.rafId = null;
+  }
+  state.turning = false;
+
+  if (recordHistory) pushHistory();
+  state.worn = getDefaultWorn();
+  state.placeholderSelected = { body_type: "body_std", eye_shape: "eyes_round" };
+  state.selectedItem = 0;
+  state.sliders = Object.assign({}, DEFAULT_SLIDERS);
+  state.skinIndex = 0;
+  state.skinLabel = SKIN_TONES[0].label;
+  state.swatch = "#F28CA6";
+  state.swatchLabel = "桃粉";
+
+  syncSliderInputs();
+  syncSlidersAndSkinTo3D();
+  syncGarmentsTo3D();
+  renderItemSections();
+  applyAngle(0);
+  scheduleIdleAutoRotate();
+
+  if (notify) showToast("已重置小人");
+  return {
+    angle: Number(state.angle.toFixed(2)),
+    skinIndex: state.skinIndex,
+    worn: Object.assign({}, state.worn),
+    sliders: Object.assign({}, state.sliders)
+  };
+}
+
+function selectAndEquipItem(index) {
+  const item = ITEMS[index];
+  if (!item) return state.selectedItem;
+  pushHistory();
+  state.selectedItem = item.index;
+  state.worn[item.slot] = item.key;
+  delete state.placeholderSelected[item.slot];
+  if (garments) garments.wear(item.slot, item.key);
+  renderItemSections();
+  animateToAngle(state.angle + 180, 680);
+  return state.selectedItem;
+}
+
+function selectTab(index) {
+  const clamped = Math.max(0, Math.min($tabButtons.length - 1, Number(index) || 0));
+  state.activeTab = clamped;
+  $tabButtons.forEach((btn, i) => {
+    const active = i === clamped;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  const activeBtn = $tabButtons[clamped];
+  if (activeBtn) {
+    if ($panelCode) $panelCode.textContent = activeBtn.getAttribute("data-code") || "01";
+    if ($panelTitle) $panelTitle.textContent = activeBtn.getAttribute("data-name") || "身体";
+  }
+  renderItemSections();
+  return state.activeTab;
+}
+
+function updateSliderFill(inp) {
+  if (!inp) return;
+  const min = Number(inp.min) || 0;
+  const max = Number(inp.max) || 100;
+  const val = Number(inp.value) || 0;
+  const pct = clampNum(((val - min) / (max - min)) * 100, 0, 100);
+  const pctStr = pct.toFixed(1) + "%";
+  inp.style.setProperty("--fill", pctStr);
+  inp.style.setProperty("--pct", pctStr);
+}
+
+function syncSliderInputs() {
+  SLIDER_KEYS.forEach((k) => {
+    const inp = document.getElementById("sl-" + k);
+    const val = document.getElementById("val-" + k);
+    if (inp) {
+      inp.value = String(state.sliders[k]);
+      updateSliderFill(inp);
+    }
+    if (val) val.textContent = String(state.sliders[k]);
+  });
+}
+
+function setSliderValue(name, value) {
+  const key = SLIDER_ALIAS[name];
+  if (!key) return null;
+  const v = Math.round(clampNum(Number(value), 0, 100));
+  if (Number.isNaN(v)) return null;
+  state.sliders[key] = v;
+  const inp = document.getElementById("sl-" + key);
+  const val = document.getElementById("val-" + key);
+  if (inp) {
+    inp.value = String(v);
+    updateSliderFill(inp);
+  }
+  if (val) val.textContent = String(v);
+  syncSlidersAndSkinTo3D();
+  return v;
+}
+
+function showToast(message) {
+  if (!$toast) return;
+  $toast.textContent = message;
+  $toast.classList.add("is-visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $toast.classList.remove("is-visible"), 1500);
+}
+
+function bindStageDrag() {
+  if (!$stage) return;
+  let lastX = 0;
+
+  if ($stageControls) {
+    $stageControls.addEventListener("pointerdown", (e) => e.stopPropagation());
+  }
+
+  $stage.addEventListener("pointerdown", (e) => {
+    state.dragging = true;
+    lastX = e.clientX;
+    stopAutoRotateLoop();
+    clearTimeout(state.idleTimer);
+    if (state.rafId) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+      state.turning = false;
+    }
+    $stage.classList.add("is-dragging");
+    if ($stage.setPointerCapture) {
+      try { $stage.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  });
+
+  $stage.addEventListener("pointermove", (e) => {
+    if (!state.dragging) return;
+    const dx = e.clientX - lastX;
+    lastX = e.clientX;
+    applyAngle(state.angle + dx * 0.6);
+  });
+
+  function endDrag(e) {
+    if (!state.dragging) return;
+    state.dragging = false;
+    $stage.classList.remove("is-dragging");
+    if ($stage.releasePointerCapture && e.pointerId !== undefined) {
+      try { $stage.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+    scheduleIdleAutoRotate();
+  }
+
+  $stage.addEventListener("pointerup", endDrag);
+  $stage.addEventListener("pointercancel", endDrag);
+}
+
+function randomizeOutfit() {
+  pushHistory();
+  state.worn = {};
+  const tops = ITEMS.filter((it) => it.slot === "top");
+  const bottoms = ITEMS.filter((it) => it.slot === "bottom");
+
+  if (tops.length) {
+    const pickTop = tops[Math.floor(Math.random() * tops.length)];
+    state.worn.top = pickTop.key;
+    state.selectedItem = pickTop.index;
+  }
+  if (bottoms.length) {
+    const pickBot = bottoms[Math.floor(Math.random() * bottoms.length)];
+    state.worn.bottom = pickBot.key;
+  }
+  if (Math.random() < 0.8) state.worn.shoes = "sneakers";
+  if (Math.random() < 0.5) state.worn.hat = "cap";
+  else state.worn.hair = "hair";
+  if (Math.random() < 0.45) state.worn.glasses = "glasses";
+  if (Math.random() < 0.4) state.worn.scarf = "scarf";
+
+  syncGarmentsTo3D();
+  renderItemSections();
+  animateToAngle(state.angle + 180, 680);
+}
+
+function bindEvents() {
+  bindStageDrag();
+
+  $tabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      pauseAutoRotateForIdle();
+      selectTab(Number(btn.getAttribute("data-tab")));
+    });
+  });
+
+  $viewButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const v = btn.getAttribute("data-view");
+      const map = { front: 0, side: 90, back: 180 };
+      animateToAngle(map[v] !== undefined ? map[v] : 0, 380);
+    });
+  });
+
+  SLIDER_KEYS.forEach((k) => {
+    const inp = document.getElementById("sl-" + k);
+    if (inp) {
+      inp.addEventListener("input", () => {
+        pauseAutoRotateForIdle();
+        setSliderValue(k, inp.value);
+      });
+    }
+  });
+
+  const btnUndo = document.getElementById("btn-undo");
+  const btnRedo = document.getElementById("btn-redo");
+  const btnRandom = document.getElementById("btn-random");
+  const btnSave = document.getElementById("btn-save");
+  const btnCamera = document.getElementById("btn-camera");
+  const btnStart = document.getElementById("btn-start");
+  const btnFlowerReset = document.getElementById("flower-reset");
+
+  if (btnUndo) {
+    btnUndo.addEventListener("click", () => {
+      pauseAutoRotateForIdle();
+      if (!state.history.length) return;
+      state.future.push(snapshotState());
+      restoreSnapshot(state.history.pop());
+    });
+  }
+  if (btnRedo) {
+    btnRedo.addEventListener("click", () => {
+      pauseAutoRotateForIdle();
+      if (!state.future.length) return;
+      state.history.push(snapshotState());
+      restoreSnapshot(state.future.pop());
+    });
+  }
+  if (btnRandom) btnRandom.addEventListener("click", randomizeOutfit);
+  if (btnSave) {
+    btnSave.addEventListener("click", () => {
+      pauseAutoRotateForIdle();
+      showToast("已保存当前造型");
+    });
+  }
+  if (btnCamera) {
+    btnCamera.addEventListener("click", () => {
+      pauseAutoRotateForIdle();
+      showToast("已截取舞台画面");
+    });
+  }
+  if (btnStart) {
+    btnStart.addEventListener("click", () => {
+      animateToAngle(state.angle + 360, 900);
+      showToast("造型已就绪");
+    });
+  }
+  if (btnFlowerReset) {
+    btnFlowerReset.addEventListener("click", () => {
+      resetCharacter(true, true);
+    });
+  }
+}
+
+window.shaheDemo = {
+  getAngle: () => Number(state.angle.toFixed(2)),
+  setAngle: (deg) => {
+    stopAutoRotateLoop();
+    clearTimeout(state.idleTimer);
+    if (state.rafId) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+    state.turning = false;
+    applyAngle(deg);
+    scheduleIdleAutoRotate();
+    return Number(state.angle.toFixed(2));
+  },
+  clickItem: (index) => selectAndEquipItem(Number(index)),
+  setView: (view) => {
+    const map = { front: 0, side: 90, back: 180 };
+    return window.shaheDemo.setAngle(map[view] !== undefined ? map[view] : 0);
+  },
+  isTurning: () => Boolean(state.turning),
+  getSelected: () => state.selectedItem,
+  getWorn: () => Object.assign({}, state.worn),
+  setTab: (index) => {
+    pauseAutoRotateForIdle();
+    return selectTab(index);
+  },
+  setAutoRotate: (enabled) => {
+    state.autoRotateEnabled = Boolean(enabled);
+    clearTimeout(state.idleTimer);
+    if (state.autoRotateEnabled) startAutoRotateLoop();
+    else stopAutoRotateLoop();
+    return state.autoRotating;
+  },
+  isAutoRotating: () => Boolean(state.autoRotating),
+  setSlider: (name, value) => {
+    pauseAutoRotateForIdle();
+    return setSliderValue(name, value);
+  },
+  setSkin: (index) => {
+    pauseAutoRotateForIdle();
+    return selectSkinIndex(index, false);
+  },
+  reset: () => resetCharacter(true, false),
+  getFigure: () => figure
+};
+
+mountSceneAndIcons();
+syncSliderInputs();
+bindEvents();
+syncSlidersAndSkinTo3D();
+syncGarmentsTo3D();
+selectTab(0);
+applyAngle(0);
+syncFigureSize();
+
+if (figure) {
+  if (URL_STILL) {
+    figure.setIdleTime(0);
+  } else {
+    figure.startIdle();
+    scheduleIdleAutoRotate();
+  }
+}

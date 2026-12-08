@@ -1,0 +1,633 @@
+:root {
+  /* 克制宣纸与水墨主色阶（暖色、不发灰、不发脏） */
+  --paper-bg: #F5F2EB;
+  --paper-surface: #FAF8F3;
+  --paper-tint: #ECE7DC;
+  --paper-hover: rgba(36, 33, 30, 0.045);
+
+  /* 深色文字配浅色背景 */
+  --ink-strong: #23201D;
+  --ink-mid: #575049;
+  --ink-soft: #857D73;
+  --hairline: rgba(35, 32, 29, 0.10);
+  --hairline-strong: rgba(35, 32, 29, 0.16);
+
+  /* 单一主操作强调色：矿物朱砂 */
+  --vermilion: #C44232;
+  --vermilion-lit: #D25242;
+  --vermilion-deep: #AA3426;
+
+  /* 选中态强调色：呼应小人本体粉色 */
+  --pink: #E8829E;
+  --pink-chip-lit: #F9E6EC;
+  --pink-chip-shd: #F2D2DC;
+  --pink-border: rgba(232, 130, 158, 0.55);
+  --pink-deep: #B44A68;
+
+  /* 字体栈（系统自带，无外部字体依赖） */
+  --font-serif: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STSong', 'SimSun', Georgia, serif;
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif;
+
+  /* 舞台尺寸变量，保证 1280×800 与 1920×1080 脚底精准落盘 */
+  --disc-w: clamp(440px, 44vw, 620px);
+  --disc-bottom: clamp(6px, 1.4vh, 18px);
+  --fig-h: clamp(390px, 60vh, 630px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--paper-bg);
+  color: var(--ink-strong);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+
+/* 整体布局：一屏完整显示，无滚动条 */
+.app-shell {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: clamp(14px, 2vh, 26px) clamp(22px, 3vw, 48px) clamp(14px, 2vh, 24px);
+  gap: clamp(10px, 1.6vh, 20px);
+  /* 极柔和的左上受光宣纸微渐变 */
+  background:
+    radial-gradient(ellipse 75% 65% at 18% 12%, #FAF8F3 0%, #F5F2EB 58%, #EFECE3 100%);
+}
+
+/* ==================== 顶部栏 ==================== */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: clamp(10px, 1.4vh, 16px);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 2.3vw, 32px);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--ink-strong);
+  line-height: 1.1;
+}
+
+.brand-seal {
+  display: inline-flex;
+  width: clamp(22px, 2vw, 28px);
+  height: clamp(22px, 2vw, 28px);
+  flex-shrink: 0;
+  transform: translateY(1px);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 0.7vw, 10px);
+}
+
+/* 安静的图标+文字顶栏按钮 */
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px clamp(8px, 0.9vw, 12px);
+  color: var(--ink-strong);
+  font-size: clamp(13px, 1vw, 15px);
+  letter-spacing: 0.04em;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.tool-btn:hover {
+  background-color: var(--paper-hover);
+}
+
+.tool-btn:active {
+  background-color: rgba(35, 32, 29, 0.085);
+}
+
+.tool-icon {
+  display: inline-flex;
+  width: clamp(19px, 1.5vw, 22px);
+  height: clamp(19px, 1.5vw, 22px);
+  flex-shrink: 0;
+}
+
+.tool-label {
+  white-space: nowrap;
+}
+
+.top-divider {
+  width: 1px;
+  height: 20px;
+  background-color: var(--hairline-strong);
+  margin: 0 clamp(4px, 0.6vw, 10px);
+}
+
+/* 干净朱砂色刻面「开始」主按钮（无锦旗纹饰、无金边） */
+.btn-start {
+  padding: clamp(7px, 0.8vh, 10px) clamp(22px, 2.2vw, 32px);
+  font-family: var(--font-serif);
+  font-size: clamp(15px, 1.15vw, 17px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: #FAF8F3;
+  background: linear-gradient(135deg, var(--vermilion-lit) 0%, var(--vermilion) 56%, var(--vermilion-deep) 100%);
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  transition: filter 0.16s ease, transform 0.14s ease;
+}
+
+.btn-start:hover {
+  filter: brightness(1.06);
+}
+
+.btn-start:active {
+  transform: translateY(1px);
+  filter: brightness(0.96);
+}
+
+/* ==================== 三栏主工作区 ==================== */
+.workspace {
+  display: grid;
+  grid-template-columns: clamp(128px, 11.5vw, 168px) 1fr clamp(264px, 23vw, 336px);
+  gap: clamp(14px, 2.4vw, 40px);
+  min-height: 0;
+  align-items: stretch;
+}
+
+/* ==================== 左侧：12 项细竖排标签 ==================== */
+.tab-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  padding-right: 4px;
+}
+
+.tab-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2px, 0.45vh, 6px);
+}
+
+.tab-item {
+  width: 100%;
+  height: clamp(34px, 4.9vh, 46px);
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 0.9vw, 12px);
+  padding: 0 12px 0 14px;
+  color: var(--ink-mid);
+  font-size: clamp(14px, 1.05vw, 15.5px);
+  letter-spacing: 0.08em;
+  position: relative;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.tab-item:hover {
+  background-color: var(--paper-hover);
+  color: var(--ink-strong);
+}
+
+/* 选中项：粉色刻面小块（左上略亮、右下微深，无描边铆钉） */
+.tab-item.is-active {
+  color: var(--ink-strong);
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--pink-chip-lit) 0%, var(--pink-chip-shd) 100%);
+  transform: translateX(6px);
+}
+
+.tab-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  background-color: var(--pink);
+}
+
+.tab-icon {
+  display: inline-flex;
+  width: clamp(21px, 1.7vw, 26px);
+  height: clamp(21px, 1.7vw, 26px);
+  flex-shrink: 0;
+  opacity: 0.86;
+  transition: opacity 0.16s ease;
+}
+
+.tab-item:hover .tab-icon,
+.tab-item.is-active .tab-icon {
+  opacity: 1;
+}
+
+.tab-label {
+  white-space: nowrap;
+}
+
+/* ==================== 中间舞台 ==================== */
+.stage-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 0;
+  overflow: visible;
+}
+
+/* 仅保留一层极淡低多边形水墨山形 */
+.stage-mountain {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(44px, 6.5vh, 66px);
+  transform: translateX(-50%);
+  width: min(104%, 920px);
+  height: clamp(260px, 46vh, 460px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.stage-interactive {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  z-index: 1;
+}
+
+.stage-interactive.is-dragging {
+  cursor: grabbing;
+}
+
+/* 深色刻面漆盘容器与前排小物容器严格同尺寸叠放 */
+.turntable-wrap,
+.turntable-props-front-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: var(--disc-bottom);
+  transform: translateX(-50%);
+  width: var(--disc-w);
+  aspect-ratio: 640 / 210;
+}
+
+.turntable-wrap {
+  z-index: 1;
+}
+
+.turntable-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.turntable-props-front-wrap {
+  z-index: 3;
+  pointer-events: none;
+}
+
+.turntable-props {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 转盘上的 8 件可点击衣物小物（素雅宣纸刻面托片，在深漆盘上清晰可辨） */
+.turntable-prop-btn {
+  position: absolute;
+  width: clamp(38px, 3.6vw, 48px);
+  height: clamp(38px, 3.6vw, 48px);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  background: linear-gradient(135deg, rgba(252, 250, 245, 0.96) 0%, rgba(238, 232, 221, 0.94) 100%);
+  clip-path: polygon(16% 0%, 84% 0%, 100% 16%, 100% 84%, 84% 100%, 16% 100%, 0% 84%, 0% 16%);
+  box-shadow: 0 3px 8px rgba(18, 15, 13, 0.28);
+  transition: background 0.16s ease, filter 0.16s ease;
+}
+
+.turntable-prop-btn:hover {
+  filter: brightness(1.04);
+}
+
+.turntable-prop-btn.is-active {
+  background: linear-gradient(135deg, var(--pink-chip-lit) 0%, var(--pink-chip-shd) 100%);
+  box-shadow: 0 0 0 1.5px var(--pink), 0 4px 10px rgba(18, 15, 13, 0.32);
+}
+
+.turntable-prop-btn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 小人本体与衣物容器（脚底 y=660 精准立于漆盘中心） */
+.figure-anchor {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--disc-bottom) + var(--disc-w) * 0.1656 - var(--fig-h) * 0.0571);
+  transform: translateX(-50%);
+  height: var(--fig-h);
+  aspect-ratio: 400 / 700;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.figure-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 94.3%;
+}
+
+.figure-layer svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 底部三枚安静的视角按钮 */
+.view-bar {
+  position: relative;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(8px, 1.2vw, 18px);
+  padding: 4px 0 2px;
+}
+
+.view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  color: var(--ink-mid);
+  font-size: clamp(13.5px, 1vw, 15px);
+  letter-spacing: 0.08em;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.view-btn:hover {
+  background-color: var(--paper-hover);
+  color: var(--ink-strong);
+}
+
+.view-btn.is-active {
+  color: var(--ink-strong);
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--pink-chip-lit) 0%, var(--pink-chip-shd) 100%);
+}
+
+.view-icon {
+  display: inline-flex;
+  width: clamp(20px, 1.6vw, 24px);
+  height: clamp(20px, 1.6vw, 24px);
+  flex-shrink: 0;
+}
+
+/* ==================== 右侧：安静衣橱与身形滑杆 ==================== */
+.inspector-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  padding: clamp(14px, 2vh, 22px) clamp(14px, 1.6vw, 22px);
+  background: linear-gradient(150deg, var(--paper-surface) 0%, #F3EFE6 100%);
+  border: 1px solid var(--hairline);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+.panel-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: clamp(10px, 1.4vh, 16px);
+}
+
+.panel-cat {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--pink-deep);
+  padding: 2px 8px;
+  background-color: var(--pink-chip-lit);
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+}
+
+.panel-title {
+  font-family: var(--font-serif);
+  font-size: clamp(17px, 1.3vw, 20px);
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  color: var(--ink-strong);
+}
+
+/* 8 件衣物简洁多宝格（2×4，留白充足，无厚重木框） */
+.wardrobe-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1vh, 12px);
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+}
+
+.wardrobe-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 0.6vh, 7px);
+  padding: clamp(8px, 1.1vh, 14px) 8px;
+  background: linear-gradient(145deg, #FDFBF7 0%, #F2EDE3 100%);
+  border: 1px solid rgba(35, 32, 29, 0.07);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.wardrobe-card:hover {
+  background: linear-gradient(145deg, #FFFFFF 0%, #EFE9DD 100%);
+  border-color: rgba(35, 32, 29, 0.16);
+}
+
+.wardrobe-card.is-selected {
+  background: linear-gradient(135deg, var(--pink-chip-lit) 0%, var(--pink-chip-shd) 100%);
+  border-color: var(--pink-border);
+}
+
+.wardrobe-card.is-selected::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--pink);
+}
+
+.wardrobe-icon {
+  display: inline-flex;
+  width: clamp(42px, 4.2vw, 56px);
+  height: clamp(42px, 4.2vw, 56px);
+}
+
+.wardrobe-name {
+  font-size: clamp(13px, 0.95vw, 14.5px);
+  color: var(--ink-strong);
+  letter-spacing: 0.06em;
+}
+
+.panel-rule {
+  border: none;
+  border-top: 1px solid var(--hairline);
+  margin: clamp(10px, 1.5vh, 18px) 0 clamp(10px, 1.3vh, 14px);
+}
+
+/* ==================== 身形滑杆（细条 + 小圆珠 + 粉色选中填充） ==================== */
+.sliders-section {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.1vh, 13px);
+}
+
+.section-caption {
+  font-family: var(--font-serif);
+  font-size: clamp(14px, 1.05vw, 15.5px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink-mid);
+  margin-bottom: 2px;
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 38px 1fr 28px;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider-label {
+  font-size: clamp(13.5px, 0.98vw, 14.5px);
+  color: var(--ink-strong);
+  letter-spacing: 0.04em;
+}
+
+.slider-val {
+  font-size: 13px;
+  color: var(--ink-mid);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ink-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--pink) 0%,
+    var(--pink) var(--pct, 50%),
+    #DBD4C7 var(--pct, 50%),
+    #DBD4C7 100%
+  );
+  cursor: pointer;
+}
+
+.ink-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--paper-surface);
+  border: 2px solid var(--pink);
+  box-shadow: 0 1px 3px rgba(35, 32, 29, 0.18);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.ink-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background-color: #FFFFFF;
+}
+
+.ink-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--paper-surface);
+  border: 2px solid var(--pink);
+  box-shadow: 0 1px 3px rgba(35, 32, 29, 0.18);
+}
+
+.ink-slider::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: transparent;
+}
+
+/* 1280×800 紧凑屏幕微调，确保无滚动条且留白均衡 */
+@media (max-height: 830px) {
+  :root {
+    --fig-h: clamp(360px, 57vh, 520px);
+    --disc-w: clamp(410px, 42vw, 540px);
+  }
+
+  .wardrobe-card {
+    padding: 7px 6px;
+  }
+
+  .wardrobe-icon {
+    width: 40px;
+    height: 40px;
+  }
+}

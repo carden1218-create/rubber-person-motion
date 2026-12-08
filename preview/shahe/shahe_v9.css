@@ -1,0 +1,837 @@
+:root {
+  /* 温润宣绢底色（明朗暖调，背景平静以衬托青绿山水、深漆框与粉色小人） */
+  --canvas-lit: #FBF6EC;
+  --canvas-mid: #F2EADB;
+  --canvas-shd: #E6DCC9;
+  --hover-tint: rgba(48, 28, 22, 0.055);
+
+  /* 深红黑漆木边框色阶（光源左上） */
+  --lacquer-lit: #562B24;
+  --lacquer-mid: #3A1B17;
+  --lacquer-deep: #24100E;
+  --lacquer-edge: rgba(25, 11, 10, 0.42);
+  --gold-inlay: rgba(218, 182, 116, 0.72);
+
+  /* 右侧丝绸锦缎面板色阶（浅底深字，左上受光） */
+  --silk-lit: #FCF8EF;
+  --silk-mid: #F6EFE2;
+  --silk-shd: #ECE2D0;
+
+  /* 宣纸卡片色阶 */
+  --xuan-lit: #FFFDF9;
+  --xuan-shd: #F7F0E3;
+
+  /* 深色文字配浅色背景 */
+  --ink-strong: #231B18;
+  --ink-mid: #53463E;
+  --ink-soft: #7E6F64;
+  --hairline: rgba(45, 28, 22, 0.12);
+  --hairline-strong: rgba(45, 28, 22, 0.20);
+
+  /* 有组织的主题强调色：朱砂、桃粉、石绿、石青 */
+  --vermilion: #C4402F;
+  --vermilion-lit: #D65341;
+  --vermilion-deep: #A43022;
+
+  --pink: #E87D9C;
+  --pink-chip-lit: #FCECF1;
+  --pink-chip-shd: #F5D2DE;
+  --pink-border: rgba(226, 118, 150, 0.64);
+  --pink-deep: #A63C5B;
+
+  --mineral-green: #3F836C;
+  --mineral-blue: #3D6996;
+
+  /* 系统衬线与无衬线字体栈（不依赖外部字体） */
+  --font-serif: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STSong', 'SimSun', Georgia, serif;
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif;
+
+  /* 舞台尺寸变量（1280×800 与 1920×1080 脚底精准落于红黑漆盘中心） */
+  --disc-w: clamp(390px, 39vw, 560px);
+  --disc-bottom: clamp(14px, 2.2vh, 26px);
+  --fig-h: clamp(340px, 54vh, 575px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--canvas-mid);
+  color: var(--ink-strong);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+
+/* ==================== 整体一屏布局（无滚动条） ==================== */
+.app-shell {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: clamp(12px, 1.8vh, 22px) clamp(18px, 2.6vw, 42px) clamp(12px, 1.8vh, 22px);
+  gap: clamp(10px, 1.4vh, 16px);
+  /* 温润宣绢左上受光底面，干净不发灰 */
+  background:
+    radial-gradient(ellipse 72% 62% at 14% 10%, var(--canvas-lit) 0%, var(--canvas-mid) 56%, var(--canvas-shd) 100%);
+}
+
+/* ==================== 顶部栏 ==================== */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: clamp(8px, 1.2vh, 14px);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: clamp(23px, 2.25vw, 31px);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--ink-strong);
+  line-height: 1.1;
+}
+
+.brand-seal {
+  display: inline-flex;
+  width: clamp(22px, 1.9vw, 28px);
+  height: clamp(22px, 1.9vw, 28px);
+  flex-shrink: 0;
+  transform: translateY(1px);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 0.65vw, 10px);
+}
+
+/* 安静的图标+文字顶栏按钮 */
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px clamp(7px, 0.85vw, 12px);
+  color: var(--ink-strong);
+  font-size: clamp(13px, 0.98vw, 15px);
+  letter-spacing: 0.04em;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.tool-btn:hover {
+  background-color: var(--hover-tint);
+}
+
+.tool-btn:active {
+  background-color: rgba(48, 28, 22, 0.10);
+}
+
+.tool-icon {
+  display: inline-flex;
+  width: clamp(19px, 1.5vw, 23px);
+  height: clamp(19px, 1.5vw, 23px);
+  flex-shrink: 0;
+}
+
+.tool-label {
+  white-space: nowrap;
+}
+
+.top-divider {
+  width: 1px;
+  height: 20px;
+  background-color: var(--hairline-strong);
+  margin: 0 clamp(4px, 0.6vw, 10px);
+}
+
+/* 干净饱和的朱砂「开始」按钮（左上受光，无多余纹饰） */
+.btn-start {
+  padding: clamp(7px, 0.75vh, 10px) clamp(22px, 2.2vw, 32px);
+  font-family: var(--font-serif);
+  font-size: clamp(15px, 1.12vw, 17px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: #FCF8F0;
+  background: linear-gradient(135deg, var(--vermilion-lit) 0%, var(--vermilion) 56%, var(--vermilion-deep) 100%);
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  box-shadow: 0 3px 10px rgba(164, 48, 34, 0.26);
+  transition: filter 0.16s ease, transform 0.14s ease;
+}
+
+.btn-start:hover {
+  filter: brightness(1.06);
+}
+
+.btn-start:active {
+  transform: translateY(1px);
+  filter: brightness(0.95);
+}
+
+/* ==================== 三栏主工作区 ==================== */
+.workspace {
+  display: grid;
+  grid-template-columns: clamp(132px, 11.4vw, 168px) 1fr clamp(276px, 23.5vw, 352px);
+  gap: clamp(12px, 1.8vw, 28px);
+  min-height: 0;
+  align-items: stretch;
+}
+
+/* ==================== 左侧：12 项细竖排标签（垂直居中） ==================== */
+.tab-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  padding-right: clamp(6px, 0.6vw, 10px);
+}
+
+.tab-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(2px, 0.42vh, 5px);
+  margin: auto 0;
+}
+
+.tab-item {
+  width: 100%;
+  height: clamp(34px, 4.9vh, 45px);
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 0.85vw, 12px);
+  padding: 0 10px 0 13px;
+  color: var(--ink-mid);
+  font-size: clamp(14.5px, 1.08vw, 16px);
+  letter-spacing: 0.08em;
+  position: relative;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.tab-item:hover {
+  background-color: var(--hover-tint);
+  color: var(--ink-strong);
+}
+
+/* 选中项：呼应小人的粉色刻面小块（左上略亮、右下微深） */
+.tab-item.is-active {
+  color: var(--ink-strong);
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--pink-chip-lit) 0%, var(--pink-chip-shd) 100%);
+  box-shadow: 0 2px 8px rgba(166, 60, 91, 0.12);
+  transform: translateX(4px);
+}
+
+.tab-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  background-color: var(--pink);
+}
+
+.tab-icon {
+  display: inline-flex;
+  width: clamp(22px, 1.75vw, 26px);
+  height: clamp(22px, 1.75vw, 26px);
+  flex-shrink: 0;
+  opacity: 0.92;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.tab-item:hover .tab-icon,
+.tab-item.is-active .tab-icon {
+  opacity: 1;
+}
+
+.tab-label {
+  white-space: nowrap;
+}
+
+/* ==================== 精致深漆木窗棂边框 + 唯一一条细金线嵌条 ==================== */
+.lacquer-frame {
+  position: relative;
+  padding: 8px;
+  border-radius: 3px;
+  /* 左上受光的深红黑漆木框体 */
+  background: linear-gradient(138deg, var(--lacquer-lit) 0%, var(--lacquer-mid) 44%, var(--lacquer-deep) 100%);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 232, 206, 0.18),
+    inset -1px -1px 0 rgba(14, 6, 5, 0.65),
+    0 10px 26px rgba(34, 18, 15, 0.15),
+    0 2px 6px rgba(34, 18, 15, 0.10);
+}
+
+/* 唯一一条细金线嵌条，嵌入漆木框中央 */
+.frame-gold-inlay {
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--gold-inlay);
+  border-radius: 1.5px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* 四角优雅细窗棂回纹（深漆木色，纤细利落，绝不笨重） */
+.lattice-corner {
+  position: absolute;
+  width: clamp(28px, 2.5vw, 38px);
+  height: clamp(28px, 2.5vw, 38px);
+  color: rgba(54, 27, 23, 0.72);
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0.5px 0.5px 0 rgba(255, 246, 228, 0.45));
+}
+
+.lattice-corner--sm {
+  width: clamp(20px, 1.7vw, 26px);
+  height: clamp(20px, 1.7vw, 26px);
+  color: rgba(64, 34, 28, 0.52);
+}
+
+.lattice-corner--tl {
+  top: 11px;
+  left: 11px;
+}
+
+.lattice-corner--tr {
+  top: 11px;
+  right: 11px;
+  transform: scaleX(-1);
+}
+
+.lattice-corner--bl {
+  bottom: 11px;
+  left: 11px;
+  transform: scaleY(-1);
+}
+
+.lattice-corner--br {
+  bottom: 11px;
+  right: 11px;
+  transform: scale(-1, -1);
+}
+
+/* ==================== 中间舞台 ==================== */
+.stage-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.0vh, 11px);
+  min-height: 0;
+}
+
+.stage-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+}
+
+.stage-viewport {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 1px;
+  background-color: #F4EFE3;
+  box-shadow: inset 0 2px 12px rgba(28, 16, 13, 0.14);
+}
+
+/* 分层彩色低多边形青绿山水背景层 */
+.scene-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.scene-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stage-interactive {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  z-index: 1;
+}
+
+.stage-interactive.is-dragging {
+  cursor: grabbing;
+}
+
+/* 深红黑漆盘容器与前排小物容器严格同尺寸叠放 */
+.turntable-wrap,
+.turntable-props-front-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: var(--disc-bottom);
+  transform: translateX(-50%);
+  width: var(--disc-w);
+  aspect-ratio: 640 / 210;
+}
+
+.turntable-wrap {
+  z-index: 1;
+}
+
+.turntable-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.turntable-props-front-wrap {
+  z-index: 3;
+  pointer-events: none;
+}
+
+.turntable-props {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 转盘外缘最多 5 件可点击衣物小物（宣白刻面小牌，绝不压脚） */
+.turntable-prop-btn {
+  position: absolute;
+  width: clamp(28px, 2.4vw, 35px);
+  height: clamp(28px, 2.4vw, 35px);
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  background: linear-gradient(135deg, #FFFDF9 0%, #F2E8D8 100%);
+  clip-path: polygon(16% 0%, 84% 0%, 100% 16%, 100% 84%, 84% 100%, 16% 100%, 0% 84%, 0% 16%);
+  box-shadow: 0 2px 7px rgba(20, 10, 9, 0.36);
+  transition: background 0.16s ease, filter 0.16s ease;
+}
+
+.turntable-prop-btn:hover {
+  filter: brightness(1.05);
+}
+
+.turntable-prop-btn.is-active {
+  background: linear-gradient(135deg, var(--pink-chip-lit) 0%, var(--pink-chip-shd) 100%);
+  box-shadow: 0 0 0 1.5px var(--pink), 0 3px 9px rgba(20, 10, 9, 0.40);
+}
+
+.turntable-prop-btn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 小人本体与衣物容器（脚底 y=660 精准立于红黑漆盘中心） */
+.figure-anchor {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--disc-bottom) + var(--disc-w) * 0.1656 - var(--fig-h) * 0.0571);
+  transform: translateX(-50%);
+  height: var(--fig-h);
+  aspect-ratio: 400 / 700;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.figure-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 94.3%;
+}
+
+.figure-layer svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 底部三枚安静的视角按钮 */
+.view-bar {
+  position: relative;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(8px, 1.1vw, 16px);
+  padding: 2px 0 0;
+}
+
+.view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  color: var(--ink-mid);
+  font-size: clamp(13.5px, 1vw, 15px);
+  letter-spacing: 0.08em;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.view-btn:hover {
+  background-color: var(--hover-tint);
+  color: var(--ink-strong);
+}
+
+.view-btn.is-active {
+  color: var(--ink-strong);
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--pink-chip-lit) 0%, var(--pink-chip-shd) 100%);
+  box-shadow: 0 2px 6px rgba(166, 60, 91, 0.12);
+}
+
+.view-icon {
+  display: inline-flex;
+  width: clamp(20px, 1.55vw, 24px);
+  height: clamp(20px, 1.55vw, 24px);
+  flex-shrink: 0;
+}
+
+/* ==================== 右侧：深漆木框 + 丝绸锦缎暗纹面板 + 宣纸衣物卡 ==================== */
+.inspector-panel {
+  display: flex;
+  min-height: 0;
+}
+
+/* 丝绸锦缎面板内层：极细腻回纹云锦暗织纹 + 左上柔光 */
+.inspector-inner {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  padding: clamp(13px, 1.7vh, 20px) clamp(14px, 1.45vw, 20px);
+  border-radius: 1px;
+  background-color: var(--silk-mid);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cg fill='none' stroke='%239A7E56' stroke-opacity='0.09' stroke-width='0.75'%3E%3Cpath d='M18 2 L34 18 L18 34 L2 18 Z'/%3E%3Cpath d='M18 8 L28 18 L18 28 L8 18 Z'/%3E%3Cpath d='M0 0 L6 6 M36 0 L30 6 M0 36 L6 30 M36 36 L30 30'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(148deg, var(--silk-lit) 0%, var(--silk-mid) 54%, var(--silk-shd) 100%);
+  background-size: 36px 36px, 100% 100%;
+  box-shadow: inset 0 1px 8px rgba(42, 24, 18, 0.08);
+}
+
+.panel-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: clamp(7px, 1.0vh, 12px);
+}
+
+.panel-cat {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--pink-deep);
+  padding: 2px 8px;
+  background: linear-gradient(135deg, var(--pink-chip-lit) 0%, var(--pink-chip-shd) 100%);
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+}
+
+.panel-title {
+  font-family: var(--font-serif);
+  font-size: clamp(17px, 1.28vw, 20px);
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  color: var(--ink-strong);
+}
+
+/* 8 件宣纸质感衣物卡片（2×4） */
+.wardrobe-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, 0.85vh, 10px);
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+}
+
+.wardrobe-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, 0.45vh, 5px);
+  padding: clamp(6px, 0.9vh, 12px) 6px;
+  /* 轻微宣纸纤维纹理 + 左上受光暖白纸面 */
+  background-color: var(--xuan-lit);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg stroke='%23A89272' stroke-opacity='0.095' stroke-width='0.6' stroke-linecap='round'%3E%3Cpath d='M4 11 Q12 9 19 12 M27 7 Q35 9 43 6 M9 25 Q18 23 26 26 M31 22 Q39 24 46 21 M5 39 Q14 37 22 40 M28 36 Q37 38 45 35'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(148deg, var(--xuan-lit) 0%, var(--xuan-shd) 100%);
+  background-size: 48px 48px, 100% 100%;
+  border: 1px solid rgba(58, 34, 24, 0.12);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  box-shadow: 0 1px 3px rgba(45, 28, 20, 0.06);
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.wardrobe-card:hover {
+  border-color: rgba(63, 131, 108, 0.42);
+  box-shadow: 0 3px 8px rgba(45, 28, 20, 0.10);
+  transform: translateY(-1px);
+}
+
+.wardrobe-card.is-selected {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg stroke='%23B85A76' stroke-opacity='0.08' stroke-width='0.6' stroke-linecap='round'%3E%3Cpath d='M4 11 Q12 9 19 12 M27 7 Q35 9 43 6 M9 25 Q18 23 26 26 M31 22 Q39 24 46 21 M5 39 Q14 37 22 40 M28 36 Q37 38 45 35'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(135deg, var(--pink-chip-lit) 0%, var(--pink-chip-shd) 100%);
+  border-color: var(--pink-border);
+  box-shadow: 0 2px 8px rgba(166, 60, 91, 0.14);
+}
+
+.wardrobe-card.is-selected::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--pink);
+}
+
+.wardrobe-icon {
+  display: inline-flex;
+  width: clamp(38px, 3.8vw, 52px);
+  height: clamp(38px, 3.8vw, 52px);
+}
+
+.wardrobe-name {
+  font-size: clamp(12.5px, 0.92vw, 14px);
+  color: var(--ink-strong);
+  letter-spacing: 0.06em;
+}
+
+.panel-rule {
+  border: none;
+  border-top: 1px solid var(--hairline);
+  margin: clamp(7px, 1.0vh, 13px) 0 clamp(7px, 0.95vh, 11px);
+}
+
+/* ==================== 身形滑杆（细轨 + 小圆珠 + 粉色进度填充） ==================== */
+.sliders-section {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 0.85vh, 10px);
+}
+
+.section-caption {
+  font-family: var(--font-serif);
+  font-size: clamp(13.5px, 1.0vw, 15px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink-mid);
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 28px;
+  align-items: center;
+  gap: 9px;
+}
+
+.slider-label {
+  font-size: clamp(13px, 0.94vw, 14.5px);
+  color: var(--ink-strong);
+  letter-spacing: 0.04em;
+}
+
+.slider-val {
+  font-size: 13px;
+  color: var(--ink-mid);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ink-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 3.5px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--pink) 0%,
+    var(--pink) var(--pct, 50%),
+    #D6CBB8 var(--pct, 50%),
+    #D6CBB8 100%
+  );
+  cursor: pointer;
+}
+
+.ink-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #FFFDF9;
+  border: 2px solid var(--pink);
+  box-shadow: 0 1px 4px rgba(45, 28, 22, 0.22);
+  transition: transform 0.12s ease;
+}
+
+.ink-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.ink-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #FFFDF9;
+  border: 2px solid var(--pink);
+  box-shadow: 0 1px 4px rgba(45, 28, 22, 0.22);
+}
+
+.ink-slider::-moz-range-track {
+  height: 3.5px;
+  border-radius: 2px;
+  background: transparent;
+}
+
+/* ==================== 颜色色板行（位于滑杆下方，整齐饱和） ==================== */
+.swatches-section {
+  margin-top: clamp(8px, 1.1vh, 13px);
+  padding-top: clamp(7px, 0.95vh, 11px);
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 0.75vh, 9px);
+}
+
+.swatches-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.swatches-caption {
+  font-family: var(--font-serif);
+  font-size: clamp(13px, 0.94vw, 14.5px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink-mid);
+}
+
+.swatches-name {
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.swatch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(6px, 0.65vw, 9px);
+}
+
+.swatch-btn {
+  position: relative;
+  width: clamp(26px, 2.15vw, 31px);
+  height: clamp(22px, 1.85vw, 26px);
+  padding: 2.5px;
+  border: 1px solid rgba(58, 34, 24, 0.18);
+  border-radius: 3px;
+  background-color: #FFFDF9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
+}
+
+.swatch-btn::before {
+  content: '';
+  width: 100%;
+  height: 100%;
+  background-color: var(--sw, #F28CA6);
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+}
+
+.swatch-btn:hover {
+  border-color: rgba(58, 34, 24, 0.44);
+  transform: translateY(-1px);
+}
+
+.swatch-btn.is-active {
+  border-color: var(--lacquer-mid);
+  box-shadow: 0 0 0 1.2px rgba(58, 27, 23, 0.24);
+}
+
+/* 1280×800 紧凑屏幕微调，保证一屏完整无滚动条 */
+@media (max-height: 830px) {
+  :root {
+    --fig-h: clamp(320px, 51vh, 455px);
+    --disc-w: clamp(370px, 38vw, 490px);
+    --disc-bottom: 12px;
+  }
+
+  .inspector-inner {
+    padding: 11px 13px;
+  }
+
+  .wardrobe-card {
+    padding: 5px 5px;
+  }
+
+  .wardrobe-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .tab-item {
+    height: 34px;
+  }
+}

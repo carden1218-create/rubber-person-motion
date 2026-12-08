@@ -1,0 +1,88 @@
+/* ==========================================================================
+   沙河造人台 v13 r9h — 鞋色分区增量样式与开始钮火焰画布放大
+   鞋色圆点与字号直接继承 r7b.css 的 .skin-dot-btn 体系，三视口尺寸一致
+   ========================================================================== */
+
+#item-sections:has(.shoe-color-section) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.shoe-color-section {
+  margin-top: auto;
+}
+
+.shoe-dot-row {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+  justify-items: center;
+}
+
+.shoe-dot-btn.is-orig .circle-dot {
+  position: relative;
+}
+
+.shoe-dot-btn.is-orig .circle-dot::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    transparent 44%,
+    rgba(255, 250, 240, 0.88) 47%,
+    rgba(74, 63, 51, 0.62) 53%,
+    transparent 56%
+  );
+  pointer-events: none;
+}
+
+.shoe-color-section.is-disabled .shoe-dot-row {
+  filter: grayscale(0.75);
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.shoe-tint-hint {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4A3A2A;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+}
+
+.r9g-none-shoe-svg {
+  width: 74%;
+  height: 74%;
+  display: block;
+}
+
+@media (max-width: 1120px), (max-height: 640px) {
+  .shoe-dot-row {
+    gap: 4px;
+  }
+
+  .shoe-tint-hint {
+    margin-top: 4px;
+    font-size: 11px;
+  }
+}
+
+/* 开始钮火焰画布相对按钮盒放大 14%，光球视觉占比与 r9d3 一致，不裁切火舌 */
+.top-bar,
+.start-btn-wrap,
+.start-btn {
+  overflow: visible;
+}
+
+.start-btn .start-flame-canvas {
+  position: absolute;
+  inset: -7%;
+  width: 114%;
+  height: 114%;
+  pointer-events: none;
+}

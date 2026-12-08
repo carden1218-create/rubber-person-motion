@@ -1,0 +1,417 @@
+/* ==========================================================================
+   沙河造人台 v13 r7_b — 顶部轻量化工具条、全屏唯一 100px v6 火焰卷云开始圆钮、
+   v7 克制古铜海棠重置钮、已穿件数徽标、轻提示与三尺寸安全区精调
+   ========================================================================== */
+
+/* 1920×1080 顶栏安全高度微调（保证 100px 开始钮含光晕四边均留足 ≥10px） */
+.top-bar {
+  height: 122px;
+  padding: 12px 32px 10px 30px;
+}
+
+.top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   顶部轻量化古宣工具条（退后降噪，彻底告别五连金边胶囊）
+   ========================================================================== */
+
+.tool-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(238, 231, 217, 0.80);
+  border: 1px solid rgba(158, 140, 114, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 244, 0.78),
+    0 4px 14px rgba(35, 43, 44, 0.08);
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.tool-btn:hover {
+  background: rgba(255, 252, 244, 0.72);
+  border-color: rgba(158, 140, 114, 0.34);
+  color: var(--ink);
+}
+
+.tool-btn:active {
+  transform: scale(0.97);
+}
+
+.tool-btn-accent {
+  color: #2E6B68;
+}
+
+.tool-btn-accent:hover {
+  background: rgba(76, 143, 139, 0.12);
+  border-color: rgba(76, 143, 139, 0.36);
+  color: #205250;
+}
+
+.btn-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.88;
+}
+
+.btn-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.btn-text {
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tool-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: rgba(54, 64, 64, 0.18);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   全屏唯一高饱和橙金发光焦点：v6 火焰卷云月牙开始圆钮（1920 下 100px）
+   ========================================================================== */
+
+.start-btn-wrap {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* v3 三层色相柔和外光晕（纯径向渐变层，无 CSS filter，零瓦片色块） */
+.start-halo {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    circle at 54% 52%,
+    rgba(255, 250, 226, 0.88) 0%,
+    rgba(244, 174, 70, 0.48) 44%,
+    rgba(220, 104, 32, 0.18) 72%,
+    rgba(220, 104, 32, 0) 100%
+  );
+}
+
+.start-star {
+  position: absolute;
+  top: 2px;
+  left: -4px;
+  width: 22px;
+  height: 22px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.start-star svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.start-btn {
+  position: relative;
+  z-index: 2;
+  width: 100px;
+  height: 100px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s ease;
+}
+
+.start-btn:hover {
+  transform: scale(1.045);
+}
+
+.start-btn:active {
+  transform: scale(0.97);
+}
+
+.start-ornament {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.start-label {
+  position: relative;
+  z-index: 3;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #6B230E;
+  text-shadow:
+    0 1px 0 rgba(255, 250, 228, 0.92),
+    0 2px 6px rgba(238, 122, 32, 0.32);
+  transform: translate(-3px, 1px);
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   面板头部辅助控件：已穿件数徽标 + v7 克制古铜海棠重置钮
+   ========================================================================== */
+
+.panel-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  background: rgba(244, 239, 227, 0.78);
+  border: 1px solid rgba(158, 140, 114, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 253, 246, 0.82);
+  white-space: nowrap;
+}
+
+.flower-reset-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
+}
+
+.flower-reset-btn:hover {
+  transform: rotate(45deg) scale(1.06);
+}
+
+.flower-reset-btn:active {
+  transform: rotate(90deg) scale(0.95);
+}
+
+.flower-svg {
+  width: 38px;
+  height: 38px;
+  display: block;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   轻提示（墨青底暖白字，清晰不抢戏）
+   ========================================================================== */
+
+.status-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 60;
+  transform: translate(-50%, 14px);
+  opacity: 0;
+  pointer-events: none;
+  padding: 8px 18px;
+  border-radius: 99px;
+  background: rgba(35, 43, 44, 0.90);
+  border: 1px solid rgba(244, 239, 227, 0.28);
+  color: #FAF6EE;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  box-shadow: 0 8px 22px rgba(24, 30, 31, 0.24);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.status-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
+   响应式微调：1280×800（开始钮 80px，四边留白 ≥10px）
+   ========================================================================== */
+
+@media (max-width: 1400px), (max-height: 860px) {
+  .top-bar {
+    height: 98px;
+    padding: 10px 24px 8px 22px;
+  }
+
+  .top-actions {
+    gap: 14px;
+  }
+
+  .tool-bar {
+    padding: 3px 8px;
+    gap: 2px;
+  }
+
+  .tool-btn {
+    height: 30px;
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 12.5px;
+  }
+
+  .btn-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .start-btn-wrap,
+  .start-btn {
+    width: 80px;
+    height: 80px;
+  }
+
+  .start-halo {
+    inset: -6px;
+  }
+
+  .start-star {
+    width: 18px;
+    height: 18px;
+    top: 1px;
+    left: -3px;
+  }
+
+  .start-label {
+    font-size: 19px;
+    transform: translate(-2px, 1px);
+  }
+
+  .panel-count {
+    height: 24px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .flower-reset-btn,
+  .flower-svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* ==========================================================================
+   响应式微调：1080×608（开始钮 66px，字号 ≥11px，四边安全不裁切）
+   ========================================================================== */
+
+@media (max-width: 1160px), (max-height: 680px) {
+  .top-bar {
+    height: 82px;
+    padding: 8px 18px 6px 16px;
+  }
+
+  .top-actions {
+    gap: 10px;
+  }
+
+  .tool-bar {
+    padding: 2px 6px;
+    gap: 1px;
+  }
+
+  .tool-btn {
+    height: 26px;
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .btn-icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  .tool-sep {
+    height: 12px;
+    margin: 0 2px;
+  }
+
+  .start-btn-wrap,
+  .start-btn {
+    width: 66px;
+    height: 66px;
+  }
+
+  .start-halo {
+    inset: -5px;
+  }
+
+  .start-star {
+    width: 15px;
+    height: 15px;
+    top: 0;
+    left: -2px;
+  }
+
+  .start-label {
+    font-size: 16px;
+    transform: translate(-2px, 1px);
+  }
+
+  .panel-count {
+    height: 22px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .flower-reset-btn,
+  .flower-svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .status-toast {
+    bottom: 18px;
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+}

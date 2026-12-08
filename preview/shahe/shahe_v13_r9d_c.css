@@ -1,0 +1,422 @@
+/* ==========================================================================
+   沙河造人台 v13 r9d_c — 详情展示区、眼睛缩略图 cover 裁切与单热点去光补丁
+   （在 shahe_v13_r9c_c.css 之后加载，仅包含差异覆盖）
+   1) 配合 shahe_v13_detail_r9d.js：.detail-card / .detail-stage / .detail-plate /
+      .detail-info / .detail-name / .detail-meta / .detail-worn / .detail-chip /
+      .detail-strip / .detail-dot（三尺寸零滚动条、纸质感八角窗格）
+   2) 眼睛/眼神/眉毛/妆饰紧裁缩略图（.face-cards.is-closeup-thumb）cover 填满图区；
+      头型卡保持 contain 居中
+   3) 除开始火焰钮外，其余控件一律仅用 0px 模糊硬边细阴影，无任何发光/光晕
+   ========================================================================== */
+
+/* ==========================================================================
+   1. 眼睛/眼神/眉毛/妆饰紧裁缩略图：cover 填满图区（头型卡仍保持 contain）
+   ========================================================================== */
+
+.inspector-panel .face-cards.is-closeup-thumb .face-card .face-card-thumb {
+  border-radius: 6px;
+}
+
+.inspector-panel .face-cards.is-closeup-thumb .face-card .face-card-thumb > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+/* ==========================================================================
+   2. 单热点约束：去除非开始钮控件的发光/模糊阴影（仅留硬边 0px 阴影）
+   ========================================================================== */
+
+.tool-btn,
+.tool-btn.tool-btn-accent,
+.tool-btn:hover,
+.view-btn.is-active,
+.face-btn,
+.face-btn.face-btn-accent,
+.face-subtab.is-active,
+.inspector-panel .item-card.is-selected,
+.inspector-panel .color-dot-item.is-selected,
+.inspector-panel .skin-dot-btn.is-selected .circle-dot {
+  box-shadow: inset 0 1px 0 rgba(255, 253, 246, 0.72), 0 1px 0 rgba(62, 46, 30, 0.14);
+}
+
+/* ==========================================================================
+   3. 鞋 / 配饰 / 颜色页签：为详情区让出均衡空间 + 取消旧底饰线
+   ========================================================================== */
+
+.inspector-panel .panel-body.has-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.inspector-panel .panel-body.has-detail-card .item-sections {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.inspector-panel .panel-body.has-detail-card .item-sections::after {
+  display: none;
+  content: none;
+}
+
+.inspector-panel .panel-body.has-detail-card .item-grid:not(:has(.item-card:nth-child(7))) {
+  grid-auto-rows: 184px;
+}
+
+.inspector-panel .panel-body.has-detail-card .item-grid:not(:has(.item-card:nth-child(7))) .item-card {
+  height: 184px;
+  min-height: 184px;
+}
+
+.inspector-panel .panel-body.has-detail-card .item-grid:not(:has(.item-card:nth-child(7))) .item-card-thumb {
+  width: 128px;
+  height: 128px;
+}
+
+.inspector-panel .panel-body.has-detail-card .color-dot-grid {
+  padding: 6px 0 4px;
+}
+
+.inspector-panel .panel-body.has-detail-card .color-dot-item {
+  min-height: 158px;
+  height: 158px;
+}
+
+/* ==========================================================================
+   4. 已选物品详情区（.detail-card，1920×1080 默认）
+   ========================================================================== */
+
+.inspector-panel .detail-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(251, 246, 236, 0.94) 0%, rgba(242, 234, 217, 0.90) 100%);
+  border: 1px solid rgba(154, 134, 106, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 253, 246, 0.85), 0 1px 0 rgba(74, 58, 40, 0.10);
+  overflow: hidden;
+  position: relative;
+}
+
+.inspector-panel .detail-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(138, 118, 90, 0) 0%,
+    rgba(138, 118, 90, 0.30) 25%,
+    rgba(181, 50, 45, 0.28) 50%,
+    rgba(138, 118, 90, 0.30) 75%,
+    rgba(138, 118, 90, 0) 100%
+  );
+  pointer-events: none;
+}
+
+/* 左侧八角窗格展示台 */
+.inspector-panel .detail-stage {
+  flex: 0 0 auto;
+  width: 124px;
+  height: 124px;
+  padding: 2px;
+  background: linear-gradient(135deg, #B8A382 0%, #D5C5A8 50%, #9E8A6C 100%);
+  clip-path: polygon(
+    18% 0%, 82% 0%,
+    100% 18%, 100% 82%,
+    82% 100%, 18% 100%,
+    0% 82%, 0% 18%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.inspector-panel .detail-plate {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #FDF9F0 0%, #F2E9D8 100%);
+  clip-path: polygon(
+    18% 0%, 82% 0%,
+    100% 18%, 100% 82%,
+    82% 100%, 18% 100%,
+    0% 82%, 0% 18%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.inspector-panel .detail-plate > svg {
+  width: 82%;
+  height: 82%;
+  display: block;
+}
+
+.inspector-panel .detail-plate > .circle-dot {
+  width: 66%;
+  height: 66%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 253, 246, 0.92);
+  box-shadow: 0 1px 0 rgba(62, 46, 30, 0.18);
+  display: block;
+}
+
+/* 右侧信息区 */
+.inspector-panel .detail-info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.inspector-panel .detail-name {
+  margin: 0;
+  font-family: "沙河书法", "STKaiti", "KaiTi", serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.18;
+  color: #2E241C;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inspector-panel .detail-meta {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #6E5F4E;
+}
+
+/* 当前搭配 4 槽位标签 */
+.inspector-panel .detail-worn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+  margin-top: 2px;
+}
+
+.inspector-panel .detail-chip {
+  display: block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.25;
+  color: #7A6B59;
+  background: rgba(255, 252, 245, 0.68);
+  border: 1px solid rgba(154, 134, 106, 0.28);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inspector-panel .detail-chip.is-worn {
+  color: #3D3126;
+  background: rgba(255, 252, 245, 0.94);
+  border-color: rgba(140, 118, 88, 0.42);
+}
+
+.inspector-panel .detail-chip.is-slot {
+  border-color: rgba(181, 50, 45, 0.56);
+  color: #8E2522;
+}
+
+/* 颜色页：色谱速览条 */
+.inspector-panel .detail-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.inspector-panel .detail-dot {
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.inspector-panel .detail-dot.is-selected {
+  border-color: #B5322D;
+  background: rgba(255, 250, 240, 0.92);
+}
+
+.inspector-panel .detail-dot > .circle-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(62, 46, 30, 0.18);
+  display: block;
+}
+
+/* ==========================================================================
+   5. 响应式覆盖：1280×800（面板 body 可用 ~616px，零滚动条）
+   ========================================================================== */
+
+@media (max-width: 1400px), (max-height: 860px) {
+  .inspector-panel .panel-body.has-detail-card {
+    gap: 10px;
+  }
+
+  .inspector-panel .panel-body.has-detail-card .item-grid:not(:has(.item-card:nth-child(7))) {
+    grid-auto-rows: 136px;
+  }
+
+  .inspector-panel .panel-body.has-detail-card .item-grid:not(:has(.item-card:nth-child(7))) .item-card {
+    height: 136px;
+    min-height: 136px;
+  }
+
+  .inspector-panel .panel-body.has-detail-card .item-grid:not(:has(.item-card:nth-child(7))) .item-card-thumb {
+    width: 90px;
+    height: 90px;
+  }
+
+  .inspector-panel .panel-body.has-detail-card .color-dot-item {
+    min-height: 118px;
+    height: 118px;
+  }
+
+  .inspector-panel .detail-card {
+    gap: 14px;
+    padding: 12px 14px;
+  }
+
+  .inspector-panel .detail-stage {
+    width: 96px;
+    height: 96px;
+  }
+
+  .inspector-panel .detail-info {
+    gap: 5px;
+  }
+
+  .inspector-panel .detail-name {
+    font-size: 22px;
+  }
+
+  .inspector-panel .detail-meta {
+    font-size: 12px;
+  }
+
+  .inspector-panel .detail-worn {
+    gap: 5px 6px;
+  }
+
+  .inspector-panel .detail-chip {
+    padding: 3px 6px;
+    font-size: 11.5px;
+  }
+
+  .inspector-panel .detail-strip {
+    gap: 6px;
+  }
+
+  .inspector-panel .detail-dot {
+    width: 22px;
+    height: 22px;
+  }
+
+  .inspector-panel .detail-dot > .circle-dot {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* ==========================================================================
+   6. 响应式覆盖：1080×608（面板 body 可用 ~462px，零滚动条，全字号 ≥11px）
+   ========================================================================== */
+
+@media (max-width: 1160px), (max-height: 680px) {
+  .inspector-panel .panel-body.has-detail-card {
+    gap: 7px;
+  }
+
+  .inspector-panel .panel-body.has-detail-card .item-grid:not(:has(.item-card:nth-child(7))) {
+    grid-auto-rows: 100px;
+  }
+
+  .inspector-panel .panel-body.has-detail-card .item-grid:not(:has(.item-card:nth-child(7))) .item-card {
+    height: 100px;
+    min-height: 100px;
+  }
+
+  .inspector-panel .panel-body.has-detail-card .item-grid:not(:has(.item-card:nth-child(7))) .item-card-thumb {
+    width: 64px;
+    height: 64px;
+  }
+
+  .inspector-panel .panel-body.has-detail-card .color-dot-item {
+    min-height: 88px;
+    height: 88px;
+  }
+
+  .inspector-panel .detail-card {
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+  }
+
+  .inspector-panel .detail-stage {
+    width: 72px;
+    height: 72px;
+  }
+
+  .inspector-panel .detail-info {
+    gap: 4px;
+  }
+
+  .inspector-panel .detail-name {
+    font-size: 18px;
+  }
+
+  .inspector-panel .detail-meta {
+    font-size: 11px;
+  }
+
+  .inspector-panel .detail-worn {
+    gap: 4px 5px;
+  }
+
+  .inspector-panel .detail-chip {
+    padding: 2px 5px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .inspector-panel .detail-strip {
+    gap: 4px;
+  }
+
+  .inspector-panel .detail-dot {
+    width: 19px;
+    height: 19px;
+    padding: 1.5px;
+  }
+
+  .inspector-panel .detail-dot > .circle-dot {
+    width: 14px;
+    height: 14px;
+  }
+}

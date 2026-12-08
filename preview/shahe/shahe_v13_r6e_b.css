@@ -1,0 +1,558 @@
+/* ==========================================================================
+   沙河造人台 v13 r6e_b — v6 火焰卷云开始圆钮、v7 圆润四瓣海棠重置钮、
+   v1 香槟金胶囊/玉牌、v3 分层光晕、纯 CSS 金箔细粒与偏移投影（零 filter / 零 SVG 平铺）
+   ========================================================================== */
+
+/* ==========================================================================
+   顶部动作区：v1 金色胶囊按钮 + 青玉随机按钮 + 计数/状态胶囊
+   ========================================================================== */
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 25;
+}
+
+.capsule-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  min-width: 84px;
+  padding: 0 16px 0 13px;
+  border-radius: 20px;
+  cursor: pointer;
+  color: var(--v1-ink);
+  border: 1px solid var(--v1-inner);
+  background-image:
+    radial-gradient(rgba(255, 251, 228, 0.36) 1px, transparent 1px),
+    radial-gradient(rgba(116, 66, 22, 0.11) 1px, transparent 1px),
+    radial-gradient(circle at 22% 50%, rgba(255, 249, 226, 0.36) 0%, rgba(255, 249, 226, 0.1) 24%, transparent 46%),
+    radial-gradient(ellipse 72% 110% at 14% 8%, rgba(255, 252, 236, 0.5), transparent 62%),
+    linear-gradient(100deg, var(--v1-gold-l) 0%, #E1B778 52%, var(--v1-gold-r) 100%);
+  background-size: 14px 14px, 19px 19px, 100% 100%, 100% 100%, 100% 100%;
+  background-position: 0 0, 7px 9px, 0 0, 0 0, 0 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 232, 0.84),
+    inset 0 -1px 0 rgba(128, 93, 49, 0.45),
+    0 0 10px rgba(227, 178, 102, 0.52),
+    0 4px 11px rgba(62, 30, 20, 0.24);
+  transition: transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.capsule-btn::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 24px;
+  border-top: 1.8px solid #FFF8E6;
+  border-left: 1.8px solid #FFF8E6;
+  border-right: 1.2px solid rgba(248, 231, 200, 0.72);
+  border-bottom: 1.6px solid #FFF2D0;
+  pointer-events: none;
+}
+
+.capsule-btn::after {
+  content: "";
+  position: absolute;
+  inset: -5px -6px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 2px at 4px 50%, #FFF7DC 0%, #F4BC55 65%, transparent 100%),
+    radial-gradient(circle 2px at calc(100% - 4px) 50%, #FFF7DC 0%, #F4BC55 65%, transparent 100%);
+}
+
+.capsule-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 238, 0.92),
+    inset 0 -1px 0 rgba(128, 93, 49, 0.42),
+    0 0 8px var(--v3-core),
+    0 0 16px var(--v3-near),
+    0 6px 14px rgba(62, 30, 20, 0.28);
+}
+
+.capsule-btn:active {
+  transform: translateY(0.5px) scale(0.98);
+}
+
+.capsule-btn .btn-icon {
+  position: relative;
+  z-index: 2;
+  width: 17px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--v1-icon);
+  flex-shrink: 0;
+}
+
+.capsule-btn .btn-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.capsule-btn .btn-text {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--v1-ink);
+  text-shadow: 0 1px 0 rgba(255, 248, 226, 0.72);
+  line-height: 1;
+}
+
+/* 随机按钮：品牌青玉焦点底色 + v1 香槟金双描边外框 */
+.capsule-btn-jade {
+  color: #FFFDF6;
+  border-color: #266F6D;
+  background-image:
+    radial-gradient(rgba(240, 255, 252, 0.32) 1px, transparent 1px),
+    radial-gradient(ellipse 74% 110% at 18% 12%, rgba(226, 255, 252, 0.44), transparent 64%),
+    linear-gradient(108deg, #72D7D3 0%, var(--brand-teal) 52%, #2E918F 100%);
+  background-size: 15px 15px, 100% 100%, 100% 100%;
+  box-shadow:
+    inset 0 1px 0 rgba(235, 255, 253, 0.78),
+    inset 0 -1px 0 rgba(28, 94, 92, 0.55),
+    0 0 12px rgba(82, 193, 189, 0.45),
+    0 0 14px rgba(227, 178, 102, 0.36),
+    0 4px 12px rgba(62, 30, 20, 0.26);
+}
+
+.capsule-btn-jade .btn-text {
+  color: #FFFDF6;
+  text-shadow: 0 1px 2px rgba(18, 66, 65, 0.8);
+}
+
+.capsule-btn-jade:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(242, 255, 253, 0.9),
+    0 0 8px rgba(255, 253, 242, 0.75),
+    0 0 18px rgba(82, 193, 189, 0.62),
+    0 6px 14px rgba(62, 30, 20, 0.28);
+}
+
+/* 面板头部计数胶囊 & 分组状态胶囊 */
+.panel-count,
+.group-status {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 27px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--v1-ink);
+  letter-spacing: 0.04em;
+  border: 1px solid var(--v1-inner);
+  background-image:
+    radial-gradient(rgba(255, 250, 224, 0.32) 1px, transparent 1px),
+    linear-gradient(100deg, #F4DCAA 0%, #DFB371 100%);
+  background-size: 14px 14px, 100% 100%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 232, 0.8),
+    0 0 7px rgba(227, 178, 102, 0.38),
+    0 2px 6px rgba(62, 30, 20, 0.18);
+}
+
+.panel-count::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 17px;
+  border: 1px solid rgba(255, 243, 214, 0.82);
+  pointer-events: none;
+}
+
+.group-status {
+  height: 22px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+
+/* ==========================================================================
+   v6 大号火焰卷云月牙「开始」圆钮（更饱和圆底 + 明显 v3 暖橙分层外光 + 零出界）
+   ========================================================================== */
+
+.start-btn-wrap {
+  position: relative;
+  margin-left: 14px;
+  margin-right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* 底层 v3 暖橙大范围柔和衰减外发光（暖白核 -> 金 -> 暖橙 -> 透明） */
+.start-btn-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 54% 52%,
+    rgba(255, 252, 232, 0.68) 0%,
+    rgba(255, 205, 113, 0.56) 36%,
+    rgba(231, 111, 38, 0.34) 64%,
+    transparent 100%
+  );
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* 左上外侧独立星标，位于顶栏安全区内、不与月牙或圆环重叠 */
+.start-star {
+  position: absolute;
+  top: 0;
+  left: -14px;
+  width: 20px;
+  height: 20px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.start-star svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.start-btn {
+  position: relative;
+  z-index: 2;
+  width: 74px;
+  height: 74px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 圆底：更饱和 #FFCD71 -> #E76F26 + 左上细白黄内光 + v3 分层外光 */
+.start-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-image:
+    radial-gradient(rgba(255, 250, 224, 0.34) 1px, transparent 1px),
+    radial-gradient(circle at 26% 22%, rgba(255, 254, 238, 0.8) 0%, rgba(255, 230, 152, 0.28) 38%, transparent 66%),
+    linear-gradient(138deg, #FFE18A 0%, #FFCD71 26%, #F28B2A 66%, #E76F26 100%);
+  background-size: 16px 16px, 100% 100%, 100% 100%;
+  border: 1.5px solid #9F3D0E;
+  box-shadow:
+    inset 3px 3px 6px rgba(255, 254, 238, 0.92),
+    inset -3px -3px 8px rgba(132, 38, 10, 0.46),
+    0 0 9px rgba(255, 253, 236, 0.9),
+    0 0 22px rgba(255, 205, 113, 0.82),
+    0 0 38px rgba(231, 111, 38, 0.56),
+    0 6px 14px rgba(62, 30, 20, 0.38);
+  pointer-events: none;
+}
+
+/* 字背后柔白黄光晕 */
+.start-disc::before {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 253, 238, 0.68) 0%, rgba(255, 236, 174, 0.26) 55%, transparent 80%);
+  pointer-events: none;
+}
+
+/* 右侧与下方厚实火焰卷云月牙 + 左轨道环 + 密集金粉 SVG */
+.start-ornament {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100px;
+  height: 100px;
+  transform: translate(-47%, -49%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.start-label {
+  position: relative;
+  z-index: 4;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #421A11;
+  text-shadow:
+    0 1px 0 rgba(255, 250, 224, 0.86),
+    0 2px 6px rgba(255, 232, 166, 0.62);
+  line-height: 1;
+  pointer-events: none;
+  transform: translateX(-2px);
+}
+
+.start-btn:hover {
+  transform: scale(1.05) translateY(-1px);
+}
+
+.start-btn:hover .start-disc {
+  box-shadow:
+    inset 3px 3px 7px rgba(255, 254, 242, 0.96),
+    inset -3px -3px 8px rgba(132, 38, 10, 0.42),
+    0 0 12px rgba(255, 253, 240, 0.94),
+    0 0 28px rgba(255, 205, 113, 0.88),
+    0 0 46px rgba(231, 111, 38, 0.66),
+    0 8px 18px rgba(62, 30, 20, 0.42);
+}
+
+.start-btn:active {
+  transform: scale(0.97) translateY(1px);
+}
+
+/* ==========================================================================
+   v7 圆润四瓣海棠金属「重置小人」按钮（1920 下 48px、1280 下 42px，无 CSS filter）
+   ========================================================================== */
+
+.flower-reset-btn {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flower-reset-btn::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 245, 198, 0.42) 0%,
+    rgba(255, 188, 66, 0.24) 55%,
+    transparent 100%
+  );
+  opacity: 0.72;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+}
+
+.flower-svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.flower-reset-btn:hover {
+  transform: scale(1.08) rotate(22.5deg);
+}
+
+.flower-reset-btn:hover::before {
+  opacity: 1;
+  transform: scale(1.16);
+}
+
+.flower-reset-btn:active {
+  transform: scale(0.95) rotate(45deg);
+}
+
+/* ==========================================================================
+   香槟金粉颗粒与 v3 选中态光晕增强（全原生 CSS，零 SVG data-URI 平铺）
+   ========================================================================== */
+
+.brand-lockup {
+  background-image:
+    radial-gradient(rgba(255, 250, 224, 0.38) 1px, transparent 1px),
+    radial-gradient(rgba(116, 66, 22, 0.1) 1px, transparent 1px),
+    radial-gradient(ellipse 68% 120% at 14% 12%, rgba(255, 250, 228, 0.48), transparent 64%),
+    linear-gradient(100deg, var(--v1-gold-l) 0%, #E2BA7B 52%, var(--v1-gold-r) 100%);
+  background-size: 16px 16px, 23px 23px, 100% 100%, 100% 100%;
+  background-position: 0 0, 8px 10px, 0 0, 0 0;
+}
+
+.view-segment,
+.drag-hint {
+  background-image:
+    radial-gradient(rgba(255, 250, 224, 0.34) 1px, transparent 1px),
+    linear-gradient(100deg, var(--v1-gold-l) 0%, #DFB473 55%, var(--v1-gold-r) 100%);
+  background-size: 15px 15px, 100% 100%;
+}
+
+.item-card.is-selected {
+  box-shadow:
+    inset 0 0 0 1.4px rgba(255, 250, 230, 0.9),
+    0 0 7px rgba(255, 253, 242, 0.82),
+    0 0 18px rgba(244, 188, 85, 0.64),
+    0 5px 16px rgba(227, 131, 43, 0.38),
+    0 4px 10px rgba(62, 30, 20, 0.26);
+}
+
+.color-dot-item.is-selected,
+.skin-dot-btn.is-selected {
+  box-shadow:
+    inset 0 0 0 1.2px rgba(255, 250, 232, 0.9),
+    0 0 6px rgba(255, 253, 242, 0.78),
+    0 0 16px rgba(244, 188, 85, 0.6),
+    0 4px 12px rgba(227, 131, 43, 0.34);
+}
+
+/* ==========================================================================
+   轻提示浮条（朱砂金边）
+   ========================================================================== */
+
+.status-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 14px);
+  z-index: 60;
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #FFFDF6;
+  background: linear-gradient(105deg, #A93827 0%, #762A1F 100%);
+  border: 1.4px solid #F8E7C8;
+  box-shadow:
+    0 0 12px rgba(244, 188, 85, 0.45),
+    0 6px 18px rgba(62, 30, 20, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.22s ease;
+}
+
+.status-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
+   v6 / v7 / v1 响应式缩放：1280×800 与 1080×608
+   ========================================================================== */
+
+@media (max-width: 1400px), (max-height: 860px) {
+  .top-actions { gap: 9px; }
+
+  .capsule-btn {
+    height: 33px;
+    min-width: 72px;
+    padding: 0 12px 0 10px;
+    gap: 5px;
+  }
+
+  .capsule-btn .btn-icon { width: 15px; height: 15px; }
+  .capsule-btn .btn-text { font-size: 13px; }
+
+  .start-btn-wrap {
+    margin-left: 10px;
+    margin-right: 2px;
+  }
+
+  .start-btn-wrap::before { inset: -13px; }
+
+  .start-btn {
+    width: 64px;
+    height: 64px;
+  }
+
+  .start-ornament {
+    width: 86px;
+    height: 86px;
+  }
+
+  .start-label { font-size: 20.5px; }
+
+  .start-star {
+    width: 17px;
+    height: 17px;
+    top: 0;
+    left: -10px;
+  }
+
+  .flower-reset-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .panel-count {
+    height: 24px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 1160px), (max-height: 680px) {
+  .top-actions { gap: 7px; }
+
+  .capsule-btn {
+    height: 29px;
+    min-width: 62px;
+    padding: 0 9px 0 8px;
+    gap: 4px;
+  }
+
+  .capsule-btn::before { inset: -3px; }
+  .capsule-btn .btn-icon { width: 13px; height: 13px; }
+  .capsule-btn .btn-text { font-size: 12px; }
+
+  .start-btn-wrap {
+    margin-left: 8px;
+    margin-right: 2px;
+  }
+
+  .start-btn-wrap::before { inset: -10px; }
+
+  .start-btn {
+    width: 54px;
+    height: 54px;
+  }
+
+  .start-ornament {
+    width: 72px;
+    height: 72px;
+  }
+
+  .start-label { font-size: 17px; }
+
+  .start-star {
+    width: 14px;
+    height: 14px;
+    top: 0;
+    left: -8px;
+  }
+
+  .flower-reset-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .panel-count {
+    height: 21px;
+    padding: 0 8px;
+    font-size: 10.5px;
+  }
+}

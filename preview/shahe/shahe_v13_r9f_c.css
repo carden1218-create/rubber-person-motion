@@ -1,0 +1,97 @@
+/* ==========================================================================
+   沙河造人台 v13 r9f — 鞋页换色色块条专用增量样式（零修改既有样式）
+   配色：米色宣纸 #E9DFC8 / 墨 #4A3F33 / 朱红 #E71C54
+   兼容 1920×1080 / 1280×800 / 1080×608 三尺寸零滚动条
+   ========================================================================== */
+
+.shoe-tint-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(233, 223, 200, 0.56);
+  border: 1px solid rgba(74, 63, 51, 0.14);
+  box-sizing: border-box;
+  transition: opacity 0.16s ease;
+}
+
+.shoe-tint-strip.is-disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.shoe-tint-swatch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(74, 63, 51, 0.28);
+  border-radius: 5px;
+  background-color: var(--swatch-hex, #9B8A72);
+  cursor: pointer;
+  appearance: none;
+  box-sizing: border-box;
+  transition: transform 0.12s ease, outline-color 0.12s ease;
+}
+
+.shoe-tint-swatch:hover {
+  transform: translateY(-1px);
+}
+
+.shoe-tint-swatch.is-orig::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: linear-gradient(
+    135deg,
+    transparent 44%,
+    rgba(255, 250, 240, 0.88) 47%,
+    rgba(74, 63, 51, 0.65) 53%,
+    transparent 56%
+  );
+  pointer-events: none;
+}
+
+.shoe-tint-swatch.is-selected {
+  outline: 1.5px solid #E71C54;
+  outline-offset: 2px;
+}
+
+.r9f-none-shoe-svg {
+  width: 72%;
+  height: 72%;
+  display: block;
+}
+
+@media (max-width: 1360px), (max-height: 820px) {
+  .shoe-tint-strip {
+    gap: 7px;
+    margin-top: 11px;
+    padding: 5px 8px;
+  }
+
+  .shoe-tint-swatch {
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+  }
+}
+
+@media (max-width: 1120px), (max-height: 640px) {
+  .shoe-tint-strip {
+    gap: 6px;
+    margin-top: 10px;
+    padding: 4px 6px;
+  }
+
+  .shoe-tint-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+  }
+}

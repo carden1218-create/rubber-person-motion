@@ -1,0 +1,853 @@
+/* ==========================================================================
+   沙河造人台 v13 r9e — 捏脸部件模块（文件 B：眼睛/表情/眉毛/腮红纹样）
+   严格遵循引擎 ↔ 部件接口约定：
+   导出：createFaceParts(env) ->
+     { refreshEyeRefs(), applyEyes(), applyBrows(), applyMarks(), clearAll(), eyesAreDefault() }
+   r9e 升级（其余保持 r9d3 不变）：
+   - G1: 开心眼深蓝月牙占弧带厚度 75–85%、沿中线贴满，两端白角 ≤12%、下缘白边 ≤12%
+   - G2: 全眉形改为 4 段棱面楔形，按面片法线与头部同光向 computeBodyShadeT 着深墨褐明暗
+   - G3: 非默认头型按真实头高（下巴到头顶）自适应上移眼位至 55–58%，眉眼距 ≥35% 眼高
+   - G4: 团子脸（矮宽头）大圆眼自适应头宽（眼白宽约 26–30% 头宽、偏圆、眼位 58–62%、瞳孔同步放大）
+   - G5: 远距夹紧优先限 eyeGap 上限，仅在眼本身超宽时缩小且缩放比 ≥0.85
+   - G6: 困倦/严肃/呆萌、深蓝瞳孔 0x2c4785、44 段圆润瞳孔、腮红/纹样逻辑保持不变
+   ========================================================================== */
+
+import {
+  computeBodyShadeT,
+  sampleColorFromPalette
+} from "./shahe_v13_figure3d_a.js";
+
+function clamp(v, lo, hi) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return 0;
+  return n < lo ? lo : n > hi ? hi : n;
+}
+
+export function createFaceParts(env) {
+  const { THREE, figure, state, isHeadDefault, surfaceAt, surfaceOffset, getActivePalette } = env;
+  const {
+    BufferAttribute,
+    BufferGeometry,
+    CircleGeometry,
+    Color,
+    Float32BufferAttribute,
+    Group,
+    Mesh,
+    MeshBasicMaterial,
+    SphereGeometry,
+    Vector3
+  } = THREE;
+
+  const headBone = figure.bones && figure.bones.head;
+  const flatMat = new MeshBasicMaterial({
+    vertexColors: true,
+    flatShading: true,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2
+  });
+  const whiteEyeMat = new MeshBasicMaterial({
+    color: 0xffffff,
+    flatShading: true,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1
+  });
+  const pupilMat = new MeshBasicMaterial({
+    color: 0x2c4785,
+    flatShading: true,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2
+  });
+
+  const partsRoot = new Group();
+  partsRoot.name = "faceSculptParts";
+  if (headBone) headBone.add(partsRoot);
+
+  const expressionGroup = new Group();
+  expressionGroup.name = "faceExpressionLids";
+  const browsGroup = new Group();
+  browsGroup.name = "faceBrowsGroup";
+  const marksGroup = new Group();
+  marksGroup.name = "faceMarksGroup";
+  partsRoot.add(expressionGroup, browsGroup, marksGroup);
+
+  let origEyeSnapshots = [];
+  let cachedHeadBounds = { botY: 0.012, topY: 0.275, faceH: 0.263 };
+  const eyePivots = {
+    1:    { ex: 0.055,  ey: 0.159, ez: 0.098, sx: 1, sy: 1, sz: 1, tiltZ: 0, headHalfW: 0.114 },
+    "-1": { ex: -0.055, ey: 0.159, ez: 0.098, sx: 1, sy: 1, sz: 1, tiltZ: 0, headHalfW: 0.114 }
+  };
+
+  function clearGroup(grp) {
+    grp.traverse((obj) => {
+      if (obj.isMesh && obj.geometry) obj.geometry.dispose();
+    });
+    while (grp.children.length > 0) grp.remove(grp.children[0]);
+  }
+
+  function eyesAreDefault() {
+    return (
+      state.eyeSize === 0 &&
+      state.eyeGap === 0 &&
+      state.eyeY === 0 &&
+      state.eyeTilt === 0 &&
+      state.pupil === 0 &&
+      state.eyeWhite === 0 &&
+      state.expression === "default"
+    );
+  }
+
+  function refreshEyeRefs() {
+    const eyesContainer = headBone ? headBone.getObjectByName("eyesContainer") : null;
+    origEyeSnapshots = [];
+    if (!eyesContainer) return;
+    for (let i = 0; i < eyesContainer.children.length; i++) {
+      const eg = eyesContainer.children[i];
+      const sclera = eg.children[0] || null;
+      const pupil = eg.children[1] || null;
+      origEyeSnapshots.push({
+        group: eg,
+        side: eg.position.x >= 0 ? 1 : -1,
+        pos: eg.position.clone(),
+        scale: eg.scale.clone(),
+        rot: eg.rotation.clone(),
+        sclera,
+        pupil,
+        pupilScale: pupil ? pupil.scale.clone() : new Vector3(1, 1, 1),
+        pupilRot: pupil ? pupil.rotation.clone() : null
+      });
+    }
+  }
+
+  function restoreOriginalEyes() {
+    for (let i = 0; i < origEyeSnapshots.length; i++) {
+      const snap = origEyeSnapshots[i];
+      snap.group.visible = true;
+      snap.group.position.copy(snap.pos);
+      snap.group.scale.copy(snap.scale);
+      snap.group.rotation.copy(snap.rot);
+      if (snap.pupil) {
+        snap.pupil.visible = true;
+        if (snap.pupilRot) {
+          snap.pupil.scale.copy(snap.pupilScale);
+          snap.pupil.rotation.copy(snap.pupilRot);
+        }
+      }
+      eyePivots[snap.side] = {
+        ex: snap.pos.x, ey: snap.pos.y, ez: snap.pos.z,
+        sx: 1, sy: 1, sz: 1, tiltZ: 0, headHalfW: 0.114
+      };
+    }
+    cachedHeadBounds = { botY: 0.012, topY: 0.275, faceH: 0.263 };
+  }
+
+  /* 沿 x 扫描 surfaceAt，找到 z 降至正面 35% 或落出前脸轮廓的真实半宽 halfW_true（支持宽头至 0.22） */
+  function scanHalfWidthRow(ly) {
+    const front = surfaceAt(0, ly);
+    const zThreshold = front.z * 0.35;
+    let prev = surfaceAt(0.02, ly);
+    let edgeX = 0.082;
+    for (let x = 0.024; x <= 0.240; x += 0.004) {
+      const s = surfaceAt(x, ly);
+      const sameFallback = Math.abs(s.z - prev.z) < 1e-4 && Math.abs(s.nx - prev.nx) < 1e-4;
+      if (sameFallback || s.z <= zThreshold) {
+        edgeX = x - 0.004;
+        break;
+      }
+      edgeX = x;
+      prev = s;
+    }
+    return clamp(edgeX, 0.072, 0.220);
+  }
+
+  function estimateTrueHeadHalfWidthAt(ly) {
+    const wMid = scanHalfWidthRow(ly);
+    const wTop = scanHalfWidthRow(ly + 0.016);
+    const wBot = scanHalfWidthRow(ly - 0.015);
+    return Math.min(wMid, wTop, wBot);
+  }
+
+  /* G3/G4: 沿中心线 x=0 实测头部下巴底缘与头顶高度 */
+  function measureHeadVerticalBounds() {
+    const mid = surfaceAt(0, 0.14);
+    const zMinTop = mid.z * 0.18;
+    let prevTop = mid;
+    let topY = 0.26;
+    for (let y = 0.145; y <= 0.390; y += 0.005) {
+      const s = surfaceAt(0, y);
+      const sameFallback = Math.abs(s.z - prevTop.z) < 1e-4 && Math.abs(s.ny - prevTop.ny) < 1e-4;
+      if (sameFallback || s.z <= zMinTop) {
+        topY = y - 0.005;
+        break;
+      }
+      topY = y;
+      prevTop = s;
+    }
+
+    let prevBot = mid;
+    let botY = 0.012;
+    for (let y = 0.135; y >= -0.025; y -= 0.005) {
+      const s = surfaceAt(0, y);
+      const sameFallback = Math.abs(s.z - prevBot.z) < 1e-4 && Math.abs(s.ny - prevBot.ny) < 1e-4;
+      if (sameFallback || s.z <= mid.z * 0.22 || s.ny < -0.34) {
+        botY = y + 0.005;
+        break;
+      }
+      prevBot = s;
+    }
+    botY = clamp(botY, 0.004, 0.048);
+    topY = clamp(topY, botY + 0.15, 0.385);
+    return { botY, topY, faceH: topY - botY };
+  }
+
+  function buildSkinMatchedMesh(baseGeom, palette, faceNormal, normalBlend = 0.72, colorBias = 0) {
+    const geom = baseGeom.index ? baseGeom.toNonIndexed() : baseGeom.clone();
+    baseGeom.dispose();
+    geom.computeVertexNormals();
+    const pos = geom.getAttribute("position");
+    const norm = geom.getAttribute("normal");
+    const triCount = Math.floor(pos.count / 3);
+    const cols = new Float32Array(pos.count * 3);
+    const nVec = new Vector3();
+    const tmp = new Color();
+    for (let t = 0; t < triCount; t++) {
+      nVec.set(norm.getX(t * 3), norm.getY(t * 3), norm.getZ(t * 3)).normalize();
+      if (faceNormal && normalBlend > 0) nVec.lerp(faceNormal, normalBlend).normalize();
+      const shadeT = computeBodyShadeT(nVec, colorBias);
+      sampleColorFromPalette(palette, shadeT, tmp);
+      for (let v = 0; v < 3; v++) {
+        const idx = (t * 3 + v) * 3;
+        cols[idx] = tmp.r; cols[idx + 1] = tmp.g; cols[idx + 2] = tmp.b;
+      }
+    }
+    geom.setAttribute("color", new BufferAttribute(cols, 3));
+    return new Mesh(geom, flatMat);
+  }
+
+  function buildFlatTintMesh(baseGeom, lightHex, darkHex) {
+    const geom = baseGeom.index ? baseGeom.toNonIndexed() : baseGeom.clone();
+    baseGeom.dispose();
+    geom.computeVertexNormals();
+    const pos = geom.getAttribute("position");
+    const norm = geom.getAttribute("normal");
+    const triCount = Math.floor(pos.count / 3);
+    const cols = new Float32Array(pos.count * 3);
+    const cLight = new Color(lightHex);
+    const cDark = new Color(darkHex);
+    const tmp = new Color();
+    for (let t = 0; t < triCount; t++) {
+      const nx = norm.getX(t * 3), ny = norm.getY(t * 3), nz = norm.getZ(t * 3);
+      const s = clamp(0.45 - (-nx * 0.22 + ny * 0.25 + nz * 0.36), 0, 1);
+      tmp.copy(cLight).lerp(cDark, s);
+      for (let v = 0; v < 3; v++) {
+        const idx = (t * 3 + v) * 3;
+        cols[idx] = tmp.r; cols[idx + 1] = tmp.g; cols[idx + 2] = tmp.b;
+      }
+    }
+    geom.setAttribute("color", new BufferAttribute(cols, 3));
+    return new Mesh(geom, flatMat);
+  }
+
+  /* G2: 使用与头部一致的光照函数 computeBodyShadeT 为棱面眉毛按面片法线着深墨褐明暗 */
+  function buildHeadLitBrowMesh(baseGeom, palette) {
+    const geom = baseGeom.index ? baseGeom.toNonIndexed() : baseGeom.clone();
+    baseGeom.dispose();
+    geom.computeVertexNormals();
+    const pos = geom.getAttribute("position");
+    const norm = geom.getAttribute("normal");
+    const triCount = Math.floor(pos.count / 3);
+    const cols = new Float32Array(pos.count * 3);
+    const cHighlight = new Color("#644434");
+    const cMid = new Color("#3E261B");
+    const cShadow = new Color("#20130D");
+    const skinSample = new Color();
+    const nVec = new Vector3();
+    const tmp = new Color();
+
+    for (let t = 0; t < triCount; t++) {
+      const i0 = t * 3;
+      const cx = (pos.getX(i0) + pos.getX(i0 + 1) + pos.getX(i0 + 2)) / 3;
+      const cy = (pos.getY(i0) + pos.getY(i0 + 1) + pos.getY(i0 + 2)) / 3;
+      const surf = surfaceAt(cx, cy);
+      const fNorm = new Vector3(surf.nx, surf.ny, surf.nz).normalize();
+      nVec.set(norm.getX(i0), norm.getY(i0), norm.getZ(i0)).normalize();
+      nVec.lerp(fNorm, 0.25).normalize();
+
+      const shadeT = clamp(computeBodyShadeT(nVec, 0), 0, 1);
+      if (shadeT < 0.5) {
+        tmp.copy(cHighlight).lerp(cMid, shadeT * 2);
+      } else {
+        tmp.copy(cMid).lerp(cShadow, (shadeT - 0.5) * 2);
+      }
+      if (palette) {
+        sampleColorFromPalette(palette, shadeT, skinSample);
+        tmp.lerp(skinSample, 0.06);
+      }
+      for (let v = 0; v < 3; v++) {
+        const idx = (i0 + v) * 3;
+        cols[idx] = tmp.r; cols[idx + 1] = tmp.g; cols[idx + 2] = tmp.b;
+      }
+    }
+    geom.setAttribute("color", new BufferAttribute(cols, 3));
+    return new Mesh(geom, flatMat);
+  }
+
+  /* X1 & P3: 高细分干净深蓝瞳孔帽（44 段圆周 + 抬高 + polygonOffset + renderOrder=3） */
+  function buildCleanPupilCap(pScale, pRotX, pRotY) {
+    const thetaLen = clamp(0.46 * pScale, 0.23, 0.72);
+    const g = new SphereGeometry(0.0488, 44, 12, 0, Math.PI * 2, 0, thetaLen);
+    g.rotateX(Math.PI / 2);
+    const m = new Mesh(g, pupilMat);
+    m.rotation.set(pRotX, pRotY, 0);
+    m.renderOrder = 3;
+    return m;
+  }
+
+  /* 工具：将闭合上下点列构造为外向 +Z 绕序无洞贴面网格 */
+  function buildPointedRibbonGeometry(topPts, botPts) {
+    const segs = topPts.length - 1;
+    const positions = [];
+    for (let i = 0; i < segs; i++) {
+      const a = topPts[i];
+      const b = topPts[i + 1];
+      const d = botPts[i];
+      const e = botPts[i + 1];
+      if (i === 0) {
+        positions.push(a[0], a[1], a[2], e[0], e[1], e[2], b[0], b[1], b[2]);
+      } else if (i === segs - 1) {
+        positions.push(a[0], a[1], a[2], d[0], d[1], d[2], b[0], b[1], b[2]);
+      } else {
+        positions.push(a[0], a[1], a[2], d[0], d[1], d[2], b[0], b[1], b[2]);
+        positions.push(b[0], b[1], b[2], d[0], d[1], d[2], e[0], e[1], e[2]);
+      }
+    }
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(positions, 3));
+    g.computeVertexNormals();
+    return g;
+  }
+
+  /* G1: 真正眯成月牙的 ∩ 形开心眼贴面片
+     - 深蓝瞳孔占弧带厚度 75–85%、沿弧带中线贴满
+     - 两端各留 ≤12% 弧长的小白角，下缘仅留 ≤12% 厚度的细白边 */
+  function buildHappySurfaceEye(ex, ey, sx, sy, tiltZ, pScale, headHalfW) {
+    const grp = new Group();
+    const halfW = Math.min(0.047 * sx, headHalfW * 0.34);
+    const fullW = halfW * 2;
+    const cosR = Math.cos(tiltZ);
+    const sinR = Math.sin(tiltZ);
+
+    const heightRatio = clamp(1 + 0.14 * (sy / Math.max(0.45, sx) - 1), 0.85, 1.15);
+    const archH = 0.29 * fullW * heightRatio;
+    const midThick = 0.34 * fullW * heightRatio;
+    const yBase = -0.20 * fullW * heightRatio;
+
+    const segs = 32;
+    const liftWhite = 0.0020;
+    const liftPupil = 0.0038;
+
+    const samplePoint = (lx, ly, lift) => {
+      const rx = ex + lx * cosR - ly * sinR;
+      const ry = ey + lx * sinR + ly * cosR;
+      const s = surfaceAt(rx, ry);
+      return [rx + s.nx * lift, ry + s.ny * lift, s.z + s.nz * lift];
+    };
+
+    const evalBand = (u) => {
+      const uu = clamp(1 - u * u, 0, 1);
+      const yBot = yBase + archH * Math.pow(uu, 0.82);
+      const thick = midThick * Math.pow(uu, 0.44);
+      return [yBot, yBot + thick];
+    };
+
+    // 1) 白色 ∩ 弧带基底（仅在下缘露出 ≤12% 细白边、两端露 ≤12% 小白角）
+    const wTop = [];
+    const wBot = [];
+    for (let i = 0; i <= segs; i++) {
+      const u = -1 + (2 * i) / segs;
+      const lx = u * halfW;
+      const [yL, yU] = evalBand(u);
+      const pU = samplePoint(lx, yU, liftWhite);
+      const pL = (i === 0 || i === segs) ? pU : samplePoint(lx, yL, liftWhite);
+      wTop.push(pU);
+      wBot.push(pL);
+    }
+    const whiteMesh = new Mesh(buildPointedRibbonGeometry(wTop, wBot), whiteEyeMat);
+    whiteMesh.renderOrder = 3;
+    grp.add(whiteMesh);
+
+    // 2) 深蓝月牙瞳孔：占厚度 75–85%、沿中线贴满，两端各留 ~8% 白角（≤12%），下缘留 ~10% 白边（≤12%）
+    const pSpan = clamp(0.84 * (0.97 + 0.03 * pScale), 0.78, 0.89);
+    const pThickFrac = clamp(0.80 * (0.95 + 0.05 * pScale), 0.75, 0.85);
+    const pTop = [];
+    const pBot = [];
+    for (let i = 0; i <= segs; i++) {
+      const s = -1 + (2 * i) / segs;
+      const u = s * pSpan;
+      const lx = u * halfW;
+      const [yL, yU] = evalBand(u);
+      const bandH = yU - yL;
+      const pTaper = Math.pow(Math.max(0, 1 - s * s), 0.34);
+      const pCenterY = yL + bandH * 0.52;
+      const pHalfH = bandH * (pThickFrac * 0.5) * pTaper;
+      const pyU = Math.min(yU - bandH * 0.03, pCenterY + pHalfH);
+      const pyL = Math.max(yL + bandH * 0.09, pCenterY - pHalfH);
+      const pU = samplePoint(lx, pyU, liftPupil);
+      const pL = (i === 0 || i === segs) ? pU : samplePoint(lx, pyL, liftPupil);
+      pTop.push(pU);
+      pBot.push(pL);
+    }
+    const pupilMesh = new Mesh(buildPointedRibbonGeometry(pTop, pBot), pupilMat);
+    pupilMesh.renderOrder = 5;
+    grp.add(pupilMesh);
+
+    return grp;
+  }
+
+  /* 1. 应用眼睛与五种表情 */
+  function applyEyes() {
+    clearGroup(expressionGroup);
+    if (!origEyeSnapshots.length) return;
+
+    const headDef = isHeadDefault();
+    const eyeDef = eyesAreDefault();
+    if (headDef && eyeDef) {
+      restoreOriginalEyes();
+      return;
+    }
+
+    const palette = getActivePalette();
+    const expr = state.expression;
+    const bounds = headDef ? { botY: 0.012, topY: 0.275, faceH: 0.263 } : measureHeadVerticalBounds();
+    cachedHeadBounds = bounds;
+
+    // 预估中脸半宽与高宽比，判断团子脸（矮宽头）程度
+    const refMidY = bounds.botY + bounds.faceH * 0.56;
+    const refHalfW = scanHalfWidthRow(refMidY);
+    const headAspect = (2 * refHalfW) / Math.max(0.14, bounds.faceH);
+    const chibiFactor = headDef
+      ? 0
+      : clamp((headAspect - 1.00) / 0.30, 0, 1) * clamp((0.12 - (state.headLen || 0)) / 0.55, 0, 1);
+
+    // G3 & G4: 眼睛中心按真实头高自适应定位
+    // 普通非默认/方正头：55–58%（方正平顶略偏 57.5%）；团子脸：58–62%（约 60%）
+    const squareBoost = clamp(state.crown || 0, 0, 1) * 0.012 + clamp(state.forehead || 0, 0, 1) * 0.008;
+    const stdTargetFrac = clamp(0.562 + squareBoost, 0.55, 0.58);
+    const targetFrac = stdTargetFrac * (1 - chibiFactor) + 0.60 * chibiFactor;
+
+    // 有效倾斜（开心压至 [-0.10, +0.10]，困倦/呆萌压住上挑 ≤0.12，严肃保留）
+    const effEyeTilt = expr === "happy"
+      ? clamp(state.eyeTilt, -0.10, 0.10)
+      : ((expr === "sleepy" || expr === "dull") ? Math.min(state.eyeTilt, 0.12) : state.eyeTilt);
+
+    for (let i = 0; i < origEyeSnapshots.length; i++) {
+      const snap = origEyeSnapshots[i];
+      const side = snap.side;
+
+      const off = headDef ? { dx: 0, dy: 0, dz: 0 } : surfaceOffset(snap.pos.x, snap.pos.y, 0.112);
+      const baseEy = headDef
+        ? snap.pos.y
+        : (bounds.botY + bounds.faceH * targetFrac);
+      const ey = baseEy + state.eyeY * 0.024;
+      const headHalfW = estimateTrueHeadHalfWidthAt(ey);
+
+      const sizeS = 1 + state.eyeSize * 0.25;
+      let aspectX = 1;
+      let aspectY = 1;
+      if (state.eyeWhite < 0) {
+        const w = -state.eyeWhite;
+        aspectX = 1 + w * 0.35;
+        aspectY = 1 - w * 0.38;
+      } else if (state.eyeWhite > 0) {
+        aspectX = 1 + state.eyeWhite * 0.12;
+        aspectY = 1 + state.eyeWhite * 0.16;
+      }
+      if (Math.abs(effEyeTilt) > 0.05 && state.eyeWhite >= -0.15) {
+        const tBoost = Math.abs(effEyeTilt) * 0.16;
+        aspectX *= 1 + tBoost;
+        aspectY *= 1 - tBoost * 0.75;
+      }
+      if (expr === "dull") {
+        aspectX *= 1.05;
+        aspectY *= 1.06;
+      }
+
+      let sx = sizeS * aspectX;
+      let sy = sizeS * aspectY;
+      let sz = sizeS * (0.90 + 0.10 * aspectY);
+
+      // G4: 团子脸基础缩放按头宽自适应（眼白宽约 26–30% 头宽，高度略大于宽度更圆润）
+      if (chibiFactor > 0.01) {
+        const headFullW = 2 * headHalfW;
+        const chibiBaseX = clamp((0.28 * headFullW) / 0.080, 1.0, 1.46);
+        const chibiBaseY = chibiBaseX * 1.08;
+        const scaleXMult = 1 + (chibiBaseX - 1) * chibiFactor;
+        const scaleYMult = 1 + (chibiBaseY - 1) * chibiFactor;
+        sx *= scaleXMult;
+        sy *= scaleYMult;
+        sz *= scaleXMult;
+      }
+
+      const tiltZ = side * effEyeTilt * 0.62;
+
+      // G5: 远距夹紧顺序：先限 eyeGap 上限（外缘 ≤ 0.74×真实半宽，内缘间距 ≥ 0.014），
+      // 仅当眼睛本身宽到连最小间距也放不下时才缩小，且缩小比例不低于 0.85
+      const minCenterHalfGap = 0.007;
+      const maxOuterX = headHalfW * 0.74;
+      const bulgeFactor = expr === "happy" ? 1.0 : 1.05;
+      let rotHalfW = Math.hypot(0.047 * sx * Math.cos(tiltZ), 0.047 * sy * Math.sin(tiltZ)) * bulgeFactor;
+      const availHalfW = Math.max(0.016, (maxOuterX - minCenterHalfGap) * 0.5);
+      if (rotHalfW > availHalfW) {
+        const shrink = Math.max(0.85, availHalfW / rotHalfW);
+        sx *= shrink;
+        sy *= shrink;
+        sz *= shrink;
+        rotHalfW *= shrink;
+      }
+
+      const baseAbsX = Math.abs(snap.pos.x + off.dx * 0.72) * (1 + 0.18 * chibiFactor);
+      const rawAbsX = Math.abs(baseAbsX + state.eyeGap * 0.016);
+      const minAbsX = rotHalfW + minCenterHalfGap;
+      const maxAbsX = maxOuterX - rotHalfW;
+      const clampedAbsX = maxAbsX >= minAbsX
+        ? clamp(rawAbsX, minAbsX, maxAbsX)
+        : Math.max(0.016, maxAbsX);
+      const ex = side * clampedAbsX;
+
+      const surf = surfaceAt(ex, ey);
+      const ez = surf.z - 0.013;
+      const faceNorm = new Vector3(surf.nx, surf.ny, surf.nz).normalize();
+
+      eyePivots[side] = { ex, ey, ez, sx, sy, sz, tiltZ, headHalfW };
+
+      let pScale = clamp((1 + state.pupil * 0.30) * (1 + 0.16 * chibiFactor), 0.58, 1.44);
+
+      if (expr === "happy") {
+        snap.group.visible = false;
+        expressionGroup.add(buildHappySurfaceEye(ex, ey, sx, sy, tiltZ, pScale, headHalfW));
+      } else {
+        snap.group.visible = true;
+        snap.group.position.set(ex, ey, ez);
+        snap.group.scale.set(sx, sy, sz);
+        snap.group.rotation.set(snap.rot.x, snap.rot.y, snap.rot.z + tiltZ);
+
+        if (snap.pupil) snap.pupil.visible = false;
+
+        let pRotX = snap.pupilRot ? snap.pupilRot.x : 0;
+        let pRotY = snap.pupilRot ? snap.pupilRot.y : 0;
+        if (expr === "dull") {
+          pScale = clamp(pScale * 0.78, 0.52, 1.24);
+          pRotX += 0.08;
+          pRotY += side * 0.04;
+        } else if (expr === "sleepy") {
+          pRotX += 0.15;
+        } else if (expr === "serious") {
+          pScale = clamp(pScale * 0.90, 0.54, 1.28);
+          pRotX -= 0.06;
+        }
+
+        const lidPivot = new Group();
+        lidPivot.position.set(ex, ey, ez);
+        lidPivot.scale.set(sx, sy, sz);
+        lidPivot.rotation.set(snap.rot.x, snap.rot.y, snap.rot.z + tiltZ);
+
+        lidPivot.add(buildCleanPupilCap(pScale, pRotX, pRotY));
+
+        if (expr === "dull") {
+          const cap = new SphereGeometry(0.0504, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.28);
+          const m = buildSkinMatchedMesh(cap, palette, faceNorm, 0.72, 0);
+          m.rotation.set(0.06, 0, -tiltZ);
+          m.renderOrder = 6;
+          lidPivot.add(m);
+        } else if (expr === "sleepy") {
+          const cap = new SphereGeometry(0.0504, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.48);
+          const m = buildSkinMatchedMesh(cap, palette, faceNorm, 0.72, 0);
+          m.rotation.set(0.08, 0, -tiltZ - side * 0.12);
+          m.renderOrder = 6;
+          lidPivot.add(m);
+        } else if (expr === "serious") {
+          const cap = new SphereGeometry(0.0504, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.40);
+          const m = buildSkinMatchedMesh(cap, palette, faceNorm, 0.72, 0);
+          m.rotation.set(0.10, 0, -side * 0.12);
+          m.renderOrder = 6;
+          lidPivot.add(m);
+        }
+
+        expressionGroup.add(lidPivot);
+      }
+    }
+  }
+
+  /* G2: 楔形棱面眉毛配置（u∈[-1,1] 从鼻梁内侧到外侧眉尾；wFrac 为归一化半厚，按眼高比例缩放） */
+  const BROW_CONFIGS = {
+    thin: {
+      peakRatio: 0.22,
+      lenScale: 1.06,
+      pts: [
+        [-1.00, -0.0022, 0.34],
+        [-0.45,  0.0026, 1.00],
+        [ 0.10,  0.0042, 0.76],
+        [ 0.60,  0.0018, 0.36],
+        [ 1.00, -0.0032, 0.04]
+      ]
+    },
+    thick: {
+      peakRatio: 0.55,
+      lenScale: 1.02,
+      pts: [
+        [-1.00, -0.0012, 0.84],
+        [-0.55,  0.0014, 1.00],
+        [ 0.00,  0.0034, 0.70],
+        [ 0.55,  0.0018, 0.34],
+        [ 1.00, -0.0022, 0.04]
+      ]
+    },
+    angry: {
+      peakRatio: 0.42,
+      lenScale: 1.04,
+      pts: [
+        [-1.00, -0.0075, 1.00],
+        [-0.45, -0.0032, 0.86],
+        [ 0.10,  0.0022, 0.58],
+        [ 0.60,  0.0076, 0.28],
+        [ 1.00,  0.0118, 0.04]
+      ]
+    },
+    worried: {
+      peakRatio: 0.34,
+      lenScale: 1.00,
+      pts: [
+        [-1.00,  0.0072, 0.88],
+        [-0.45,  0.0048, 1.00],
+        [ 0.10,  0.0010, 0.68],
+        [ 0.60, -0.0038, 0.34],
+        [ 1.00, -0.0082, 0.04]
+      ]
+    }
+  };
+
+  function sampleBrowCurve(ctrlPts, u) {
+    if (u <= ctrlPts[0][0]) return [ctrlPts[0][1], ctrlPts[0][2]];
+    const last = ctrlPts[ctrlPts.length - 1];
+    if (u >= last[0]) return [last[1], last[2]];
+    for (let i = 0; i < ctrlPts.length - 1; i++) {
+      const a = ctrlPts[i], b = ctrlPts[i + 1];
+      if (u >= a[0] && u <= b[0]) {
+        const t = (u - a[0]) / Math.max(1e-6, b[0] - a[0]);
+        return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+      }
+    }
+    return [0, 0.5];
+  }
+
+  /* G2 & G3: 4 段棱面楔形眉（带中央脊线分出上下斜切面 + 头部同光向明暗 + 眉眼间距 ≥35% 眼高） */
+  function buildSurfaceBrowMesh(side, cfg, palette) {
+    const piv = eyePivots[side] || eyePivots[1];
+    const eyeHalfW = 0.047 * piv.sx;
+    const eyeHalfH = 0.047 * piv.sy;
+    const rotTopHalfH = Math.hypot(eyeHalfW * Math.sin(piv.tiltZ), eyeHalfH * Math.cos(piv.tiltZ));
+    // 参考可见眼高（约等于眼白半高×1.05，与球体嵌入后视觉眼高一致）
+    const peakHalfH = clamp(cfg.peakRatio * 0.5 * rotTopHalfH, 0.0024, 0.0138);
+
+    let minLyBot = 0;
+    let maxLyTop = 0;
+    for (let i = 0; i < cfg.pts.length; i++) {
+      const yOff = cfg.pts[i][1];
+      const hh = cfg.pts[i][2] * peakHalfH;
+      if (yOff - hh < minLyBot) minLyBot = yOff - hh;
+      if (yOff + hh > maxLyTop) maxLyTop = yOff + hh;
+    }
+
+    // G3: 保证眉毛下缘到眼白上缘的间距 ≥ 眼高的 35%（且不超出头顶）
+    const minEyeBrowGap = Math.max(0.016, 0.36 * (2 * rotTopHalfH) * 0.52);
+    const desiredBaseY = piv.ey + rotTopHalfH + minEyeBrowGap - minLyBot;
+    const maxSafeBaseY = (cachedHeadBounds.topY || 0.275) - maxLyTop - 0.014;
+    const baseY = Math.min(desiredBaseY, Math.max(piv.ey + rotTopHalfH + 0.014 - minLyBot, maxSafeBaseY));
+
+    const baseX = piv.ex;
+    const halfLen = 0.035 * cfg.lenScale * clamp(piv.sx, 0.68, 1.32);
+    const browRot = piv.tiltZ * 0.58;
+    const cosR = Math.cos(browRot);
+    const sinR = Math.sin(browRot);
+
+    const segs = 4; // 4 段小面片（3–5 段棱面感）
+    const topEdge = [];
+    const midRidge = [];
+    const botEdge = [];
+
+    for (let i = 0; i <= segs; i++) {
+      const u = -1 + (2 * i) / segs;
+      const [yOff, wFrac] = sampleBrowCurve(cfg.pts, u);
+      const halfH = wFrac * peakHalfH;
+      const lx = side * u * halfLen;
+      const lyTop = yOff + halfH;
+      const lyMid = yOff + halfH * 0.12;
+      const lyBot = yOff - halfH;
+
+      const rxT = baseX + lx * cosR - lyTop * sinR;
+      const ryT = baseY + lx * sinR + lyTop * cosR;
+      const rxM = baseX + lx * cosR - lyMid * sinR;
+      const ryM = baseY + lx * sinR + lyMid * cosR;
+      const rxB = baseX + lx * cosR - lyBot * sinR;
+      const ryB = baseY + lx * sinR + lyBot * cosR;
+
+      const sT = surfaceAt(rxT, ryT);
+      const sM = surfaceAt(rxM, ryM);
+      const sB = surfaceAt(rxB, ryB);
+      const liftEdge = 0.0026;
+      const liftRidge = 0.0026 + 0.0038 * (0.35 + 0.65 * wFrac);
+
+      topEdge.push([rxT + sT.nx * liftEdge, ryT + sT.ny * liftEdge, sT.z + sT.nz * liftEdge]);
+      midRidge.push([rxM + sM.nx * liftRidge, ryM + sM.ny * liftRidge, sM.z + sM.nz * liftRidge]);
+      botEdge.push([rxB + sB.nx * liftEdge, ryB + sB.ny * liftEdge, sB.z + sB.nz * liftEdge]);
+    }
+
+    const positions = [];
+    const pushTri = (a, b, c) => {
+      positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    };
+    const pushQuad = (a, b, c, d) => {
+      pushTri(a, b, c);
+      pushTri(a, c, d);
+    };
+
+    for (let i = 0; i < segs; i++) {
+      if (side > 0) {
+        // 上斜棱面 + 下斜棱面，形成清晰棱线与切面明暗
+        pushQuad(topEdge[i], midRidge[i], midRidge[i + 1], topEdge[i + 1]);
+        pushQuad(midRidge[i], botEdge[i], botEdge[i + 1], midRidge[i + 1]);
+      } else {
+        pushQuad(topEdge[i + 1], midRidge[i + 1], midRidge[i], topEdge[i]);
+        pushQuad(midRidge[i + 1], botEdge[i + 1], botEdge[i], midRidge[i]);
+      }
+    }
+    // 眉头（较粗端）封口小三角面
+    if (side > 0) {
+      pushTri(topEdge[0], botEdge[0], midRidge[0]);
+    } else {
+      pushTri(topEdge[0], midRidge[0], botEdge[0]);
+    }
+
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(positions, 3));
+    return buildHeadLitBrowMesh(g, palette);
+  }
+
+  function applyBrows() {
+    clearGroup(browsGroup);
+    const cfg = BROW_CONFIGS[state.brows];
+    if (!cfg) return;
+    const palette = getActivePalette();
+    browsGroup.add(buildSurfaceBrowMesh(1, cfg, palette));
+    browsGroup.add(buildSurfaceBrowMesh(-1, cfg, palette));
+  }
+
+  /* 腮红/泪痣/雀斑顶缘严格低于旋转后眼白下缘 ≥0.010，绝不碰眼白 */
+  const _zAxis = new Vector3(0, 0, 1);
+  const _nTmp = new Vector3();
+
+  function placeOnSurface(obj, lx, ly, lift = 0.0040) {
+    const s = surfaceAt(lx, ly);
+    _nTmp.set(s.nx, s.ny, s.nz).normalize();
+    obj.position.set(lx + _nTmp.x * lift, ly + _nTmp.y * lift, s.z + _nTmp.z * lift);
+    obj.quaternion.setFromUnitVectors(_zAxis, _nTmp);
+  }
+
+  function eyeBottomY(piv) {
+    const rotBotHalfH = Math.hypot(0.047 * piv.sx * Math.sin(piv.tiltZ), 0.047 * piv.sy * Math.cos(piv.tiltZ));
+    return piv.ey - rotBotHalfH;
+  }
+
+  function applyMarks() {
+    clearGroup(marksGroup);
+    if (state.marks === "none") return;
+
+    if (state.marks === "blush") {
+      for (const side of [1, -1]) {
+        const piv = eyePivots[side] || eyePivots[1];
+        const eyeBot = eyeBottomY(piv);
+        const maxCheekX = Math.max(0.052, (piv.headHalfW || 0.114) * 0.72);
+        const cx = side * clamp(Math.abs(piv.ex) + 0.008, 0.046, maxCheekX);
+        const cy = eyeBot - 0.031;
+        const m = buildFlatTintMesh(new CircleGeometry(0.028, 7), "#F07A8C", "#E5566F");
+        placeOnSurface(m, cx, cy, 0.0042);
+        m.scale.set(1.12, 0.68, 1);
+        marksGroup.add(m);
+      }
+    } else if (state.marks === "dots") {
+      const piv = eyePivots["-1"];
+      const eyeBot = eyeBottomY(piv);
+      const m = buildFlatTintMesh(new CircleGeometry(0.0076, 4), "#4E2420", "#2A1210");
+      placeOnSurface(m, piv.ex - 0.005, eyeBot - 0.020, 0.0044);
+      m.rotateZ(Math.PI / 4);
+      marksGroup.add(m);
+    } else if (state.marks === "freckles") {
+      const offsets = [
+        [-0.008, -0.020, 0.0052],
+        [ 0.005, -0.028, 0.0056],
+        [ 0.016, -0.018, 0.0050],
+        [ 0.026, -0.028, 0.0054],
+        [ 0.012, -0.038, 0.0048],
+        [ 0.031, -0.020, 0.0048]
+      ];
+      for (const side of [1, -1]) {
+        const piv = eyePivots[side] || eyePivots[1];
+        const eyeBot = eyeBottomY(piv);
+        const maxFx = Math.max(0.056, (piv.headHalfW || 0.114) * 0.78);
+        for (let i = 0; i < offsets.length; i++) {
+          const [dx, dy, rad] = offsets[i];
+          const fx = side * clamp(Math.abs(piv.ex + side * dx), 0.032, maxFx);
+          const m = buildFlatTintMesh(new CircleGeometry(rad, 4), "#7E403A", "#52221E");
+          placeOnSurface(m, fx, eyeBot + dy, 0.0042);
+          m.rotateZ(Math.PI / 4);
+          marksGroup.add(m);
+        }
+      }
+    } else if (state.marks === "mark") {
+      const pivL = eyePivots[1];
+      const rotTopHalfH = Math.hypot(0.047 * pivL.sx * Math.sin(pivL.tiltZ), 0.047 * pivL.sy * Math.cos(pivL.tiltZ));
+      const markY = pivL.ey + rotTopHalfH + 0.028;
+      const huadian = new Group();
+      placeOnSurface(huadian, 0, markY, 0.0044);
+      const petals = [
+        [0, 0.011, 0.0058, 0.011],
+        [0, -0.011, 0.0058, 0.011],
+        [0.010, 0, 0.010, 0.0054],
+        [-0.010, 0, 0.010, 0.0054]
+      ];
+      for (let i = 0; i < petals.length; i++) {
+        const [px, py, sx, sy] = petals[i];
+        const m = buildFlatTintMesh(new CircleGeometry(1, 4), "#D84238", "#A42420");
+        m.position.set(px, py, 0);
+        m.scale.set(sx, sy, 1);
+        huadian.add(m);
+      }
+      const core = buildFlatTintMesh(new CircleGeometry(0.0046, 4), "#FFE6A0", "#E4B24E");
+      core.position.set(0, 0, 0.0008);
+      huadian.add(core);
+      marksGroup.add(huadian);
+    }
+  }
+
+  function clearAll() {
+    clearGroup(expressionGroup);
+    clearGroup(browsGroup);
+    clearGroup(marksGroup);
+    restoreOriginalEyes();
+    if (partsRoot.parent) partsRoot.parent.remove(partsRoot);
+    flatMat.dispose();
+    whiteEyeMat.dispose();
+    pupilMat.dispose();
+  }
+
+  return {
+    refreshEyeRefs,
+    applyEyes,
+    applyBrows,
+    applyMarks,
+    clearAll,
+    eyesAreDefault
+  };
+}

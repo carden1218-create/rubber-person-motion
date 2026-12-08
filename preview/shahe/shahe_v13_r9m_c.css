@@ -1,0 +1,191 @@
+/* 沙河造人台 v13 r9m — 整页精修（1920 开始钮 122px 留白、颜色页不透明卡片与 1280 顶部放大排布、古风「无」图标尺寸） */
+
+/* 1. 上衣/裤子/配饰「无」古风虚线图标尺寸（随缩略图盒取 ~88% 比例） */
+#item-sections .item-card.is-none .item-card-thumb .r9k-none-svg {
+  width: 88%;
+  height: 88%;
+  max-width: 100px;
+  max-height: 100px;
+  display: block;
+}
+
+@media (max-width: 1400px), (max-height: 860px) {
+  #item-sections .item-card.is-none .item-card-thumb .r9k-none-svg {
+    width: 88%;
+    height: 88%;
+    max-width: 84px;
+    max-height: 84px;
+  }
+}
+
+@media (max-width: 1180px), (max-height: 700px) {
+  #item-sections .item-card.is-none .item-card-thumb .r9k-none-svg {
+    width: 88%;
+    height: 88%;
+    max-width: 64px;
+    max-height: 64px;
+  }
+}
+
+/* 2. 开始钮 320×384 火焰画布盒（球屏幕大小位置不变，顶部多出 64px 向上延伸）与回位定位 */
+.app-shell > .start-btn-wrap.start-floating {
+  overflow: visible;
+}
+@media (min-width: 1401px) and (min-height: 861px) {
+  .app-shell > .start-btn-wrap.start-floating {
+    top: 12px;
+    right: 28px;
+    width: 122px;
+    height: 122px;
+  }
+  .app-shell > .start-btn-wrap.start-floating .start-btn {
+    width: 122px !important;
+    height: 122px !important;
+  }
+}
+.app-shell > .start-btn-wrap.start-floating .start-btn {
+  overflow: visible;
+}
+.app-shell > .start-btn-wrap.start-floating .start-btn .start-flame-canvas {
+  position: absolute;
+  inset: auto -7% -7% -7%;
+  width: 114%;
+  height: calc(114% * 384 / 320);
+  pointer-events: none;
+}
+.app-shell .top-bar .top-actions {
+  margin-right: 12px;
+}
+
+@media (max-width: 1400px), (max-height: 860px) {
+  .app-shell .top-bar .top-actions {
+    margin-right: 10px;
+  }
+}
+
+@media (max-width: 1180px), (max-height: 700px) {
+  .app-shell .top-bar .top-actions {
+    margin-right: 8px;
+  }
+}
+
+/* 3. 颜色页（tab7）：4 列 2 行放大色点卡片，不透明暖底，朱红细框选中态 */
+body:has(.tab-btn[data-tab="7"][aria-selected="true"]) .inspector-panel .panel-body {
+  display: flex;
+  flex-direction: column;
+}
+body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-top: 8px;
+  padding-bottom: 32px;
+}
+body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .item-group {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .item-group > :first-child {
+  flex: 0 0 auto;
+}
+body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .item-group .color-dot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  align-content: center;
+  row-gap: 14px;
+  column-gap: 14px;
+  margin-top: auto;
+  margin-bottom: auto;
+  padding: 10px 0 36px;
+}
+body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item {
+  min-height: 190px;
+  padding: 18px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 15px;
+}
+body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item:not(.is-selected) {
+  background: linear-gradient(180deg, #FBF7EF, #F1E8D6);
+}
+body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item .circle-dot {
+  width: 76px;
+  height: 76px;
+  flex: 0 0 auto;
+}
+body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item .color-dot-name,
+body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item span:last-child {
+  font-size: 15px;
+  line-height: 1.25;
+}
+body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item.is-selected {
+  border-color: #B8442C;
+}
+
+@media (max-width: 1400px), (max-height: 860px) {
+  body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections {
+    padding-bottom: 24px;
+  }
+  body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .item-group .color-dot-grid {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    align-content: start;
+    row-gap: 14px;
+    column-gap: 14px;
+    margin-top: 12px;
+    margin-bottom: 0;
+    padding: 0 0 16px;
+  }
+  body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item {
+    min-height: 172px;
+    padding: 14px 8px 12px;
+    gap: 11px;
+    font-size: 14px;
+  }
+  body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item .circle-dot {
+    width: 70px;
+    height: 70px;
+  }
+  body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item .color-dot-name,
+  body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item span:last-child {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 1180px), (max-height: 700px) {
+  body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections {
+    padding-bottom: 16px;
+  }
+  body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .item-group .color-dot-grid {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    align-content: center;
+    row-gap: 12px;
+    column-gap: 12px;
+    margin-top: auto;
+    margin-bottom: auto;
+    padding: 6px 0 20px;
+  }
+  body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item {
+    min-height: 120px;
+    padding: 10px 6px 9px;
+    gap: 8px;
+    font-size: 13px;
+  }
+  body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item .circle-dot {
+    width: 48px;
+    height: 48px;
+  }
+  body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item .color-dot-name,
+  body:has(.tab-btn[data-tab="7"][aria-selected="true"]) #item-sections .color-dot-grid .color-dot-item span:last-child {
+    font-size: 13px;
+  }
+}

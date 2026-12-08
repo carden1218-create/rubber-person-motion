@@ -1,0 +1,663 @@
+/* ==========================================================================
+   沙河造人台 v13 r9b_b — 捏脸分组大卡片、全 5 装扮页签统一网格与 v6 火焰开始钮样式
+   （在 shahe_v13_r9_b.css 之后加载；沿用 r9_b.css 的 @font-face「沙河书法」）
+
+   供 shahe_v13_r9b.html 开始按钮 .start-ornament SVG 使用的类名清单：
+   - .sf-halo    外圈多层径向柔光
+   - .sf-ring    外围极细暗橙圆环
+   - .sf-node    圆环偏左小圆节点
+   - .sf-disc    占标直径 ~88% 的大橙金圆体
+   - .sf-core    偏右下奶白色月牙/内球
+   - .sf-flame-a 右上弯曲大火舌（深浅双层橙）
+   - .sf-flame-b 右下回卷大火舌与底部流云
+   - .sf-spark   3–4 颗克制大星点
+   ========================================================================== */
+
+/* ==========================================================================
+   1. 捏脸分组切换界面（1920 默认：大图区 ≥112px，6 卡 + 6 滑条零滚动条）
+   ========================================================================== */
+
+.inspector-panel .panel-body.is-face-mode {
+  padding: 12px 22px 14px;
+  gap: 0;
+  overflow: hidden;
+}
+
+.face-panel-root {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+/* 顶部小按钮条：随机脸 + 恢复默认 */
+.face-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.face-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(138, 120, 94, 0.56);
+  background-image:
+    radial-gradient(rgba(96, 80, 58, 0.04) 1px, transparent 1px),
+    linear-gradient(180deg, #FAF6EE 0%, #EFE5D3 100%);
+  background-size: 12px 12px, 100% 100%;
+  color: #313B3C;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  --ico-ink: #384142;
+  --ico-fill: rgba(74, 64, 52, 0.15);
+  --ico-accent: #B43D38;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 254, 248, 0.96),
+    inset 0 -1px 0 rgba(136, 118, 92, 0.18),
+    0 2px 0 rgba(74, 62, 46, 0.16);
+  transition: border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+
+.face-btn:hover {
+  border-color: rgba(196, 59, 58, 0.62);
+  color: #8F2221;
+  --ico-ink: #8F2221;
+  --ico-accent: #C43B3A;
+  transform: translateY(-1px);
+}
+
+.face-btn.face-btn-accent {
+  border-color: rgba(76, 143, 139, 0.54);
+  background-image:
+    radial-gradient(rgba(76, 143, 139, 0.04) 1px, transparent 1px),
+    linear-gradient(180deg, #F3F8F5 0%, #E4EFEA 100%);
+  color: #285250;
+  --ico-ink: #2C5654;
+  --ico-fill: rgba(76, 143, 139, 0.18);
+  --ico-accent: #B43D38;
+}
+
+.face-btn .face-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.face-btn .face-btn-icon > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 古风分组切换签（平时淡墨细线 + 字，选中朱红底奶白字，书法体） */
+.face-subtabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(138, 120, 94, 0.28);
+  flex-shrink: 0;
+}
+
+.face-subtab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 0;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(138, 120, 94, 0.44);
+  background: rgba(249, 244, 234, 0.72);
+  color: #364042;
+  font-family: "沙河书法", "Noto Serif CJK SC", serif;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.10em;
+  cursor: pointer;
+  --ico-ink: #3D4647;
+  --ico-fill: rgba(74, 64, 52, 0.15);
+  --ico-accent: #A63C38;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 254, 248, 0.90),
+    0 2px 0 rgba(74, 62, 46, 0.12);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.face-subtab:hover:not(.is-active) {
+  border-color: rgba(196, 59, 58, 0.56);
+  color: #8F2221;
+  --ico-ink: #8F2221;
+}
+
+.face-subtab.is-active {
+  background: linear-gradient(180deg, #CF4842 0%, #A92B27 100%);
+  border-color: #7D1B19;
+  color: #FFF8EC;
+  --ico-ink: #FFF8EC;
+  --ico-fill: rgba(255, 244, 218, 0.26);
+  --ico-accent: #FFE094;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 198, 0.42),
+    0 2px 0 rgba(94, 22, 20, 0.30);
+}
+
+.face-sub-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.face-sub-icon > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 分组内容区：大卡片 + 下方 6 滑条 */
+.face-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.face-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* 1920 捏脸大卡片：缩略图区 124px（≥112px），名字一行在下 */
+.inspector-panel .face-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 158px;
+  min-height: 158px;
+  padding: 6px 6px 6px;
+  gap: 4px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.inspector-panel .face-card .face-card-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 124px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.inspector-panel .face-card .face-card-thumb > img,
+.inspector-panel .face-card .face-card-thumb > svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.inspector-panel .face-card .face-card-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #2E3839;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.inspector-panel .face-card.is-selected .face-card-name {
+  color: #9C2220;
+}
+
+/* 捏脸滑条：与身体页完全同网格 */
+.face-sliders {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(6, minmax(36px, 1fr));
+  align-items: center;
+  gap: 0;
+  padding: 2px 0;
+}
+
+.face-sliders .face-slider-row {
+  width: 100%;
+  min-height: 36px;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 14px;
+}
+
+.face-sliders .face-slider-row .slider-label {
+  text-align: left;
+  font-size: 14.5px;
+  color: #2E3738;
+  white-space: nowrap;
+}
+
+.face-sliders .face-slider-row .slider-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.face-sliders .face-slider-row .slider-val {
+  text-align: right;
+  font-size: 14.5px;
+  color: #4D5859;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   2. 其他 5 个页签（上衣/裤子/鞋/配饰/颜色）统一卡片比例与色牌布局
+   ========================================================================== */
+
+/* 彻底禁止鞋/配饰因项目少而被拉伸成细长巨卡：统一 3 列固定行高 + align-content:start */
+.inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-sections,
+.inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-sections.is-fill {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 12px;
+}
+
+.inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-group {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+}
+
+.inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid,
+.inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid.is-dense {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 192px;
+  align-content: start;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-card {
+  height: 192px;
+  min-height: 192px;
+  padding: 10px 8px 8px;
+  gap: 6px;
+}
+
+.inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-card-thumb {
+  width: 132px;
+  height: 132px;
+}
+
+/* 颜色页（Tab 7）：4 列 × 2 行大号切面色牌网格，撑起面板视觉重心，告别大片空白 */
+.inspector-panel .panel-body:has(.color-dot-grid) .item-group:has(.color-dot-grid) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.inspector-panel .color-dot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 178px;
+  align-content: center;
+  gap: 14px;
+  flex: 1 1 auto;
+  padding: 16px 0 28px;
+}
+
+.inspector-panel .color-dot-item {
+  height: 178px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 8px;
+  border-radius: 12px;
+}
+
+.inspector-panel .color-dot-item .circle-dot {
+  width: 68px;
+  height: 68px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.56),
+    inset 0 -2px 0 rgba(42, 32, 24, 0.18),
+    0 2px 0 rgba(74, 62, 46, 0.18);
+}
+
+.inspector-panel .color-dot-item .color-dot-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2E3839;
+}
+
+.inspector-panel .color-dot-item.is-selected .color-dot-name {
+  color: #9C2220;
+}
+
+/* ==========================================================================
+   3. 开始按钮 v6 绘画感圆体与书法大字样式（与 r9b.html .sf-* 配套）
+   ========================================================================== */
+
+.app-shell > .start-btn-wrap.start-floating .start-ornament .sf-ring {
+  fill: none;
+  stroke: #B86820;
+  stroke-opacity: 0.72;
+  stroke-width: 1.4;
+}
+
+.app-shell > .start-btn-wrap.start-floating .start-ornament .sf-node {
+  fill: #7C3D12;
+  stroke: #E8A64A;
+  stroke-width: 1.5;
+}
+
+.app-shell > .start-btn-wrap.start-floating .start-label {
+  font-family: "沙河书法", "Noto Serif CJK SC", serif;
+  font-weight: 400;
+  font-size: 42px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: #4A180D;
+  text-shadow:
+    0 1px 0 rgba(255, 248, 224, 0.85),
+    0 -1px 0 rgba(255, 242, 206, 0.45);
+  transform: translate(-3px, 1px);
+}
+
+/* ==========================================================================
+   4. 响应式覆盖：1280×800（缩略图区 ≥84px，全页签零滚动条）
+   ========================================================================== */
+
+@media (max-width: 1400px), (max-height: 860px) {
+  .app-shell > .start-btn-wrap.start-floating .start-label {
+    font-size: 34px;
+    transform: translate(-2.5px, 1px);
+  }
+
+  .inspector-panel .panel-body.is-face-mode {
+    padding: 8px 16px 10px;
+  }
+
+  .face-panel-root {
+    gap: 7px;
+  }
+
+  .face-btn {
+    height: 28px;
+    padding: 0 11px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .face-btn .face-btn-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .face-subtabs {
+    gap: 6px;
+    padding-bottom: 6px;
+  }
+
+  .face-subtab {
+    height: 31px;
+    font-size: 15.5px;
+    gap: 5px;
+  }
+
+  .face-sub-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .face-content {
+    gap: 9px;
+  }
+
+  .face-cards {
+    gap: 8px;
+  }
+
+  /* 1280 捏脸大卡片：缩略图区 88px（≥84px），竖排清晰展示整颗头 */
+  .inspector-panel .face-card {
+    flex-direction: column;
+    justify-content: space-between;
+    height: 114px;
+    min-height: 114px;
+    padding: 4px 6px 5px;
+    gap: 2px;
+  }
+
+  .inspector-panel .face-card .face-card-thumb {
+    width: 100%;
+    height: 88px;
+  }
+
+  .inspector-panel .face-card .face-card-name {
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  .face-sliders {
+    grid-template-rows: repeat(6, minmax(28px, 1fr));
+  }
+
+  .face-sliders .face-slider-row {
+    min-height: 28px;
+    grid-template-columns: 64px minmax(0, 1fr) 32px;
+    gap: 10px;
+  }
+
+  .face-sliders .face-slider-row .slider-label,
+  .face-sliders .face-slider-row .slider-val {
+    font-size: 13.5px;
+  }
+
+  /* 1280 装扮 4 页签统一固定行高 138px */
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid,
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid.is-dense {
+    grid-auto-rows: 138px;
+    gap: 8px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-card {
+    height: 138px;
+    min-height: 138px;
+    padding: 7px 6px 6px;
+    gap: 4px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-card-thumb {
+    width: 92px;
+    height: 92px;
+  }
+
+  /* 1280 颜色页色牌 */
+  .inspector-panel .color-dot-grid {
+    grid-auto-rows: 134px;
+    gap: 10px;
+    padding: 10px 0 18px;
+  }
+
+  .inspector-panel .color-dot-item {
+    height: 134px;
+    gap: 10px;
+    padding: 10px 6px;
+  }
+
+  .inspector-panel .color-dot-item .circle-dot {
+    width: 52px;
+    height: 52px;
+  }
+
+  .inspector-panel .color-dot-item .color-dot-name {
+    font-size: 13px;
+  }
+}
+
+/* ==========================================================================
+   5. 响应式覆盖：1080×608（缩略图区 ≥58px，全页签零滚动条、字号 ≥11px）
+   ========================================================================== */
+
+@media (max-width: 1160px), (max-height: 680px) {
+  .app-shell > .start-btn-wrap.start-floating .start-label {
+    font-size: 27px;
+    transform: translate(-2px, 0.5px);
+  }
+
+  .inspector-panel .panel-body.is-face-mode {
+    padding: 5px 12px 6px;
+  }
+
+  .face-panel-root {
+    gap: 4px;
+  }
+
+  .face-btn {
+    height: 25px;
+    padding: 0 9px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .face-btn .face-btn-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .face-subtabs {
+    gap: 5px;
+    padding-bottom: 4px;
+  }
+
+  .face-subtab {
+    height: 27px;
+    font-size: 13.5px;
+    gap: 4px;
+    padding: 0 8px;
+  }
+
+  .face-sub-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .face-content {
+    gap: 6px;
+  }
+
+  .face-cards {
+    gap: 5px;
+  }
+
+  /* 1080×608 捏脸卡片：图区 60px（≥58px），总高 80px × 2 行 = 165px，加 6 滑条总高 ≤385px */
+  .inspector-panel .face-card {
+    flex-direction: column;
+    justify-content: space-between;
+    height: 80px;
+    min-height: 80px;
+    padding: 3px 4px 3px;
+    gap: 2px;
+  }
+
+  .inspector-panel .face-card .face-card-thumb {
+    width: 100%;
+    height: 60px;
+  }
+
+  .inspector-panel .face-card .face-card-name {
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .face-sliders {
+    grid-template-rows: repeat(6, minmax(23px, 1fr));
+  }
+
+  .face-sliders .face-slider-row {
+    min-height: 23px;
+    grid-template-columns: 56px minmax(0, 1fr) 26px;
+    gap: 8px;
+  }
+
+  .face-sliders .face-slider-row .slider-label,
+  .face-sliders .face-slider-row .slider-val {
+    font-size: 11.5px;
+  }
+
+  /* 1080×608 装扮 4 页签统一固定行高 102px */
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid,
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid.is-dense {
+    grid-auto-rows: 102px;
+    gap: 6px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-card {
+    height: 102px;
+    min-height: 102px;
+    padding: 5px 4px 4px;
+    gap: 2px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-card-thumb {
+    width: 66px;
+    height: 66px;
+  }
+
+  /* 1080×608 颜色页色牌 */
+  .inspector-panel .color-dot-grid {
+    grid-auto-rows: 98px;
+    gap: 8px;
+    padding: 6px 0 12px;
+  }
+
+  .inspector-panel .color-dot-item {
+    height: 98px;
+    gap: 6px;
+    padding: 8px 4px;
+  }
+
+  .inspector-panel .color-dot-item .circle-dot {
+    width: 38px;
+    height: 38px;
+  }
+
+  .inspector-panel .color-dot-item .color-dot-name {
+    font-size: 11.5px;
+  }
+}

@@ -1,0 +1,129 @@
+/* ==========================================================================
+   沙河造人台 v13 r9g — 鞋页「鞋色」分区增量样式（复用 skin-* 视觉体系）
+   兼容 1920×1080 / 1280×800 / 1080×608 三尺寸零滚动条，底部自然对齐
+   ========================================================================== */
+
+#item-sections:has(.shoe-color-section) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.shoe-color-section {
+  margin-top: auto;
+  padding-top: 12px;
+  padding-bottom: 2px;
+}
+
+.shoe-color-section .skin-header {
+  margin-bottom: 10px;
+}
+
+.shoe-dot-row {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.shoe-dot-btn .circle-dot {
+  position: relative;
+  border-radius: 50%;
+  border: 1px solid rgba(74, 63, 51, 0.24);
+  box-sizing: border-box;
+}
+
+.shoe-dot-btn.is-orig .circle-dot::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    transparent 44%,
+    rgba(255, 250, 240, 0.88) 47%,
+    rgba(74, 63, 51, 0.62) 53%,
+    transparent 56%
+  );
+  pointer-events: none;
+}
+
+.shoe-dot-btn.is-selected .circle-dot {
+  box-shadow:
+    0 0 0 2px #E71C54,
+    0 3px 8px rgba(231, 28, 84, 0.26);
+}
+
+.shoe-color-section.is-disabled .shoe-dot-row {
+  filter: grayscale(0.75);
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.shoe-tint-hint {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4A3A2A;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+}
+
+.r9g-none-shoe-svg {
+  width: 74%;
+  height: 74%;
+  display: block;
+}
+
+@media (max-width: 1400px), (max-height: 860px) {
+  .shoe-color-section {
+    padding-top: 8px;
+  }
+
+  .shoe-color-section .skin-header {
+    margin-bottom: 6px;
+  }
+
+  .shoe-dot-row {
+    gap: 4px;
+  }
+
+  .shoe-dot-btn {
+    gap: 4px;
+    padding: 2px 1px;
+  }
+
+  .shoe-dot-btn .circle-dot {
+    width: 26px;
+    height: 26px;
+  }
+
+  .shoe-dot-btn .skin-dot-label,
+  .shoe-tint-hint {
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 1120px), (max-height: 640px) {
+  .shoe-color-section {
+    padding-top: 6px;
+  }
+
+  .shoe-color-section .skin-header {
+    margin-bottom: 4px;
+  }
+
+  .shoe-dot-btn .circle-dot {
+    width: 22px;
+    height: 22px;
+  }
+
+  .shoe-dot-btn .skin-dot-label,
+  .shoe-tint-hint {
+    font-size: 11px;
+  }
+
+  .shoe-tint-hint {
+    margin-top: 4px;
+  }
+}

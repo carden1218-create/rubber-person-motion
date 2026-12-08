@@ -1,0 +1,209 @@
+{
+  "generatedAt": "2026-12-07T17:36:55.848Z",
+  "base": "http://127.0.0.1:8955/ui-style-mockup/",
+  "page": "shahe_v13_r9x.html",
+  "count": 33,
+  "totalBytes": 540958,
+  "fileMap": {
+    "thumb_hoodie": "thumb_hoodie.png",
+    "thumb_trench": "thumb_trench.png",
+    "thumb_top_tee": "thumb_top_tee.png",
+    "thumb_top_shirt": "thumb_top_shirt.png",
+    "thumb_top_sweater": "thumb_top_sweater.png",
+    "thumb_top_jacket": "thumb_top_jacket.png",
+    "thumb_top_puffer": "thumb_top_puffer.png",
+    "thumb_top_blazer": "thumb_top_blazer.png",
+    "thumb_top_cardigan": "thumb_top_cardigan.png",
+    "thumb_top_crew": "thumb_top_crew.png",
+    "thumb_top_vest": "thumb_top_vest.png",
+    "thumb_jeans": "thumb_jeans.png",
+    "thumb_pants_cargo": "thumb_pants_cargo.png",
+    "thumb_pants_sweat": "thumb_pants_sweat.png",
+    "thumb_pants_wide": "thumb_pants_wide.png",
+    "thumb_pants_shorts": "thumb_pants_shorts.png",
+    "thumb_pants_chinos": "thumb_pants_chinos.png",
+    "thumb_pants_jogger": "thumb_pants_jogger.png",
+    "thumb_pants_overalls": "thumb_pants_overalls.png",
+    "thumb_pants_suit": "thumb_pants_suit.png",
+    "thumb_pants_flare": "thumb_pants_flare.png",
+    "thumb_pants_cord": "thumb_pants_cord.png",
+    "thumb_cap": "thumb_cap.png",
+    "thumb_glasses": "thumb_glasses.png",
+    "thumb_scarf": "thumb_scarf.png",
+    "thumb_hat_beanie": "thumb_hat_beanie.png",
+    "thumb_acc_headphones": "thumb_acc_headphones.png",
+    "thumb_glasses_sun": "thumb_glasses_sun.png",
+    "thumb_acc_backpack": "thumb_acc_backpack.png",
+    "thumb_acc_bracelet": "thumb_acc_bracelet.png",
+    "thumb_acc_watch": "thumb_acc_watch.png",
+    "thumb_acc_necklace": "thumb_acc_necklace.png",
+    "thumb_acc_bag": "thumb_acc_bag.png"
+  },
+  "files": {
+    "thumb_hoodie.png": {
+      "thumbKey": "thumb_hoodie",
+      "bytes": 19904,
+      "sha256": "fddb3e16cf39"
+    },
+    "thumb_trench.png": {
+      "thumbKey": "thumb_trench",
+      "bytes": 16355,
+      "sha256": "e571ee970074"
+    },
+    "thumb_top_tee.png": {
+      "thumbKey": "thumb_top_tee",
+      "bytes": 13055,
+      "sha256": "69b9f1364e55"
+    },
+    "thumb_top_shirt.png": {
+      "thumbKey": "thumb_top_shirt",
+      "bytes": 18945,
+      "sha256": "0ed6a90ae54a"
+    },
+    "thumb_top_sweater.png": {
+      "thumbKey": "thumb_top_sweater",
+      "bytes": 19379,
+      "sha256": "60f2ae28277f"
+    },
+    "thumb_top_jacket.png": {
+      "thumbKey": "thumb_top_jacket",
+      "bytes": 17851,
+      "sha256": "1a4f659b4b06"
+    },
+    "thumb_top_puffer.png": {
+      "thumbKey": "thumb_top_puffer",
+      "bytes": 24490,
+      "sha256": "ceb914f25235"
+    },
+    "thumb_top_blazer.png": {
+      "thumbKey": "thumb_top_blazer",
+      "bytes": 19165,
+      "sha256": "7fdfe43b56db"
+    },
+    "thumb_top_cardigan.png": {
+      "thumbKey": "thumb_top_cardigan",
+      "bytes": 18239,
+      "sha256": "d5422821dea6"
+    },
+    "thumb_top_crew.png": {
+      "thumbKey": "thumb_top_crew",
+      "bytes": 17503,
+      "sha256": "ef0871c1949b"
+    },
+    "thumb_top_vest.png": {
+      "thumbKey": "thumb_top_vest",
+      "bytes": 9766,
+      "sha256": "ab3af38da3d8"
+    },
+    "thumb_jeans.png": {
+      "thumbKey": "thumb_jeans",
+      "bytes": 15989,
+      "sha256": "ba11b03a0f0b"
+    },
+    "thumb_pants_cargo.png": {
+      "thumbKey": "thumb_pants_cargo",
+      "bytes": 13299,
+      "sha256": "0fa3254a8c78"
+    },
+    "thumb_pants_sweat.png": {
+      "thumbKey": "thumb_pants_sweat",
+      "bytes": 15399,
+      "sha256": "75f07971059e"
+    },
+    "thumb_pants_wide.png": {
+      "thumbKey": "thumb_pants_wide",
+      "bytes": 17050,
+      "sha256": "743b6c1324c9"
+    },
+    "thumb_pants_shorts.png": {
+      "thumbKey": "thumb_pants_shorts",
+      "bytes": 10809,
+      "sha256": "50b427492084"
+    },
+    "thumb_pants_chinos.png": {
+      "thumbKey": "thumb_pants_chinos",
+      "bytes": 14738,
+      "sha256": "e72a9c52b4e7"
+    },
+    "thumb_pants_jogger.png": {
+      "thumbKey": "thumb_pants_jogger",
+      "bytes": 12853,
+      "sha256": "6c6bc596cca0"
+    },
+    "thumb_pants_overalls.png": {
+      "thumbKey": "thumb_pants_overalls",
+      "bytes": 13589,
+      "sha256": "2c1c6e5c94e7"
+    },
+    "thumb_pants_suit.png": {
+      "thumbKey": "thumb_pants_suit",
+      "bytes": 13164,
+      "sha256": "8b6ebab1d03b"
+    },
+    "thumb_pants_flare.png": {
+      "thumbKey": "thumb_pants_flare",
+      "bytes": 16686,
+      "sha256": "a8936e750644"
+    },
+    "thumb_pants_cord.png": {
+      "thumbKey": "thumb_pants_cord",
+      "bytes": 15778,
+      "sha256": "ca40f88f48fd"
+    },
+    "thumb_cap.png": {
+      "thumbKey": "thumb_cap",
+      "bytes": 15306,
+      "sha256": "d12409d40d93"
+    },
+    "thumb_glasses.png": {
+      "thumbKey": "thumb_glasses",
+      "bytes": 9061,
+      "sha256": "36321ec0bdd3"
+    },
+    "thumb_scarf.png": {
+      "thumbKey": "thumb_scarf",
+      "bytes": 16401,
+      "sha256": "9dc51ef475d0"
+    },
+    "thumb_hat_beanie.png": {
+      "thumbKey": "thumb_hat_beanie",
+      "bytes": 14604,
+      "sha256": "12be5267b5ec"
+    },
+    "thumb_acc_headphones.png": {
+      "thumbKey": "thumb_acc_headphones",
+      "bytes": 15528,
+      "sha256": "7ce0d0a1026c"
+    },
+    "thumb_glasses_sun.png": {
+      "thumbKey": "thumb_glasses_sun",
+      "bytes": 14768,
+      "sha256": "27b6fba07ed1"
+    },
+    "thumb_acc_backpack.png": {
+      "thumbKey": "thumb_acc_backpack",
+      "bytes": 21719,
+      "sha256": "f5812a289abd"
+    },
+    "thumb_acc_bracelet.png": {
+      "thumbKey": "thumb_acc_bracelet",
+      "bytes": 19207,
+      "sha256": "2282a177af24"
+    },
+    "thumb_acc_watch.png": {
+      "thumbKey": "thumb_acc_watch",
+      "bytes": 14807,
+      "sha256": "96c73d05dcb6"
+    },
+    "thumb_acc_necklace.png": {
+      "thumbKey": "thumb_acc_necklace",
+      "bytes": 18878,
+      "sha256": "0e919958c3c0"
+    },
+    "thumb_acc_bag.png": {
+      "thumbKey": "thumb_acc_bag",
+      "bytes": 26673,
+      "sha256": "9a245699a894"
+    }
+  }
+}
