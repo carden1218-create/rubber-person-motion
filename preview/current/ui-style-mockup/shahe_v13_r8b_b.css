@@ -1,0 +1,331 @@
+/* ==========================================================================
+   沙河造人台 v13 r8b_b — 渲染修复、图标放大与 130/104/84px v6 开始钮补丁
+   1) .app-shell 改 overflow: visible 并去除小控件模糊外阴影（根治无头 Chrome 缺绘）
+   2) 放大古风图标：工具圆钮 22/20/18px、保存截图 20/18/16px、视角 20/18/16px、选中挂签 28/26/22px
+   3) 开始钮恢复全屏焦点尺寸 130/104/84px，外圈浮于顶栏之上不抬高顶栏（≤128/104/86px），四边 ≥8px
+   4) 保持 1080×608 满画幅浮岛构图、零滚动条与 12 格其他页签布局不动
+   ========================================================================== */
+
+/* ==========================================================================
+   1. 渲染稳定性修复：.app-shell 不裁剪 + 小控件去除大半径模糊外阴影
+   ========================================================================== */
+
+body .app-shell {
+  overflow: visible;
+}
+
+.stage-controls .drag-hint {
+  border: 1px solid rgba(142, 124, 98, 0.50);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 246, 0.90),
+    inset 0 -1px 0 rgba(138, 120, 94, 0.14);
+}
+
+.stage-controls .view-segment {
+  border: 1px solid rgba(142, 124, 98, 0.50);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 246, 0.94),
+    inset 0 -1px 0 rgba(140, 120, 92, 0.16),
+    0 2px 2px rgba(36, 34, 28, 0.08);
+}
+
+.stage-controls .view-btn.is-active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 234, 0.28),
+    0 1px 2px rgba(24, 30, 32, 0.20);
+}
+
+.inspector-panel .item-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 248, 0.94),
+    inset 1px 0 0 rgba(255, 253, 248, 0.54),
+    inset 0 -1px 0 rgba(140, 120, 92, 0.18),
+    0 2px 3px rgba(42, 34, 24, 0.08);
+}
+
+.inspector-panel .item-card:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 254, 250, 0.98),
+    inset 0 0 0 1px rgba(244, 224, 188, 0.44),
+    0 2px 3px rgba(42, 34, 24, 0.12);
+}
+
+.inspector-panel .item-card.is-selected {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 254, 248, 0.98),
+    inset 0 0 0 1px rgba(246, 214, 166, 0.54),
+    0 2px 3px rgba(146, 40, 36, 0.16);
+}
+
+.inspector-panel .flower-reset-btn {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 248, 0.92),
+    inset 0 -1px 0 rgba(128, 108, 82, 0.24),
+    0 1px 2px rgba(46, 36, 24, 0.12);
+}
+
+.inspector-panel .flower-reset-btn:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 254, 250, 0.98),
+    0 2px 3px rgba(142, 42, 36, 0.18);
+}
+
+/* ==========================================================================
+   2. 顶栏紧凑高度、放大古风工具图标与 130px 独立浮层开始钮（1920 默认）
+   ========================================================================== */
+
+.app-shell .top-bar {
+  height: 124px;
+  padding: 10px 176px 8px 30px;
+}
+
+.app-shell .workspace {
+  padding-top: 10px;
+}
+
+.app-shell .top-bar .tool-btn.tool-icon-only {
+  width: 40px;
+  height: 40px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 246, 0.92),
+    inset 0 -1px 0 rgba(136, 118, 92, 0.16),
+    0 2px 2px rgba(35, 43, 44, 0.08);
+}
+
+.app-shell .top-bar .tool-btn.tool-icon-only .btn-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.app-shell .top-bar .tool-btn.tool-text-only {
+  height: 38px;
+  padding: 0 11px;
+  gap: 6px;
+}
+
+.app-shell .top-bar .tool-btn.tool-text-only .btn-icon-sm {
+  width: 20px;
+  height: 20px;
+}
+
+/* 1920 独立浮层开始钮：130px，四边 ≥8px，v3 极柔径向光晕（无 box-shadow / 无 filter） */
+.app-shell > .start-btn-wrap.start-floating {
+  top: 10px;
+  right: 18px;
+  width: 130px;
+  height: 130px;
+  z-index: 45;
+}
+
+.app-shell > .start-btn-wrap.start-floating .start-btn {
+  width: 130px;
+  height: 130px;
+}
+
+.app-shell > .start-btn-wrap.start-floating .start-halo {
+  inset: -2px;
+  background: radial-gradient(
+    closest-side at 53% 53%,
+    rgba(255, 253, 236, 0.96) 0%,
+    rgba(255, 224, 134, 0.72) 34%,
+    rgba(242, 134, 34, 0.36) 62%,
+    rgba(216, 85, 26, 0.12) 82%,
+    rgba(216, 85, 26, 0) 100%
+  );
+}
+
+.app-shell > .start-btn-wrap.start-floating .start-star {
+  top: 5px;
+  left: 0;
+  width: 26px;
+  height: 26px;
+}
+
+.app-shell > .start-btn-wrap.start-floating .start-label {
+  font-size: 29px;
+  letter-spacing: 0.09em;
+  color: #541908;
+  transform: translate(-7px, 0);
+}
+
+/* 1920 选中挂签图标放大至 28px，视角与拖动提示图标放大至 20px */
+.drawer-group .tab-rail .tab-btn .tab-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.drawer-group .tab-rail .tab-btn.is-active .tab-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.stage-controls .view-btn .view-icon,
+.stage-controls .drag-hint .drag-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* ==========================================================================
+   3. 响应式覆盖：1280×800（顶栏 102px < r7c 104px，开始钮 104px，图标放大）
+   ========================================================================== */
+
+@media (max-width: 1400px), (max-height: 860px) {
+  .app-shell .top-bar {
+    height: 102px;
+    padding: 8px 142px 6px 22px;
+  }
+
+  .app-shell .workspace {
+    padding-top: 8px;
+  }
+
+  .app-shell .top-bar .tool-btn.tool-icon-only {
+    width: 36px;
+    height: 36px;
+  }
+
+  .app-shell .top-bar .tool-btn.tool-icon-only .btn-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .app-shell .top-bar .tool-btn.tool-text-only {
+    height: 34px;
+    padding: 0 9px;
+    gap: 5px;
+  }
+
+  .app-shell .top-bar .tool-btn.tool-text-only .btn-icon-sm {
+    width: 18px;
+    height: 18px;
+  }
+
+  .app-shell > .start-btn-wrap.start-floating {
+    top: 9px;
+    right: 16px;
+    width: 104px;
+    height: 104px;
+  }
+
+  .app-shell > .start-btn-wrap.start-floating .start-btn {
+    width: 104px;
+    height: 104px;
+  }
+
+  .app-shell > .start-btn-wrap.start-floating .start-halo {
+    inset: -1px;
+  }
+
+  .app-shell > .start-btn-wrap.start-floating .start-star {
+    top: 4px;
+    left: 0;
+    width: 21px;
+    height: 21px;
+  }
+
+  .app-shell > .start-btn-wrap.start-floating .start-label {
+    font-size: 23.5px;
+    transform: translate(-6px, 0);
+  }
+
+  .drawer-group .tab-rail .tab-btn .tab-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .drawer-group .tab-rail .tab-btn.is-active .tab-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .stage-controls .view-btn .view-icon,
+  .stage-controls .drag-hint .drag-icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* ==========================================================================
+   4. 响应式覆盖：1080×608（顶栏 84px < r7c 86px，开始钮 84px，保持满幅浮岛）
+   ========================================================================== */
+
+@media (max-width: 1160px), (max-height: 680px) {
+  .app-shell .top-bar {
+    height: 84px;
+    padding: 6px 114px 6px 16px;
+  }
+
+  .app-shell .workspace {
+    padding-top: 6px;
+  }
+
+  .app-shell .top-bar .tool-btn.tool-icon-only {
+    width: 32px;
+    height: 32px;
+  }
+
+  .app-shell .top-bar .tool-btn.tool-icon-only .btn-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .app-shell .top-bar .tool-btn.tool-text-only {
+    height: 30px;
+    padding: 0 7px;
+    gap: 4px;
+  }
+
+  .app-shell .top-bar .tool-btn.tool-text-only .btn-icon-sm {
+    width: 16px;
+    height: 16px;
+  }
+
+  .app-shell > .start-btn-wrap.start-floating {
+    top: 8px;
+    right: 12px;
+    width: 84px;
+    height: 84px;
+  }
+
+  .app-shell > .start-btn-wrap.start-floating .start-btn {
+    width: 84px;
+    height: 84px;
+  }
+
+  .app-shell > .start-btn-wrap.start-floating .start-halo {
+    inset: 0;
+  }
+
+  .app-shell > .start-btn-wrap.start-floating .start-star {
+    top: 3px;
+    left: 0;
+    width: 17px;
+    height: 17px;
+  }
+
+  .app-shell > .start-btn-wrap.start-floating .start-label {
+    font-size: 19px;
+    transform: translate(-5px, 0);
+  }
+
+  .drawer-group .tab-rail .tab-btn .tab-icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .drawer-group .tab-rail .tab-btn.is-active {
+    padding: 2px 1px;
+    gap: 2px;
+  }
+
+  .drawer-group .tab-rail .tab-btn.is-active .tab-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .stage-controls .view-btn .view-icon,
+  .stage-controls .drag-hint .drag-icon {
+    width: 16px;
+    height: 16px;
+  }
+}

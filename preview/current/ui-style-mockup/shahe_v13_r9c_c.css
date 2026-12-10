@@ -1,0 +1,204 @@
+/* ==========================================================================
+   沙河造人台 v13 r9c_c — 捏脸卡片自适应不裁名与装扮页签均衡补丁
+   （在 shahe_v13_r9b_b.css 之后加载，仅包含差异覆盖）
+   1) U1/U2: .face-card-thumb 改为 flex:1 1 0 自适应，.face-card-name 固定完整可见（≥11px 绝不裁切）
+   2) 仅卡片分组（眉毛/妆饰/眼神，无滑条）适当加高卡片，1080 下眼神缩略图更清晰
+   3) 鞋/配饰等少项页签略放大图区并加底部淡墨卷轴装饰线；颜色页色牌区更均衡
+   ========================================================================== */
+
+/* ==========================================================================
+   1. 捏脸卡片自适应排版（1920 默认：图区自适应，名字永不裁切）
+   ========================================================================== */
+
+.inspector-panel .face-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  height: 160px;
+  min-height: 160px;
+  padding: 6px 6px 7px;
+  gap: 4px;
+}
+
+.inspector-panel .face-card .face-card-thumb {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.inspector-panel .face-card .face-card-thumb > img,
+.inspector-panel .face-card .face-card-thumb > svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+}
+
+.inspector-panel .face-card .face-card-name {
+  flex: 0 0 auto;
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.25;
+  overflow: visible;
+}
+
+/* 无滑条的纯卡片分组（眉毛/妆饰/眼神）：卡片进一步加高，缩略图更大方 */
+.inspector-panel .face-cards.is-cards-only .face-card {
+  height: 192px;
+  min-height: 192px;
+}
+
+/* ==========================================================================
+   2. 少项装扮页签（鞋/配饰）视觉均衡与淡墨底饰线 + 颜色页均衡
+   ========================================================================== */
+
+.inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid:not(:has(.item-card:nth-child(7))) {
+  grid-auto-rows: 206px;
+}
+
+.inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid:not(:has(.item-card:nth-child(7))) .item-card {
+  height: 206px;
+  min-height: 206px;
+}
+
+.inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid:not(:has(.item-card:nth-child(7))) .item-card-thumb {
+  width: 146px;
+  height: 146px;
+}
+
+.inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-sections:has(.item-grid:not(:has(.item-card:nth-child(7))))::after {
+  content: "";
+  display: block;
+  margin-top: auto;
+  margin-bottom: 18px;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(116, 98, 76, 0) 0%,
+    rgba(116, 98, 76, 0.28) 22%,
+    rgba(116, 98, 76, 0.34) 50%,
+    rgba(116, 98, 76, 0.28) 78%,
+    rgba(116, 98, 76, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.inspector-panel .color-dot-grid {
+  padding: 12px 0 20px;
+}
+
+/* ==========================================================================
+   3. 响应式覆盖：1280×800（卡片高 120px，图区 ~91px，名字完整不裁）
+   ========================================================================== */
+
+@media (max-width: 1400px), (max-height: 860px) {
+  .inspector-panel .face-card {
+    height: 120px;
+    min-height: 120px;
+    padding: 4px 6px 6px;
+    gap: 3px;
+  }
+
+  .inspector-panel .face-card .face-card-thumb {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+  }
+
+  .inspector-panel .face-card .face-card-name {
+    font-size: 12.5px;
+    line-height: 1.25;
+  }
+
+  .inspector-panel .face-cards.is-cards-only .face-card {
+    height: 148px;
+    min-height: 148px;
+  }
+
+  .face-sliders {
+    grid-template-rows: repeat(6, minmax(26px, 1fr));
+  }
+
+  .face-sliders .face-slider-row {
+    min-height: 26px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid:not(:has(.item-card:nth-child(7))) {
+    grid-auto-rows: 150px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid:not(:has(.item-card:nth-child(7))) .item-card {
+    height: 150px;
+    min-height: 150px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid:not(:has(.item-card:nth-child(7))) .item-card-thumb {
+    width: 102px;
+    height: 102px;
+  }
+}
+
+/* ==========================================================================
+   4. 响应式覆盖：1080×608（卡片高 92px，图区 ~68px，名字 11px 100% 可见，零滚动条）
+   ========================================================================== */
+
+@media (max-width: 1160px), (max-height: 680px) {
+  .face-content {
+    gap: 5px;
+  }
+
+  .inspector-panel .face-card {
+    height: 92px;
+    min-height: 92px;
+    padding: 3px 4px 5px;
+    gap: 2px;
+  }
+
+  .inspector-panel .face-card .face-card-thumb {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+  }
+
+  .inspector-panel .face-card .face-card-name {
+    font-size: 11px;
+    line-height: 1.22;
+  }
+
+  .inspector-panel .face-cards.is-cards-only .face-card {
+    height: 118px;
+    min-height: 118px;
+  }
+
+  .face-sliders {
+    grid-template-rows: repeat(6, minmax(21px, 1fr));
+  }
+
+  .face-sliders .face-slider-row {
+    min-height: 21px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid:not(:has(.item-card:nth-child(7))) {
+    grid-auto-rows: 112px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid:not(:has(.item-card:nth-child(7))) .item-card {
+    height: 112px;
+    min-height: 112px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras.is-hidden):not(.is-face-mode) .item-grid:not(:has(.item-card:nth-child(7))) .item-card-thumb {
+    width: 74px;
+    height: 74px;
+  }
+}
