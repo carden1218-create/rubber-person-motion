@@ -1,0 +1,275 @@
+/* ==========================================================================
+   沙河造人台 v13 r9e_c — 鞋/配饰自然满格布局、移除详情卡与开始钮栅格火焰样式
+   （在 shahe_v13_r9d_c.css 之后加载）
+   1) 鞋页（Tab 5，9 张卡）3 列 × 3 行、配饰页（Tab 6，12 张卡）4 列 × 3 行，
+      三尺寸（1920×1080 / 1280×800 / 1080×608）自适应填满、缩略图不裁切、字号≥11px、零滚动条
+   2) 其它页签（身体/头部/眼睛/上衣/裤子/颜色）版式保持不变
+   3) 移除/隐藏 .detail-card 详情区，维持“只有开始钮发光”单热点约束
+   4) 开始钮改用 <canvas class="start-flame-canvas">（130 / 104 / 84px），隐藏旧 .start-ornament SVG
+   ========================================================================== */
+
+/* ==========================================================================
+   1. 移除详情卡（r9e 不使用详情展示区）
+   ========================================================================== */
+
+.inspector-panel .detail-card {
+  display: none !important;
+}
+
+.inspector-panel .panel-body.has-detail-card {
+  gap: 0;
+}
+
+.inspector-panel .panel-body.has-detail-card .item-sections {
+  flex: 1 1 auto;
+}
+
+/* ==========================================================================
+   2. 单热点约束：保持仅开始钮发光，其余控件无光晕
+   ========================================================================== */
+
+.inspector-panel .item-card,
+.inspector-panel .item-card:hover,
+.inspector-panel .item-card.is-selected {
+  box-shadow: inset 0 1px 0 rgba(255, 253, 246, 0.72), 0 1px 0 rgba(62, 46, 30, 0.14);
+}
+
+/* ==========================================================================
+   3. 鞋页（Tab 5：3×3）与配饰页（Tab 6：4×3）自然填满、三尺寸零滚动条
+   ========================================================================== */
+
+body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .panel-body,
+body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .panel-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-sections,
+body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-sections {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-sections::after,
+body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-sections::after {
+  display: none;
+  content: none;
+}
+
+body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-section,
+body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-section {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
+body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 12px;
+}
+
+body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 10px;
+}
+
+body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-card,
+body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-card {
+  height: 100%;
+  min-height: 0;
+  padding: 10px 8px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  overflow: hidden;
+}
+
+body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb,
+body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb > svg,
+body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb > img {
+  width: 100%;
+  height: 100%;
+  max-width: 144px;
+  max-height: 144px;
+  object-fit: contain;
+  display: block;
+}
+
+body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb > svg,
+body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb > img {
+  width: 100%;
+  height: 100%;
+  max-width: 118px;
+  max-height: 118px;
+  object-fit: contain;
+  display: block;
+}
+
+body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-label,
+body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-label,
+body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-card-name,
+body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-card-name {
+  flex: 0 0 auto;
+  font-size: 13px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   4. 开始钮栅格火焰画布（唯一发光热点，三尺寸 130 / 104 / 84px）
+   ========================================================================== */
+
+.start-btn {
+  width: 130px;
+  height: 130px;
+  position: relative;
+  overflow: visible;
+  background: transparent;
+}
+
+.start-btn .start-ornament {
+  display: none !important;
+}
+
+.start-btn .start-halo {
+  z-index: 0;
+  pointer-events: none;
+}
+
+.start-btn .start-flame-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.start-btn .start-label {
+  position: relative;
+  z-index: 2;
+  color: #3B1A08;
+  text-shadow: 0 1px 0 rgba(255, 246, 224, 0.78);
+}
+
+/* ==========================================================================
+   5. 响应式：1280×800（面板 body ≈ 616px，开始钮 104px）
+   ========================================================================== */
+
+@media (max-width: 1400px), (max-height: 860px) {
+  body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid {
+    gap: 9px;
+  }
+
+  body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid {
+    gap: 8px;
+  }
+
+  body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-card,
+  body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-card {
+    padding: 7px 6px 6px;
+    gap: 4px;
+  }
+
+  body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb > svg,
+  body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb > img {
+    max-width: 104px;
+    max-height: 104px;
+  }
+
+  body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb > svg,
+  body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb > img {
+    max-width: 88px;
+    max-height: 88px;
+  }
+
+  body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-label,
+  body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-label,
+  body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-card-name,
+  body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-card-name {
+    font-size: 12px;
+  }
+
+  .start-btn {
+    width: 104px;
+    height: 104px;
+  }
+}
+
+/* ==========================================================================
+   6. 响应式：1080×608（面板 body ≈ 462px，开始钮 84px，全字号 ≥11px）
+   ========================================================================== */
+
+@media (max-width: 1160px), (max-height: 680px) {
+  body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid {
+    gap: 7px;
+  }
+
+  body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid {
+    gap: 6px;
+  }
+
+  body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-card,
+  body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-card {
+    padding: 5px 4px 5px;
+    gap: 3px;
+  }
+
+  body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb > svg,
+  body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb > img {
+    max-width: 78px;
+    max-height: 78px;
+  }
+
+  body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb > svg,
+  body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-card-thumb > img {
+    max-width: 66px;
+    max-height: 66px;
+  }
+
+  body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-label,
+  body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-label,
+  body:has(.tab-btn[data-tab="5"][aria-selected="true"]) .inspector-panel .item-grid .item-card-name,
+  body:has(.tab-btn[data-tab="6"][aria-selected="true"]) .inspector-panel .item-grid .item-card-name {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .start-btn {
+    width: 84px;
+    height: 84px;
+  }
+}

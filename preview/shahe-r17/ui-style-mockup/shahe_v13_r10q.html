@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>沙河造人台 · 切面古风捏人</title>
+  <link rel="icon" type="image/svg+xml" href="./shahe_v13_favicon_r9z.svg" />
+  <link rel="apple-touch-icon" href="./shahe_v13_favicon_r9z.svg" />
+  <link rel="preload" as="image" href="./shahe_v13_flame_r9s.png?v=r9s" />
+  <link rel="stylesheet" href="./shahe_v13_r7b.css" />
+  <link rel="stylesheet" href="./shahe_v13_r7b_b.css" />
+  <link rel="stylesheet" href="./shahe_v13_r7c_b.css" />
+  <link rel="stylesheet" href="./shahe_v13_r7d_b.css" />
+  <link rel="stylesheet" href="./shahe_v13_r8_b.css" />
+  <link rel="stylesheet" href="./shahe_v13_r8b_b.css" />
+  <link rel="stylesheet" href="./shahe_v13_r8c_b.css" />
+  <link rel="stylesheet" href="./shahe_v13_r9_b.css" />
+  <link rel="stylesheet" href="./shahe_v13_r9b_b.css" />
+  <link rel="stylesheet" href="./shahe_v13_r9c_c.css" />
+  <link rel="stylesheet" href="./shahe_v13_r9d_c.css" />
+  <link rel="stylesheet" href="./shahe_v13_r9e_c.css" />
+  <link rel="stylesheet" href="./shahe_v13_r9f_c.css" />
+  <link rel="stylesheet" href="./shahe_v13_r9h2_c.css" />
+  <link rel="stylesheet" href="./shahe_v13_r9p_c.css" />
+  <link rel="stylesheet" href="./shahe_v13_mobile_r9y.css" />
+  <link rel="stylesheet" href="./shahe_v13_mobile_r9z.css" />
+  <link rel="stylesheet" href="./shahe_v13_ui_r10a.css" />
+  <link rel="stylesheet" href="./shahe_v13_mobile_r10q.css" />
+  <style>#start-star, .start-star { display: none !important; }</style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../lib/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="r8TabActiveGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#D84F47" />
+        <stop offset="50%" stop-color="#B5322D" />
+        <stop offset="100%" stop-color="#801D1B" />
+      </linearGradient>
+
+      <radialGradient id="r8PetalRadial" cx="44%" cy="38%" r="62%">
+        <stop offset="0%" stop-color="#60442D" />
+        <stop offset="46%" stop-color="#92704E" />
+        <stop offset="82%" stop-color="#D5BD98" />
+        <stop offset="100%" stop-color="#F6EAD2" />
+      </radialGradient>
+      <radialGradient id="r8FlowerCore" cx="50%" cy="50%" r="54%">
+        <stop offset="0%" stop-color="#FFFDF5" />
+        <stop offset="45%" stop-color="#F2C886" />
+        <stop offset="100%" stop-color="#C43B3A" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="r8FoldBack" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FBF7EE" />
+        <stop offset="58%" stop-color="#EAE0CC" />
+        <stop offset="100%" stop-color="#CEBEA3" />
+      </linearGradient>
+
+      <g id="tpl-tab-active">
+        <path d="M 9,9 Q 30,3 63,5 L 63,103 Q 30,105 9,100 Q 1.5,96 1.5,86 L 1.5,20 Q 1.5,12 9,9 Z" fill="#381612" fill-opacity="0.14" />
+        <path d="M 10,7 Q 30,2 62,4 L 62,102 Q 30,104 10,99 Q 3,95 3,86 L 3,19 Q 3,11 10,7 Z" fill="#381612" fill-opacity="0.24" />
+        <path d="M 11,5 Q 31,0.5 60,2.5 L 60,100.5 Q 31,102.5 11,98 Q 4,94 4,85 L 4,18 Q 4,9 11,5 Z" fill="url(#r8TabActiveGrad)" stroke="#631614" stroke-width="1" />
+        <path d="M 14,8.5 Q 31,4.5 56.5,6 L 56.5,97 Q 31,98.5 14,94.5 Q 8,91 8,84 L 8,19 Q 8,12 14,8.5 Z" fill="none" stroke="#FCE5BE" stroke-opacity="0.84" stroke-width="1.25" />
+        <path d="M 24,10 Q 32,6 40,10 Q 35,12.5 32,14 Q 29,12.5 24,10 Z" fill="#FFF0CE" fill-opacity="0.44" />
+        <path d="M 24,93 Q 32,97 40,93 Q 35,90.5 32,89 Q 29,90.5 24,93 Z" fill="#FFF0CE" fill-opacity="0.44" />
+      </g>
+    </defs>
+  </svg>
+
+  <div id="scene-bg" class="scene-bg" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-lockup" role="button" tabindex="0" title="回到正面全身视角" aria-label="沙河造人台，回到正面全身视角">
+        <span class="brand-gem" data-icon="mark_gem" aria-hidden="true"></span>
+        <span class="brand-title">沙河造人台</span>
+        <span class="brand-seal" data-icon="mark_seal" aria-hidden="true"></span>
+      </div>
+
+      <div class="top-actions">
+        <div class="tool-bar" role="toolbar" aria-label="快捷工具">
+          <button id="btn-undo" class="tool-btn tool-icon-only" type="button" title="撤销" aria-label="撤销">
+            <span class="btn-icon" data-icon="r8_tool_undo" aria-hidden="true"></span>
+          </button>
+          <button id="btn-redo" class="tool-btn tool-icon-only" type="button" title="重做" aria-label="重做">
+            <span class="btn-icon" data-icon="r8_tool_redo" aria-hidden="true"></span>
+          </button>
+          <button id="btn-random" class="tool-btn tool-icon-only tool-btn-accent" type="button" title="随机穿搭" aria-label="随机穿搭">
+            <span class="btn-icon" data-icon="r8_tool_dice" aria-hidden="true"></span>
+          </button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button id="btn-save" class="tool-btn tool-text-only" type="button" title="保存造型" aria-label="保存造型">
+            <span class="btn-icon btn-icon-sm" data-icon="r8_tool_save" aria-hidden="true"></span>
+            <span class="btn-text">保存</span>
+          </button>
+          <button id="btn-camera" class="tool-btn tool-text-only" type="button" title="导出截图" aria-label="导出截图">
+            <span class="btn-icon btn-icon-sm" data-icon="r8_tool_camera" aria-hidden="true"></span>
+            <span class="btn-text">截图</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- r9s-v2 栅格绘画感火焰开始钮（唯一光晕热点，零 filter） -->
+    <div class="start-btn-wrap start-floating">
+      <span class="start-halo" aria-hidden="true"></span>
+      <button id="btn-start" class="start-btn" type="button" aria-label="开始游戏">
+        <canvas class="start-flame-canvas" aria-hidden="true"></canvas>
+        <span class="start-label">开始</span>
+      </button>
+    </div>
+
+    <main class="workspace">
+      <section class="stage-pane" aria-label="人物展示台">
+        <div id="stage-interactive" class="stage-interactive">
+          <div id="stage-backdrop" class="stage-backdrop" aria-hidden="true"></div>
+          <div id="stage-halo" class="stage-halo" aria-hidden="true"></div>
+
+          <div class="stage-stack">
+            <div id="stage-pedestal" class="stage-pedestal" aria-hidden="true"></div>
+            <div id="stage-canvas" class="stage-canvas figure-anchor">
+              <div id="figure-body" class="figure-layer"></div>
+              <div id="figure-garments" class="figure-layer"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-controls">
+          <div class="view-segment" role="group" aria-label="人物视角">
+            <button class="view-btn is-active" type="button" data-view="front">
+              <span class="view-icon" data-icon="r8_view_front" aria-hidden="true"></span>
+              <span>正面</span>
+            </button>
+            <button class="view-btn" type="button" data-view="side">
+              <span class="view-icon" data-icon="r8_view_side" aria-hidden="true"></span>
+              <span>侧面</span>
+            </button>
+            <button class="view-btn" type="button" data-view="back">
+              <span class="view-icon" data-icon="r8_view_back" aria-hidden="true"></span>
+              <span>背面</span>
+            </button>
+          </div>
+          <div class="drag-hint">
+            <span class="drag-icon" data-icon="r8_ui_rotate" aria-hidden="true"></span>
+            <span>拖动旋转</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="drawer-group">
+        <nav class="tab-rail" role="tablist" aria-label="装扮分类">
+          <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="0" data-code="01" data-name="身体">
+            <svg class="tab-bg-svg" viewBox="0 0 64 104" preserveAspectRatio="none" aria-hidden="true"><use class="tab-bg-active" href="#tpl-tab-active" /></svg>
+            <span class="tab-icon" data-icon="r8_tab_body" aria-hidden="true"></span>
+            <span class="tab-label">身体</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="1" data-code="02" data-name="头部">
+            <svg class="tab-bg-svg" viewBox="0 0 64 104" preserveAspectRatio="none" aria-hidden="true"><use class="tab-bg-active" href="#tpl-tab-active" /></svg>
+            <span class="tab-icon" data-icon="r8_tab_head" aria-hidden="true"></span>
+            <span class="tab-label">头部</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="2" data-code="03" data-name="眼睛">
+            <svg class="tab-bg-svg" viewBox="0 0 64 104" preserveAspectRatio="none" aria-hidden="true"><use class="tab-bg-active" href="#tpl-tab-active" /></svg>
+            <span class="tab-icon" data-icon="r8_tab_eyes" aria-hidden="true"></span>
+            <span class="tab-label">眼睛</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="3" data-code="04" data-name="上衣">
+            <svg class="tab-bg-svg" viewBox="0 0 64 104" preserveAspectRatio="none" aria-hidden="true"><use class="tab-bg-active" href="#tpl-tab-active" /></svg>
+            <span class="tab-icon" data-icon="r8_tab_top" aria-hidden="true"></span>
+            <span class="tab-label">上衣</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="4" data-code="05" data-name="裤子">
+            <svg class="tab-bg-svg" viewBox="0 0 64 104" preserveAspectRatio="none" aria-hidden="true"><use class="tab-bg-active" href="#tpl-tab-active" /></svg>
+            <span class="tab-icon" data-icon="r8_tab_pants" aria-hidden="true"></span>
+            <span class="tab-label">裤子</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="5" data-code="06" data-name="鞋">
+            <svg class="tab-bg-svg" viewBox="0 0 64 104" preserveAspectRatio="none" aria-hidden="true"><use class="tab-bg-active" href="#tpl-tab-active" /></svg>
+            <span class="tab-icon" data-icon="r8_tab_shoes" aria-hidden="true"></span>
+            <span class="tab-label">鞋</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="6" data-code="07" data-name="配饰">
+            <svg class="tab-bg-svg" viewBox="0 0 64 104" preserveAspectRatio="none" aria-hidden="true"><use class="tab-bg-active" href="#tpl-tab-active" /></svg>
+            <span class="tab-icon" data-icon="r8_tab_acc" aria-hidden="true"></span>
+            <span class="tab-label">配饰</span>
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="7" data-code="08" data-name="颜色">
+            <svg class="tab-bg-svg" viewBox="0 0 64 104" preserveAspectRatio="none" aria-hidden="true"><use class="tab-bg-active" href="#tpl-tab-active" /></svg>
+            <span class="tab-icon" data-icon="r8_tab_color" aria-hidden="true"></span>
+            <span class="tab-label">颜色</span>
+          </button>
+        </nav>
+
+        <aside class="inspector-panel" aria-label="装扮面板">
+          <div class="panel-sheet-under" aria-hidden="true"></div>
+          <div class="panel-surface">
+            <svg class="panel-ink-bg" viewBox="0 0 600 840" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="r8InkMt" x1="0" y1="540" x2="0" y2="840" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#4A5C5E" stop-opacity="0.10" />
+                  <stop offset="62%" stop-color="#5D6B68" stop-opacity="0.055" />
+                  <stop offset="100%" stop-color="#8A7656" stop-opacity="0.02" />
+                </linearGradient>
+                <linearGradient id="r8EdgeShade" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FAF4E6" stop-opacity="0.30" />
+                  <stop offset="55%" stop-color="#E2D6BF" stop-opacity="0" />
+                  <stop offset="100%" stop-color="#B89F78" stop-opacity="0.18" />
+                </linearGradient>
+              </defs>
+              <rect width="600" height="840" fill="url(#r8EdgeShade)" />
+              <path d="M 164,840 C 218,796 254,734 294,716 C 330,700 350,746 382,740 C 420,732 444,644 478,632 C 512,620 540,676 566,668 C 584,662 594,650 600,644 L 600,840 Z" fill="url(#r8InkMt)" />
+              <path d="M 0,840 C 44,804 72,762 104,752 C 142,740 166,784 206,778 C 254,770 282,724 322,720 C 368,714 396,768 442,764 C 488,760 518,730 554,736 C 578,740 592,756 600,764 L 600,840 Z" fill="#4A5C5E" fill-opacity="0.048" />
+              <path d="M 278,722 C 316,704 344,742 380,738 C 418,732 444,648 478,634 C 508,622 536,672 564,668" stroke="#536668" stroke-opacity="0.12" stroke-width="1.2" />
+              <path d="M 48,708 Q 168,684 294,712 T 558,696" stroke="#7A6B54" stroke-opacity="0.13" stroke-width="1" />
+              <path d="M 124,752 Q 254,730 388,754 T 582,742" stroke="#FAF4E6" stroke-opacity="0.44" stroke-width="1.2" />
+              <circle cx="468" cy="112" r="88" stroke="#53686A" stroke-opacity="0.16" stroke-width="1.15" stroke-dasharray="180 46 92 54" />
+              <circle cx="468" cy="112" r="64" stroke="#8A6E4A" stroke-opacity="0.14" stroke-width="0.95" stroke-dasharray="122 38 68 38" />
+              <g stroke="#4A5A5C" stroke-opacity="0.15" stroke-width="1.1" stroke-linejoin="round">
+                <polygon points="468,62 473,71 502,81 434,81 463,71" fill="#4A5A5C" fill-opacity="0.05" />
+                <polygon points="442,84 494,84 506,94 430,94" fill="#4A5A5C" fill-opacity="0.04" />
+                <line x1="448" y1="94" x2="448" y2="118" />
+                <line x1="468" y1="94" x2="468" y2="118" />
+                <line x1="488" y1="94" x2="488" y2="118" />
+                <polygon points="436,118 500,118 508,125 428,125" fill="#4A5A5C" fill-opacity="0.05" />
+              </g>
+            </svg>
+
+            <div class="panel-header">
+              <div class="panel-header-left">
+                <span class="title-ornament" aria-hidden="true"></span>
+                <h1 id="panel-title" class="panel-title">身体</h1>
+              </div>
+
+              <div class="panel-header-right">
+                <span id="panel-count" class="panel-count">已穿 2 件</span>
+                <button id="flower-reset" class="flower-reset-btn" type="button" title="重置小人" aria-label="重置小人">
+                  <svg class="flower-svg" viewBox="0 0 68 68" aria-hidden="true" focusable="false">
+                    <path d="M 35,7 C 45,7 51,16 46,25 C 55,20 64,26 64,36 C 64,46 55,52 46,47 C 51,56 45,65 35,65 C 25,65 19,56 24,47 C 15,52 6,46 6,36 C 6,26 15,20 24,25 C 19,16 25,7 35,7 Z" fill="#2D231A" fill-opacity="0.22" />
+                    <path d="M 34,5 C 44,5 50,14 45,23 C 54,18 63,24 63,34 C 63,44 54,50 45,45 C 50,54 44,63 34,63 C 24,63 18,54 23,45 C 14,50 5,44 5,34 C 5,24 14,18 23,23 C 18,14 24,5 34,5 Z" fill="url(#r8PetalRadial)" stroke="#FAF3E2" stroke-width="1.5" stroke-linejoin="round" />
+                    <path d="M 24,12 C 28,6.8 39,6.5 44,12 M 8.5,27 C 6.8,32 7,38 10,43 M 56,22 C 61.2,26 61.8,36 57.5,42" fill="none" stroke="#FFFDF6" stroke-opacity="0.72" stroke-width="1.25" stroke-linecap="round" />
+                    <circle cx="34" cy="34" r="15" fill="url(#r8FlowerCore)" />
+                    <path d="M 20,20 L 32.5,28 L 48,20 L 40,32.5 L 48,48 L 35.5,40 L 20,48 L 28,35.5 Z" fill="#C43B3A" stroke="#FFFBF0" stroke-width="0.95" stroke-linejoin="round" />
+                    <path d="M 34,11 L 36,14 L 34,17 L 32,14 Z M 57,34 L 54,36 L 51,34 L 54,32 Z M 34,57 L 32,54 L 34,51 L 36,54 Z M 11,34 L 14,32 L 17,34 L 14,36 Z" fill="#FFF4D6" opacity="0.90" />
+                    <polygon points="34,29.5 38.5,34 34,38.5 29.5,34" fill="#FFFDF6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-body">
+              <div id="item-sections" class="item-sections"></div>
+
+              <div id="body-extras" class="body-extras">
+                <div class="section-divider">
+                  <span class="section-divider-title">形体微调</span>
+                  <span class="section-divider-line" aria-hidden="true"></span>
+                </div>
+
+                <div id="body-sliders" class="body-sliders">
+                  <div class="slider-row">
+                    <label class="slider-label" for="sl-height">身高</label>
+                    <input id="sl-height" class="slider-input" type="range" min="0" max="100" value="62" />
+                    <span id="val-height" class="slider-val">62</span>
+                  </div>
+                  <div class="slider-row">
+                    <label class="slider-label" for="sl-weight">体重</label>
+                    <input id="sl-weight" class="slider-input" type="range" min="0" max="100" value="50" />
+                    <span id="val-weight" class="slider-val">50</span>
+                  </div>
+                  <div class="slider-row">
+                    <label class="slider-label" for="sl-shoulder">肩宽</label>
+                    <input id="sl-shoulder" class="slider-input" type="range" min="0" max="100" value="58" />
+                    <span id="val-shoulder" class="slider-val">58</span>
+                  </div>
+                  <div class="slider-row">
+                    <label class="slider-label" for="sl-headRatio">头身比</label>
+                    <input id="sl-headRatio" class="slider-input" type="range" min="0" max="100" value="52" />
+                    <span id="val-headRatio" class="slider-val">52</span>
+                  </div>
+                  <div class="slider-row">
+                    <label class="slider-label" for="sl-armLen">手臂长</label>
+                    <input id="sl-armLen" class="slider-input" type="range" min="0" max="100" value="50" />
+                    <span id="val-armLen" class="slider-val">50</span>
+                  </div>
+                  <div class="slider-row">
+                    <label class="slider-label" for="sl-legLen">腿长</label>
+                    <input id="sl-legLen" class="slider-input" type="range" min="0" max="100" value="56" />
+                    <span id="val-legLen" class="slider-val">56</span>
+                  </div>
+                  <div class="slider-row">
+                    <label class="slider-label" for="sl-facet">棱角程度</label>
+                    <input id="sl-facet" class="slider-input" type="range" min="0" max="100" value="74" />
+                    <span id="val-facet" class="slider-val">74</span>
+                  </div>
+                </div>
+
+                <div class="skin-section">
+                  <div class="skin-header">
+                    <span class="skin-title">
+                      <span class="skin-diamond" aria-hidden="true"></span>
+                      <span>肤色</span>
+                    </span>
+                    <span class="section-divider-line" aria-hidden="true"></span>
+                    <span id="skin-current-name" class="skin-current-name">桃粉</span>
+                  </div>
+                  <div id="skin-dot-row" class="skin-dot-row"></div>
+                </div>
+              </div>
+            </div>
+
+            <svg class="panel-curl" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <path d="M 4,48 Q 26,44 48,4 L 48,48 Z" fill="#2A2620" fill-opacity="0.26" />
+              <path d="M 10,48 Q 20,26 48,10 Q 36,34 10,48 Z" fill="url(#r8FoldBack)" stroke="#9B876C" stroke-width="1" />
+              <path d="M 12,46 Q 24,30 46,12" fill="none" stroke="#FFFDF6" stroke-opacity="0.82" stroke-width="1" />
+            </svg>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <div id="status-toast" class="status-toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./shahe_v13_scene_r8.js"></script>
+  <script src="./shahe_v13_icons_a_r5.js"></script>
+  <script src="./shahe_v13_icons_b_r5.js"></script>
+  <script src="./shahe_v13_icons_c_r5.js"></script>
+  <script src="./shahe_v12b_thumbs_a.js"></script>
+  <script src="./shahe_v12b_thumbs_b.js"></script>
+  <script src="./shahe_v12b_thumbs_c.js"></script>
+  <script src="./shahe_v12b_thumbs_d.js"></script>
+  <script src="./shahe_v12b_thumbs_r5a.js"></script>
+  <script src="./shahe_v12b_thumbs_r5b.js"></script>
+  <script src="./shahe_v12b_thumbs_r6.js"></script>
+  <script src="./shahe_v13_thumbs_r9e.js"></script>
+  <script src="./shahe_v13_thumbs_r9f.js"></script>
+  <script src="./shahe_v13_thumbs_r9g.js"></script>
+  <script src="./shahe_v13_thumbs_r9k.js"></script>
+  <script src="./shahe_v13_thumbs_r9n.js"></script>
+  <script src="./shahe_v13_thumbs_r9y.js"></script>
+  <script src="./shahe_v13_thumbs_body_r5.js"></script>
+  <script src="./shahe_v12b_catalog_r9p.js"></script>
+  <script src="./shahe_v13_catalog_r10q.js"></script>
+  <script src="./shahe_v13_icons_r8.js"></script>
+  <script src="./shahe_v13_icons_r8b.js"></script>
+  <script src="./shahe_v13_icons_r8c.js"></script>
+  <script src="./shahe_v13_icons_r9.js"></script>
+  <script src="./shahe_v13_icons_r9b.js"></script>
+  <script src="./shahe_v13_icons_r9f.js"></script>
+  <script src="./shahe_v13_icons_r9g.js"></script>
+  <script src="./shahe_v13_icons_r9n.js"></script>
+  <script>
+    (function mountR8Icons() {
+      function inject() {
+        var icons = window.SHAHE_ICONS || {};
+        var nodes = document.querySelectorAll('[data-icon^="r8_"]');
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-icon");
+          if (key && icons[key] && !nodes[i].querySelector("svg")) {
+            nodes[i].innerHTML = icons[key];
+          }
+        }
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", inject);
+      } else {
+        inject();
+      }
+    })();
+  </script>
+  <script src="./shahe_v13_accthumb_r9y.js"></script>
+  <script type="module" src="./shahe_v13_main_r10q.js"></script>
+  <script type="module" src="./shahe_v13_face_ui_r10q.js"></script>
+  <script type="module" src="./shahe_v13_wear_r10q.js"></script>
+  <script type="module" src="./shahe_v13_girlwear_r10q.js"></script>
+  <script type="module" src="./shahe_v13_fit_r10q.js"></script>
+  <script src="./shahe_v13_polish_r9n.js"></script>
+  <script src="./shahe_v13_colorfine_r10q.js"></script>
+  <script type="module">
+    import { mountStartFlame } from "./shahe_v13_flame_r9s.js";
+    mountStartFlame(document.querySelector(".start-btn .start-flame-canvas"));
+  </script>
+  <script defer src="./shahe_v13_mobile_r10q.js"></script>
+</body>
+</html>

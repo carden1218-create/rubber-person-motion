@@ -1,0 +1,527 @@
+/* ==========================================================================
+   沙河造人台 v13 r7d_b — 终版精修补丁
+   1) 身体页滑条全宽网格左对齐修复（标签靠左、轨道拉满、数值靠右）
+   2) 未选中页签去方框（细竖线 + 小菱形节点 + 竖排字），仅选中态朱砂挂签
+   3) 顶部工具条极简化（撤销/重做/随机纯图标圆钮 + 保存/截图纯文字）
+   4) 开始钮放大至 ~1.6 倍全屏第一焦点（v6 厚实火焰 + v3 三层无硬边柔光，四边 ≥8px）
+   5) 面板水墨山水/楼阁底纹、边角纸色渐变与卡片宣纸微纹
+   ========================================================================== */
+
+/* ==========================================================================
+   1. 顶部栏、极简工具条与大号 v6 火焰开始圆钮（1920 默认）
+   ========================================================================== */
+
+.app-shell .top-bar {
+  height: 150px;
+  padding: 11px 34px 9px 30px;
+}
+
+.app-shell .top-bar .brand-lockup {
+  gap: 10px;
+}
+
+.app-shell .top-bar .top-actions {
+  gap: 22px;
+}
+
+/* 去掉外包大胶囊框，图标圆钮与纯文字钮更轻盈 */
+.app-shell .top-bar .tool-bar {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  gap: 8px;
+}
+
+.app-shell .top-bar .tool-btn.tool-icon-only {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  justify-content: center;
+  background: rgba(245, 239, 227, 0.76);
+  border: 1px solid rgba(138, 118, 92, 0.44);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 246, 0.84),
+    0 3px 10px rgba(35, 43, 44, 0.08);
+}
+
+.app-shell .top-bar .tool-btn.tool-icon-only:hover {
+  background: rgba(252, 248, 238, 0.94);
+  border-color: rgba(196, 59, 58, 0.48);
+  transform: translateY(-1px);
+}
+
+.app-shell .top-bar .tool-btn.tool-icon-only.tool-btn-accent {
+  border-color: rgba(76, 143, 139, 0.46);
+  background: rgba(239, 245, 241, 0.82);
+}
+
+.app-shell .top-bar .tool-btn.tool-text-only {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.app-shell .top-bar .tool-btn.tool-text-only:hover {
+  background: rgba(245, 239, 227, 0.68);
+  color: var(--accent-deep);
+}
+
+.app-shell .top-bar .tool-sep {
+  height: 16px;
+  margin: 0 4px;
+  background: rgba(54, 64, 64, 0.22);
+}
+
+/* 全屏第一焦点：130px 满配 v6 火焰开始圆钮 + v3 三层无硬边柔光 */
+.app-shell .top-bar .start-btn-wrap,
+.app-shell .top-bar .start-btn {
+  width: 130px;
+  height: 130px;
+}
+
+.app-shell .top-bar .start-halo {
+  inset: -3px;
+  background: radial-gradient(
+    closest-side at 52% 52%,
+    rgba(255, 252, 232, 0.94) 0%,
+    rgba(248, 180, 72, 0.56) 46%,
+    rgba(216, 85, 26, 0.22) 76%,
+    rgba(216, 85, 26, 0) 100%
+  );
+}
+
+.app-shell .top-bar .start-star {
+  top: 6px;
+  left: 0;
+  width: 26px;
+  height: 26px;
+}
+
+.app-shell .top-bar .start-label {
+  font-size: 29px;
+  letter-spacing: 0.1em;
+  color: #661E09;
+  transform: translate(-7px, 0);
+}
+
+/* ==========================================================================
+   2. 未选中页签去方框：细竖线 + 小菱形节点 + 竖排字，仅选中态朱砂挂签
+   ========================================================================== */
+
+.drawer-group .tab-rail {
+  position: relative;
+  width: 64px;
+  padding: 14px 0;
+  margin-right: 4px;
+  gap: 4px;
+}
+
+/* 贯穿 8 个节点的极细竖线（呼应古风轴线） */
+.drawer-group .tab-rail::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-0.5px);
+  background: linear-gradient(
+    180deg,
+    rgba(116, 98, 76, 0) 0%,
+    rgba(116, 98, 76, 0.34) 10%,
+    rgba(116, 98, 76, 0.34) 90%,
+    rgba(116, 98, 76, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 未选中页签：完全去掉白色方框 */
+.drawer-group .tab-rail .tab-btn {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 4px 2px;
+  gap: 5px;
+  z-index: 2;
+}
+
+.drawer-group .tab-rail .tab-btn:not(.is-active):hover {
+  background: transparent;
+  transform: translateX(-2px);
+}
+
+.drawer-group .tab-rail .tab-btn:not(.is-active):hover .tab-label {
+  color: var(--accent-deep);
+}
+
+.drawer-group .tab-rail .tab-btn:not(.is-active):hover .tab-node {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.drawer-group .tab-rail .tab-node {
+  position: relative;
+  z-index: 2;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: 1.2px solid rgba(98, 84, 66, 0.58);
+  background: rgba(248, 242, 230, 0.92);
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.drawer-group .tab-rail .tab-btn.is-active .tab-node {
+  display: none;
+}
+
+.drawer-group .tab-rail .tab-btn:not(.is-active) .tab-label {
+  color: #364042;
+  font-size: 15.5px;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.72);
+}
+
+.drawer-group .tab-rail .tab-btn.is-active {
+  transform: translateX(2px);
+}
+
+.drawer-group .tab-rail .tab-btn.is-active .tab-bg-svg {
+  inset: -4px -8px -4px -2px;
+  width: calc(100% + 10px);
+  height: calc(100% + 8px);
+}
+
+/* ==========================================================================
+   3. 面板水墨山水/楼阁底纹、标题微纹样与卡片宣纸纤维肌理
+   ========================================================================== */
+
+.inspector-panel .panel-ink-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.inspector-panel .panel-header {
+  height: 62px;
+  padding: 8px 22px 8px 24px;
+}
+
+.inspector-panel .panel-header-left {
+  gap: 10px;
+}
+
+.inspector-panel .title-ornament {
+  width: 3px;
+  height: 22px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--accent) 0%, #C89A60 100%);
+  flex-shrink: 0;
+}
+
+/* 卡片叠加若隐若现的纯 CSS 宣纸纤维肌理（不影响 12 格布局） */
+.inspector-panel .item-card {
+  background-image:
+    radial-gradient(rgba(96, 80, 58, 0.036) 1px, transparent 1px),
+    repeating-linear-gradient(-18deg, rgba(255, 252, 244, 0.10) 0 2px, transparent 2px 12px),
+    linear-gradient(180deg, var(--card-top) 0%, var(--card-bot) 100%);
+  background-size: 16px 16px, 100% 100%, 100% 100%;
+}
+
+.inspector-panel .item-card.is-selected {
+  background-image:
+    radial-gradient(rgba(196, 59, 58, 0.03) 1px, transparent 1px),
+    linear-gradient(180deg, #FDF8EE 0%, #F4E6C9 100%);
+  background-size: 16px 16px, 100% 100%;
+}
+
+/* ==========================================================================
+   4. 身体页滑条全宽网格对齐修复（1920 默认；绝不影响其他页签）
+   ========================================================================== */
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) {
+  padding: 15px 22px 17px;
+  gap: 13px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card {
+  height: 214px;
+  min-height: 214px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card-thumb {
+  width: 140px;
+  height: 140px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(7, minmax(44px, 1fr));
+  justify-content: stretch;
+  justify-items: stretch;
+  align-items: center;
+  gap: 0;
+  padding: 2px 0;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders .slider-row {
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 14px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders .slider-label {
+  text-align: left;
+  font-size: 15px;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders .slider-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders .slider-val {
+  text-align: right;
+  font-size: 15px;
+}
+
+/* ==========================================================================
+   5. 响应式覆盖：1280×800（开始钮 104px 四边 ≥8px，滑条全宽左对齐，零溢出）
+   ========================================================================== */
+
+@media (max-width: 1400px), (max-height: 860px) {
+  .app-shell .top-bar {
+    height: 122px;
+    padding: 10px 26px 8px 22px;
+  }
+
+  .app-shell .top-bar .top-actions {
+    gap: 16px;
+  }
+
+  .app-shell .top-bar .tool-bar {
+    gap: 6px;
+  }
+
+  .app-shell .top-bar .tool-btn.tool-icon-only {
+    width: 32px;
+    height: 32px;
+  }
+
+  .app-shell .top-bar .tool-btn.tool-text-only {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
+  .app-shell .top-bar .start-btn-wrap,
+  .app-shell .top-bar .start-btn {
+    width: 104px;
+    height: 104px;
+  }
+
+  .app-shell .top-bar .start-halo {
+    inset: -2px;
+  }
+
+  .app-shell .top-bar .start-star {
+    top: 4px;
+    left: 0;
+    width: 21px;
+    height: 21px;
+  }
+
+  .app-shell .top-bar .start-label {
+    font-size: 23px;
+    transform: translate(-6px, 0);
+  }
+
+  .drawer-group .tab-rail {
+    width: 56px;
+    padding: 8px 0;
+    margin-right: 3px;
+  }
+
+  .drawer-group .tab-rail .tab-btn:not(.is-active) .tab-label {
+    font-size: 14.5px;
+  }
+
+  .drawer-group .tab-rail .tab-node {
+    width: 6px;
+    height: 6px;
+  }
+
+  .inspector-panel .panel-header {
+    height: 52px;
+    padding: 6px 18px 6px 20px;
+  }
+
+  .inspector-panel .title-ornament {
+    height: 18px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) {
+    padding: 11px 18px 13px;
+    gap: 9px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card {
+    height: 158px;
+    min-height: 158px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card-thumb {
+    width: 102px;
+    height: 102px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(7, minmax(40px, 1fr));
+    justify-content: stretch;
+    justify-items: stretch;
+    padding: 0;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders .slider-row {
+    width: 100%;
+    min-height: 40px;
+    grid-template-columns: 64px minmax(0, 1fr) 32px;
+    gap: 12px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders .slider-label,
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders .slider-val {
+    font-size: 14px;
+  }
+}
+
+/* ==========================================================================
+   6. 响应式覆盖：1080×608（开始钮 82px 四边 ≥8px，全字号 ≥11px，零溢出）
+   ========================================================================== */
+
+@media (max-width: 1160px), (max-height: 680px) {
+  .app-shell .top-bar {
+    height: 98px;
+    padding: 9px 18px 7px 16px;
+  }
+
+  .app-shell .top-bar .top-actions {
+    gap: 12px;
+  }
+
+  .app-shell .top-bar .tool-bar {
+    gap: 4px;
+  }
+
+  .app-shell .top-bar .tool-btn.tool-icon-only {
+    width: 26px;
+    height: 26px;
+  }
+
+  .app-shell .top-bar .tool-btn.tool-text-only {
+    height: 26px;
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
+
+  .app-shell .top-bar .start-btn-wrap,
+  .app-shell .top-bar .start-btn {
+    width: 82px;
+    height: 82px;
+  }
+
+  .app-shell .top-bar .start-halo {
+    inset: -1px;
+  }
+
+  .app-shell .top-bar .start-star {
+    top: 3px;
+    left: 0;
+    width: 17px;
+    height: 17px;
+  }
+
+  .app-shell .top-bar .start-label {
+    font-size: 18.5px;
+    transform: translate(-4.5px, 0);
+  }
+
+  .drawer-group .tab-rail {
+    width: 48px;
+    padding: 4px 0;
+    margin-right: 2px;
+    gap: 2px;
+  }
+
+  .drawer-group .tab-rail .tab-btn:not(.is-active) .tab-label {
+    font-size: 12px;
+  }
+
+  .drawer-group .tab-rail .tab-node {
+    width: 5px;
+    height: 5px;
+  }
+
+  .inspector-panel .panel-header {
+    height: 42px;
+    padding: 5px 14px;
+  }
+
+  .inspector-panel .title-ornament {
+    height: 15px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) {
+    padding: 8px 14px 9px;
+    gap: 7px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card {
+    height: 112px;
+    min-height: 112px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) .item-card-thumb {
+    width: 70px;
+    height: 70px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(7, minmax(26px, 1fr));
+    justify-content: stretch;
+    justify-items: stretch;
+    padding: 0;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders .slider-row {
+    width: 100%;
+    min-height: 26px;
+    grid-template-columns: 56px minmax(0, 1fr) 28px;
+    gap: 8px;
+  }
+
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders .slider-label,
+  .inspector-panel .panel-body:has(#body-extras:not(.is-hidden)) #body-sliders .slider-val {
+    font-size: 11.5px;
+  }
+}

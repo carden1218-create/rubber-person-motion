@@ -1,0 +1,566 @@
+/* 沙河造人台 v13 r10a — 全端 UI 精修覆盖层（加载于 shahe_v13_mobile_r9z.css 之后，不改动舞台画布尺寸与位置） */
+
+/* ==========================================================================
+   一、全端通用：卡片缩略图完整显示，不裁切头顶
+   ========================================================================== */
+.item-card .item-card-thumb,
+.item-card .face-card-thumb,
+.face-card .face-card-thumb {
+  overflow: visible !important;
+  padding-top: 2px !important;
+  box-sizing: border-box !important;
+}
+
+.item-card .item-card-thumb img,
+.item-card .item-card-thumb canvas,
+.item-card .face-card-thumb img,
+.item-card .face-card-thumb canvas,
+.face-card .face-card-thumb img,
+.face-card .face-card-thumb canvas {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+}
+
+/* ==========================================================================
+   二、电脑端（min-width: 1001px）：顶栏按钮放大提亮 + 竖排页签字/图标加深放大
+   ========================================================================== */
+@media (min-width: 1001px) {
+  .top-bar .tool-bar {
+    gap: 8px !important;
+    align-items: center !important;
+  }
+
+  .top-bar .tool-sep {
+    display: none !important;
+  }
+
+  .top-bar #btn-undo,
+  .top-bar #btn-redo,
+  .top-bar #btn-random,
+  .top-bar #btn-save,
+  .top-bar #btn-camera,
+  .top-bar .tool-btn,
+  .top-bar .tool-btn.tool-icon-only,
+  .top-bar .tool-btn.tool-text-only,
+  .top-bar .tool-btn.tool-btn-accent {
+    height: 40px !important;
+    min-height: 40px !important;
+    background: #F4ECDD !important;
+    background-image: none !important;
+    border: 1px solid rgba(90, 64, 40, 0.45) !important;
+    box-shadow: 0 1px 3px rgba(45, 35, 26, 0.12) !important;
+    color: #2E2118 !important;
+    opacity: 1 !important;
+    filter: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+
+  .top-bar .tool-btn:hover,
+  .top-bar .tool-btn.tool-btn-accent:hover {
+    background: #E9DEC8 !important;
+    border-color: rgba(90, 64, 40, 0.65) !important;
+  }
+
+  .top-bar #btn-undo,
+  .top-bar #btn-redo,
+  .top-bar #btn-random,
+  .top-bar .tool-btn.tool-icon-only {
+    width: 40px !important;
+    min-width: 40px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+  }
+
+  .top-bar #btn-undo .btn-icon,
+  .top-bar #btn-redo .btn-icon,
+  .top-bar #btn-random .btn-icon,
+  .top-bar .tool-btn.tool-icon-only .btn-icon {
+    width: 22px !important;
+    height: 22px !important;
+    color: #3B2A1E !important;
+    opacity: 1 !important;
+    filter: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .top-bar #btn-save,
+  .top-bar #btn-camera,
+  .top-bar .tool-btn.tool-text-only {
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 0 14px !important;
+    gap: 6px !important;
+    border-radius: 999px !important;
+  }
+
+  .top-bar #btn-save .btn-icon,
+  .top-bar #btn-camera .btn-icon,
+  .top-bar .tool-btn.tool-text-only .btn-icon,
+  .top-bar .tool-btn.tool-text-only .btn-icon-sm {
+    width: 20px !important;
+    height: 20px !important;
+    color: #2E2118 !important;
+    opacity: 1 !important;
+    filter: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .top-bar .tool-btn .btn-icon svg,
+  .top-bar .tool-btn .btn-icon-sm svg {
+    width: 100% !important;
+    height: 100% !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  .top-bar .tool-btn .btn-icon svg *,
+  .top-bar .tool-btn .btn-icon-sm svg * {
+    opacity: 1 !important;
+  }
+
+  .top-bar #btn-save .btn-text,
+  .top-bar #btn-camera .btn-text,
+  .top-bar .tool-btn.tool-text-only .btn-text {
+    display: inline-block !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    color: #2E2118 !important;
+    line-height: 1 !important;
+    opacity: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  /* 右侧竖排页签：未选中文字与图标加深放大，选中态保持红色强调背景和浅色字 */
+  .drawer-group .tab-rail .tab-btn {
+    opacity: 1 !important;
+  }
+
+  .drawer-group .tab-rail .tab-btn .tab-icon {
+    width: 31px !important;
+    height: 31px !important;
+    flex: 0 0 31px !important;
+    opacity: 1 !important;
+    color: #3A2A20 !important;
+    filter: contrast(1.15) brightness(0.74) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .drawer-group .tab-rail .tab-btn .tab-icon svg {
+    width: 100% !important;
+    height: 100% !important;
+    opacity: 1 !important;
+  }
+
+  .drawer-group .tab-rail .tab-btn .tab-label {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    color: #3A2A20 !important;
+    opacity: 1 !important;
+    line-height: 1.15 !important;
+  }
+
+  .drawer-group .tab-rail .tab-btn.is-active .tab-icon {
+    color: #FFFBF0 !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+
+  .drawer-group .tab-rail .tab-btn.is-active .tab-label {
+    color: #FFFBF0 !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ==========================================================================
+   三、竖屏手机（max-width: 700px）：顶栏重排、去页签分隔线、提示条入安全带
+   ========================================================================== */
+@media (max-width: 700px) {
+  .top-bar {
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    padding: 0 66px 0 8px !important;
+    gap: 10px !important;
+    overflow: visible !important;
+  }
+
+  .brand-lockup {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    height: 44px !important;
+    gap: 4px !important;
+    overflow: hidden !important;
+  }
+
+  .brand-gem {
+    display: inline-flex !important;
+    width: 16px !important;
+    height: 16px !important;
+    flex: 0 0 16px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .brand-seal {
+    display: none !important;
+  }
+
+  .brand-title {
+    font-size: 15px !important;
+    line-height: 1.2 !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+  }
+
+  .top-actions {
+    flex: 0 0 auto !important;
+    height: 44px !important;
+  }
+
+  .tool-bar {
+    height: 44px !important;
+    gap: 6px !important;
+  }
+
+  .tool-sep {
+    display: none !important;
+  }
+
+  .top-bar #btn-undo,
+  .top-bar #btn-redo,
+  .top-bar #btn-random,
+  .top-bar #btn-save,
+  .top-bar #btn-camera,
+  .top-bar .tool-btn,
+  .top-bar .tool-btn.tool-icon-only,
+  .top-bar .tool-btn.tool-text-only,
+  .top-bar .tool-btn.tool-btn-accent {
+    position: relative !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    flex: 0 0 36px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+    background: #F4ECDD !important;
+    background-image: none !important;
+    border: 1px solid rgba(90, 64, 40, 0.45) !important;
+    box-shadow: 0 1px 3px rgba(45, 35, 26, 0.12) !important;
+    color: #3B2A1E !important;
+    opacity: 1 !important;
+    filter: none !important;
+    overflow: visible !important;
+  }
+
+  .top-bar .tool-btn::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: -4px !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+  }
+
+  .top-bar .tool-btn .btn-text {
+    display: none !important;
+  }
+
+  .top-bar .tool-btn .btn-icon,
+  .top-bar .tool-btn .btn-icon-sm {
+    width: 19px !important;
+    height: 19px !important;
+    color: #3B2A1E !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  .top-bar .tool-btn .btn-icon svg,
+  .top-bar .tool-btn .btn-icon-sm svg {
+    width: 100% !important;
+    height: 100% !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  .top-bar .tool-btn .btn-icon svg *,
+  .top-bar .tool-btn .btn-icon-sm svg * {
+    opacity: 1 !important;
+  }
+
+  .start-btn-wrap,
+  .start-btn-wrap.start-floating {
+    top: 1px !important;
+    right: 8px !important;
+    width: 50px !important;
+    height: 50px !important;
+    min-width: 50px !important;
+    min-height: 50px !important;
+  }
+
+  .start-btn-wrap .start-halo,
+  .start-btn-wrap .start-btn {
+    width: 50px !important;
+    height: 50px !important;
+    min-width: 50px !important;
+    min-height: 50px !important;
+  }
+
+  .start-btn-wrap .start-flame-canvas {
+    width: 60px !important;
+    height: 70px !important;
+  }
+
+  .start-btn-wrap .start-label {
+    font-size: 16px !important;
+  }
+
+  /* 去掉页签行任何分隔线，仅保留选中态红色背景 */
+  .tab-rail {
+    background-image: none !important;
+  }
+
+  .tab-rail::before,
+  .tab-rail::after,
+  .tab-rail .tab-sep,
+  .tab-rail .rail-sep,
+  .tab-rail hr,
+  .tab-rail .tab-btn::before,
+  .tab-rail .tab-btn::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  .tab-rail .tab-btn {
+    border: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    box-shadow: none !important;
+    background-image: none !important;
+  }
+
+  .tab-rail .tab-btn:not(.is-active) {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+
+  .tab-rail .tab-btn.is-active {
+    background: linear-gradient(180deg, #D84F47 0%, #B5322D 65%, #962522 100%) !important;
+    box-shadow: inset 0 0 0 1px rgba(252, 229, 190, 0.65) !important;
+  }
+
+  /* 提示条固定在舞台顶部 44px 安全带内（顶栏 52px + 6px = 58px） */
+  #status-toast,
+  .status-toast {
+    position: fixed !important;
+    top: 58px !important;
+    bottom: auto !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    height: auto !important;
+    max-height: 32px !important;
+    padding: 5px 14px !important;
+    font-size: 13px !important;
+    line-height: 20px !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+    z-index: 60 !important;
+  }
+}
+
+/* ==========================================================================
+   四、横屏手机（max-height: 520px and min-width: 560px and max-width: 1000px）
+   ========================================================================== */
+@media (max-height: 520px) and (min-width: 560px) and (max-width: 1000px) {
+  .top-bar {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding: 0 calc(64px + max(0px, env(safe-area-inset-right))) 0 12px !important;
+    overflow: visible !important;
+  }
+
+  .tool-bar {
+    gap: 6px !important;
+  }
+
+  .tool-sep {
+    display: none !important;
+  }
+
+  .top-bar #btn-undo,
+  .top-bar #btn-redo,
+  .top-bar #btn-random,
+  .top-bar #btn-save,
+  .top-bar #btn-camera,
+  .top-bar .tool-btn,
+  .top-bar .tool-btn.tool-icon-only,
+  .top-bar .tool-btn.tool-text-only,
+  .top-bar .tool-btn.tool-btn-accent {
+    position: relative !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    flex: 0 0 36px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+    background: #F4ECDD !important;
+    background-image: none !important;
+    border: 1px solid rgba(90, 64, 40, 0.45) !important;
+    box-shadow: 0 1px 3px rgba(45, 35, 26, 0.12) !important;
+    color: #3B2A1E !important;
+    opacity: 1 !important;
+    filter: none !important;
+    overflow: visible !important;
+  }
+
+  .top-bar .tool-btn::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: -4px !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+  }
+
+  .top-bar .tool-btn .btn-text {
+    display: none !important;
+  }
+
+  .top-bar .tool-btn .btn-icon,
+  .top-bar .tool-btn .btn-icon-sm {
+    width: 19px !important;
+    height: 19px !important;
+    color: #3B2A1E !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  .top-bar .tool-btn .btn-icon svg,
+  .top-bar .tool-btn .btn-icon-sm svg {
+    width: 100% !important;
+    height: 100% !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  .top-bar .tool-btn .btn-icon svg *,
+  .top-bar .tool-btn .btn-icon-sm svg * {
+    opacity: 1 !important;
+  }
+
+  .start-btn-wrap,
+  .start-btn-wrap.start-floating {
+    top: 0 !important;
+    right: max(12px, env(safe-area-inset-right)) !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  .start-btn-wrap .start-halo,
+  .start-btn-wrap .start-btn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  .start-btn-wrap .start-flame-canvas {
+    width: 52px !important;
+    height: 60px !important;
+  }
+
+  .start-btn-wrap .start-label {
+    font-size: 14px !important;
+  }
+
+  /* 抽屉右侧留安全边距，避免颜色页签与面板贴屏幕右边 */
+  .drawer-group,
+  body.m-drawer-min .drawer-group,
+  body.m-drawer-mid .drawer-group,
+  body.m-drawer-full .drawer-group {
+    padding-right: max(12px, env(safe-area-inset-right)) !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 横屏页签行去掉所有分隔线，8 个页签保持一行不溢出 */
+  .tab-rail {
+    background-image: none !important;
+  }
+
+  .tab-rail::before,
+  .tab-rail::after,
+  .tab-rail .tab-sep,
+  .tab-rail .rail-sep,
+  .tab-rail hr,
+  .tab-rail .tab-btn::before,
+  .tab-rail .tab-btn::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  .tab-rail .tab-btn {
+    min-width: 0 !important;
+    border: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    box-shadow: none !important;
+    background-image: none !important;
+  }
+
+  .tab-rail .tab-btn:not(.is-active) {
+    background: rgba(239, 230, 213, 0.86) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+
+  .tab-rail .tab-btn.is-active {
+    background: linear-gradient(180deg, #D84F47 0%, #B5322D 65%, #962522 100%) !important;
+    box-shadow: inset 0 0 0 1px rgba(252, 229, 190, 0.65) !important;
+  }
+
+  /* 横屏提示条固定在左侧舞台顶部安全带内（顶栏 44px + 6px = 50px） */
+  #status-toast,
+  .status-toast {
+    position: fixed !important;
+    top: 50px !important;
+    bottom: auto !important;
+    left: 26vw !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    height: auto !important;
+    max-height: 32px !important;
+    padding: 5px 14px !important;
+    font-size: 13px !important;
+    line-height: 20px !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+    z-index: 60 !important;
+  }
+
+  body.is-showcase #status-toast,
+  body.is-showcase .status-toast {
+    left: 50% !important;
+  }
+}

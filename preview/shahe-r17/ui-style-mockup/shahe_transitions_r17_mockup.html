@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>沙河造人台 · 转场效果演示 (R17 Low-Poly 水墨折面)</title>
+<style>
+  :root {
+    --paper-0: #FAF6EE;
+    --paper-1: #F6F0E4;
+    --paper-2: #EFE7D6;
+    --paper-3: #E2D6C0;
+    --ink-0: #1E1A17;
+    --ink-1: #2E2822;
+    --ink-2: #5D5348;
+    --cinnabar-0: #B3322A;
+    --cinnabar-1: #942620;
+    --cinnabar-text: #FAF5EB;
+    --toy-pink: #E27285;
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--paper-1);
+    color: var(--ink-0);
+    font-family: var(--font-serif);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--paper-1);
+  }
+
+  .bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+
+  #bg-from { z-index: 2; opacity: 1; }
+  #bg-to   { z-index: 3; opacity: 0; }
+
+  /* Always mounted (display:block) so compositor layer & WebGL DrawingBuffer stay pre-allocated */
+  #full-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  #panel-clip {
+    position: absolute;
+    display: block;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 22;
+  }
+
+  #panel-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Reduced-motion pure paper veil */
+  #reduced-veil {
+    position: absolute;
+    inset: 0;
+    background: var(--paper-1);
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 28;
+  }
+
+  /* Menu items stagger overlay (e) */
+  #menu-patch-canvas {
+    position: absolute;
+    display: none;
+    pointer-events: none;
+    z-index: 16;
+  }
+
+  #menu-items-layer {
+    position: absolute;
+    display: none;
+    pointer-events: none;
+    z-index: 18;
+  }
+
+  .menu-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: rgba(250, 246, 238, 0.86);
+    border: 1px solid rgba(226, 214, 192, 0.92);
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+
+  .size-A .menu-card {
+    background: transparent;
+    border-color: transparent;
+    padding: 0;
+    gap: 28px;
+  }
+
+  .size-C .menu-card {
+    background: transparent;
+    border-color: transparent;
+    padding: 0;
+    gap: 14px;
+  }
+
+  .size-B .menu-card {
+    padding: 12px 16px;
+    gap: 16px;
+  }
+
+  .size-D .menu-card {
+    padding: 10px 14px;
+    gap: 12px;
+  }
+
+  .menu-entry {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--ink-1);
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .size-A .menu-entry { font-size: 30px; gap: 16px; }
+  .size-B .menu-entry { font-size: 20px; gap: 10px; justify-content: center; }
+  .size-C .menu-entry { font-size: 16px; gap: 8px; }
+  .size-D .menu-entry { font-size: 18px; gap: 10px; justify-content: center; }
+
+  .menu-seal-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    background: var(--cinnabar-0);
+    color: var(--cinnabar-text);
+    border: 1px solid var(--cinnabar-1);
+    border-radius: 4px;
+    font-size: 11px;
+    letter-spacing: 0;
+    line-height: 1;
+    width: 26px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .size-B .menu-seal-dot,
+  .size-C .menu-seal-dot,
+  .size-D .menu-seal-dot {
+    width: 18px;
+    height: 20px;
+    font-size: 8px;
+    border-radius: 3px;
+  }
+
+  .menu-seal-spacer {
+    display: inline-block;
+    width: 26px;
+    flex-shrink: 0;
+  }
+
+  .size-B .menu-seal-spacer,
+  .size-C .menu-seal-spacer,
+  .size-D .menu-seal-spacer {
+    width: 18px;
+  }
+
+  /* Input shield: ONLY active during playback */
+  #input-shield {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  #input-shield.blocking {
+    pointer-events: auto;
+  }
+
+  /* Review dock: collapsed by default; tiny 22px dot on B/C/D in empty stage corner */
+  #review-dock {
+    position: fixed;
+    left: 10px;
+    bottom: 10px;
+    z-index: 60;
+    font-family: var(--font-serif);
+    font-size: 12px;
+    color: var(--ink-0);
+    max-width: calc(100vw - 16px);
+  }
+
+  .size-B #review-dock,
+  .size-D #review-dock {
+    left: 8px;
+    top: 60px;
+    bottom: auto;
+  }
+
+  .size-C #review-dock {
+    left: 8px;
+    top: 54px;
+    bottom: auto;
+  }
+
+  .review-pill {
+    appearance: none;
+    background: rgba(250, 246, 238, 0.88);
+    color: var(--ink-0);
+    border: 1px solid var(--cinnabar-0);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    line-height: 1.3;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .size-B #review-dock.collapsed .review-pill,
+  .size-C #review-dock.collapsed .review-pill,
+  .size-D #review-dock.collapsed .review-pill {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(250, 246, 238, 0.52);
+    border: 1px solid rgba(179, 50, 42, 0.55);
+    color: rgba(46, 40, 34, 0.78);
+    font-size: 10px;
+  }
+
+  .size-B #review-dock.collapsed .review-pill .pill-full,
+  .size-C #review-dock.collapsed .review-pill .pill-full,
+  .size-D #review-dock.collapsed .review-pill .pill-full {
+    display: none;
+  }
+
+  .review-pill .pill-dot {
+    display: none;
+  }
+
+  .size-B #review-dock.collapsed .review-pill .pill-dot,
+  .size-C #review-dock.collapsed .review-pill .pill-dot,
+  .size-D #review-dock.collapsed .review-pill .pill-dot {
+    display: inline;
+  }
+
+  #review-dock:not(.collapsed) .review-pill {
+    display: none;
+  }
+
+  .review-shell {
+    background: rgba(250, 246, 238, 0.96);
+    border: 1px solid var(--cinnabar-0);
+    border-radius: 6px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-width: 340px;
+  }
+
+  #review-dock.collapsed .review-shell {
+    display: none;
+  }
+
+  .review-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .review-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-2);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .review-meta strong {
+    color: var(--ink-0);
+    font-weight: 600;
+  }
+
+  .review-toggle {
+    appearance: none;
+    background: var(--paper-1);
+    color: var(--ink-0);
+    border: 1px solid var(--cinnabar-0);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+
+  .review-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .rv-btn {
+    appearance: none;
+    background: var(--paper-1);
+    color: var(--ink-0);
+    border: 1px solid var(--cinnabar-0);
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    line-height: 1.25;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .rv-btn:hover { background: var(--paper-2); }
+
+  .rv-btn.active {
+    background: var(--cinnabar-0);
+    color: var(--cinnabar-text);
+    border-color: var(--cinnabar-1);
+  }
+
+  .rv-btn.secondary {
+    border-color: var(--ink-2);
+    color: var(--ink-1);
+    background: var(--paper-0);
+  }
+
+  .rv-btn.secondary:hover { background: var(--paper-2); }
+
+  .rv-status {
+    font-size: 10px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body class="size-A">
+  <div id="stage">
+    <img id="bg-from" class="bg-img" alt="">
+    <img id="bg-to" class="bg-img" alt="">
+
+    <canvas id="menu-patch-canvas"></canvas>
+    <div id="menu-items-layer">
+      <div class="menu-card" id="menu-card"></div>
+    </div>
+
+    <canvas id="full-canvas"></canvas>
+    <div id="panel-clip">
+      <canvas id="panel-canvas"></canvas>
+    </div>
+
+    <div id="reduced-veil"></div>
+  </div>
+
+  <div id="input-shield" title="点击跳过转场"></div>
+
+  <div id="review-dock" class="collapsed">
+    <button id="btn-expand" class="review-pill" type="button" aria-label="展开转场审阅">
+      <span class="pill-full">转场审阅 ▾</span>
+      <span class="pill-dot">审</span>
+    </button>
+    <div class="review-shell">
+      <div class="review-top">
+        <div class="review-meta">
+          <strong>转场审阅</strong>
+          <span id="meta-size">A</span>
+          <span id="meta-state" class="rv-status">就绪</span>
+        </div>
+        <button id="btn-collapse" class="review-toggle" type="button">收起</button>
+      </div>
+      <div class="review-row" id="tr-buttons">
+        <button class="rv-btn" data-tr="seal" type="button">a 墨滴绘台</button>
+        <button class="rv-btn" data-tr="inkbleed" type="button">b 扫墨归卷</button>
+        <button class="rv-btn" data-tr="tabs" type="button">c 页签</button>
+        <button class="rv-btn" data-tr="brush_in" type="button">d 笔刷入</button>
+        <button class="rv-btn" data-tr="brush_out" type="button">d 笔刷出</button>
+        <button class="rv-btn" data-tr="menu_items" type="button">e 菜单项</button>
+      </div>
+      <div class="review-row">
+        <button id="btn-once" class="rv-btn secondary" type="button">单次播放</button>
+        <button id="btn-stop" class="rv-btn secondary" type="button">停止</button>
+        <span id="rv-hint" class="rv-status">点按钮循环 · 点画面跳过</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==========================================================================
+   * 沙河造人台 R17 转场演示页 (Performance-Hardened WebGL1)
+   * - 全部着色器编译、多分支预热绘制、纹理上传与图片 decode 均在 ready / prepare() 内完成并 gl.finish()
+   * - WebGL 画布常驻 display:block（用 opacity 切换显隐），播放窗口内零图层重建、零 DOM 布局读写、零对象分配
+   * - 内部渲染分辨率按 0.5–0.65x 上限缩放（fullGL ≤ 480px、panelGL ≤ 400px），CSS 线性放大
+   * - 播放窗口内每帧仅 gl.uniform* + 一次 gl.drawArrays()，墙钟硬截止保证 playP 误差 ≤20ms
+   * ========================================================================== */
+
+  const TRANSITION_NAMES = ['seal', 'inkbleed', 'tabs', 'brush_in', 'brush_out', 'menu_items'];
+  const ASSET_DIR = 'assets_r16_ui_mockup/transitions/';
+
+  const LAYOUTS = {
+    A: {
+      baseW: 1888, baseH: 1030,
+      view3d:       [310, 135, 515, 793],
+      panel:        [1128, 142, 732, 866],
+      haircutPanel: [1128, 142, 732, 866],
+      menuMask:     [1152, 316, 384, 396],
+      menuBox:      [1160, 368, 320, 290],
+      headAnchor:   [0.305, 0.305],
+      headTarget:   [0.305, 0.440],
+      headZoom:     2.25,
+      isPortrait:   false
+    },
+    B: {
+      baseW: 393, baseH: 852,
+      view3d:       [0, 52, 393, 480],
+      panel:        [0, 532, 393, 320],
+      haircutPanel: [0, 428, 393, 424],
+      menuMask:     [8, 456, 377, 310],
+      menuBox:      [54, 526, 285, 216],
+      headAnchor:   [0.500, 0.215],
+      headTarget:   [0.500, 0.305],
+      headZoom:     2.18,
+      isPortrait:   true
+    },
+    C: {
+      baseW: 852, baseH: 393,
+      view3d:       [12, 56, 397, 285],
+      panel:        [419, 56, 421, 329],
+      haircutPanel: [419, 56, 421, 329],
+      menuMask:     [478, 90, 232, 224],
+      menuBox:      [518, 126, 178, 142],
+      headAnchor:   [0.245, 0.285],
+      headTarget:   [0.245, 0.435],
+      headZoom:     2.22,
+      isPortrait:   false
+    },
+    D: {
+      baseW: 375, baseH: 667,
+      view3d:       [0, 52, 375, 344],
+      panel:        [0, 396, 375, 271],
+      haircutPanel: [0, 296, 375, 371],
+      menuMask:     [10, 422, 355, 245],
+      menuBox:      [50, 466, 275, 166],
+      headAnchor:   [0.500, 0.220],
+      headTarget:   [0.500, 0.310],
+      headZoom:     2.15,
+      isPortrait:   true
+    }
+  };
+
+  const DURATIONS = {
+    seal: 1450,
+    inkbleed: 1100,
+    tabs: 175,
+    brush_in: 440,
+    brush_out: 340,
+    menu_items: 420
+  };
+
+  const TRANSITION_META = {
+    seal:       { from: 'menu',         to: 'creator',      label: '墨滴绘台（菜单→造人台）' },
+    inkbleed:   { from: 'creator',      to: 'menu',         label: '扫墨归卷（造人台→菜单）' },
+    tabs:       { from: 'creator',      to: 'creator_head', label: '页签切换（身体→头部）' },
+    brush_in:   { from: 'creator_head', to: 'haircut',      label: '笔刷入（头部→理发）' },
+    brush_out:  { from: 'haircut',      to: 'creator_head', label: '笔刷出（理发→头部）' },
+    menu_items: { from: 'menu',         to: 'menu',         label: '主菜单项依次淡入' }
+  };
+
+  const REDUCED_TOTAL_MS = 300;
+  const LOOP_HOLD_MS = 800;
+  const LOOP_RESET_MS = 360;
+
+  // Internal WebGL backing resolution caps (0.5-0.65x feel, super fast on SwiftShader)
+  const FULL_MAX_EDGE = 480;
+  const PANEL_MAX_EDGE = 400;
+
+  // DOM references
+  const bgFromEl = document.getElementById('bg-from');
+  const bgToEl = document.getElementById('bg-to');
+  const fullCanvas = document.getElementById('full-canvas');
+  const panelClipEl = document.getElementById('panel-clip');
+  const panelCanvas = document.getElementById('panel-canvas');
+  const reducedVeilEl = document.getElementById('reduced-veil');
+  const menuPatchCanvas = document.getElementById('menu-patch-canvas');
+  const menuItemsLayer = document.getElementById('menu-items-layer');
+  const menuCardEl = document.getElementById('menu-card');
+  const inputShield = document.getElementById('input-shield');
+  const reviewDock = document.getElementById('review-dock');
+  const metaSizeEl = document.getElementById('meta-size');
+  const metaStateEl = document.getElementById('meta-state');
+  const btnExpand = document.getElementById('btn-expand');
+  const btnCollapse = document.getElementById('btn-collapse');
+  const btnOnce = document.getElementById('btn-once');
+  const btnStop = document.getElementById('btn-stop');
+  const trButtons = Array.from(document.querySelectorAll('#tr-buttons .rv-btn'));
+
+  // Build menu item DOM once
+  const MENU_ENTRIES_TEXT = ['开始游戏', '沙河造人台', '设置'];
+  const menuEntryEls = [];
+  MENU_ENTRIES_TEXT.forEach((label, idx) => {
+    const row = document.createElement('div');
+    row.className = 'menu-entry';
+    if (idx === 0) {
+      row.innerHTML = `<span class="menu-seal-dot">沙河</span><span>${label}</span>`;
+    } else {
+      row.innerHTML = `<span class="menu-seal-spacer"></span><span>${label}</span>`;
+    }
+    menuCardEl.appendChild(row);
+    menuEntryEls.push(row);
+  });
+
+  // Reduced motion
+  const reducedMotionMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let prefersReduced = reducedMotionMQ ? reducedMotionMQ.matches : false;
+  if (reducedMotionMQ && reducedMotionMQ.addEventListener) {
+    reducedMotionMQ.addEventListener('change', (e) => { prefersReduced = e.matches; });
+  }
+
+  function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+  function easeOutCubic(t) { t = clamp01(t); return 1 - Math.pow(1 - t, 3); }
+
+  function detectSize(vw, vh) {
+    if (vw >= 1001) return 'A';
+    if (vh <= 520) return 'C';
+    return vh >= 760 ? 'B' : 'D';
+  }
+
+  function getCoverTransform(vw, vh, baseW, baseH) {
+    const scale = Math.max(vw / baseW, vh / baseH);
+    const ox = (vw - baseW * scale) * 0.5;
+    const oy = (vh - baseH * scale) * 0.5;
+    return { scale, ox, oy };
+  }
+
+  function mapRect(rect, tf) {
+    return {
+      x: tf.ox + rect[0] * tf.scale,
+      y: tf.oy + rect[1] * tf.scale,
+      w: rect[2] * tf.scale,
+      h: rect[3] * tf.scale
+    };
+  }
+
+  // Asset store (zero 404s, preloaded + decoded per size)
+  const ASSET_KEYS = ['menu', 'creator', 'creator_head', 'haircut', 'makeup'];
+  const assetCache = new Map();
+  let currentSize = detectSize(window.innerWidth, window.innerHeight);
+
+  function makeFallbackCanvas(label, sizeKey) {
+    const layout = LAYOUTS[sizeKey] || LAYOUTS.A;
+    const c = document.createElement('canvas');
+    c.width = Math.min(layout.baseW, 640);
+    c.height = Math.round(c.width * (layout.baseH / layout.baseW));
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#F6F0E4';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#EFE7D6';
+    ctx.fillRect(0, c.height * 0.52, c.width, c.height * 0.48);
+    ctx.fillStyle = '#5D5348';
+    ctx.font = '16px "Songti SC", serif';
+    ctx.fillText(label, 20, 32);
+    return c;
+  }
+
+  function getAsset(key, sizeKey) {
+    const cacheKey = `${key}_${sizeKey}`;
+    if (assetCache.has(cacheKey)) return assetCache.get(cacheKey);
+    const url = `${ASSET_DIR}${key}_${sizeKey}.jpg`;
+    const entry = { loaded: false, source: null, url, isCanvas: false, promise: null };
+    entry.promise = new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        const done = () => {
+          entry.loaded = true;
+          entry.source = img;
+          entry.isCanvas = false;
+          resolve(entry);
+        };
+        if (img.decode) img.decode().then(done, done);
+        else done();
+      };
+      img.onerror = () => {
+        entry.loaded = true;
+        entry.source = makeFallbackCanvas(`${key}_${sizeKey}`, sizeKey);
+        entry.isCanvas = true;
+        resolve(entry);
+      };
+      img.src = url;
+    });
+    assetCache.set(cacheKey, entry);
+    return entry;
+  }
+
+  function preloadSize(sizeKey) {
+    return Promise.all(ASSET_KEYS.map((k) => getAsset(k, sizeKey).promise));
+  }
+
+  function setImgFromAsset(imgEl, asset) {
+    if (!asset || !asset.loaded) return;
+    if (imgEl.dataset.ckey === asset.url) return;
+    if (asset.isCanvas) {
+      try { imgEl.src = asset.source.toDataURL(); } catch (_) {}
+    } else {
+      imgEl.src = asset.url;
+    }
+    imgEl.dataset.ckey = asset.url;
+  }
+
+  /* ==========================================================================
+   * Menu paper patch builder
+   * ========================================================================== */
+  let menuPatchBuiltFor = '';
+
+  function buildMenuPaperPatch(sizeKey) {
+    const asset = getAsset('menu', sizeKey);
+    if (!asset || !asset.loaded || !asset.source) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const layout = LAYOUTS[sizeKey];
+    const tf = getCoverTransform(vw, vh, layout.baseW, layout.baseH);
+    const mr = mapRect(layout.menuMask, tf);
+    const key = `${sizeKey}_${vw}x${vh}`;
+    if (menuPatchBuiltFor === key) return;
+    menuPatchBuiltFor = key;
+
+    const w = Math.max(4, Math.round(mr.w));
+    const h = Math.max(4, Math.round(mr.h));
+    menuPatchCanvas.style.left = mr.x + 'px';
+    menuPatchCanvas.style.top = mr.y + 'px';
+    menuPatchCanvas.style.width = w + 'px';
+    menuPatchCanvas.style.height = h + 'px';
+    menuPatchCanvas.width = w;
+    menuPatchCanvas.height = h;
+
+    const ctx = menuPatchCanvas.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+
+    const src = asset.source;
+    const sw = src.naturalWidth || src.width;
+    const sh = src.naturalHeight || src.height;
+
+    if (layout.isPortrait) {
+      const sy = clamp01(layout.menuMask[1] / layout.baseH) * sh;
+      const shCrop = clamp01(layout.menuMask[3] / layout.baseH) * sh;
+      const stripW = Math.max(8, Math.round(sw * 0.08));
+      const stripX = Math.max(0, sw - stripW - Math.round(sw * 0.02));
+      ctx.drawImage(src, stripX, sy, stripW, shCrop, 0, 0, w, h);
+    } else {
+      const sampleC = document.createElement('canvas');
+      sampleC.width = 4;
+      sampleC.height = 64;
+      const sctx = sampleC.getContext('2d');
+      const sx = Math.round(sw * 0.945);
+      const swCrop = Math.max(4, Math.round(sw * 0.035));
+      const sy = clamp01(layout.menuMask[1] / layout.baseH) * sh;
+      const shCrop = clamp01(layout.menuMask[3] / layout.baseH) * sh;
+      sctx.drawImage(src, sx, sy, swCrop, shCrop, 0, 0, 4, 64);
+
+      let cTop = '#F4EDE0', cMid = '#EFE6D5', cBot = '#E8DDC8';
+      try {
+        const d = sctx.getImageData(0, 0, 4, 64).data;
+        const avgRow = (row) => {
+          let r = 0, g = 0, b = 0;
+          for (let x = 0; x < 4; x++) {
+            const idx = (row * 4 + x) * 4;
+            r += d[idx]; g += d[idx + 1]; b += d[idx + 2];
+          }
+          return `rgb(${Math.round(r / 4)},${Math.round(g / 4)},${Math.round(b / 4)})`;
+        };
+        cTop = avgRow(4);
+        cMid = avgRow(32);
+        cBot = avgRow(59);
+      } catch (_) {}
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, cTop);
+      grad.addColorStop(0.5, cMid);
+      grad.addColorStop(1, cBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    const maskC = document.createElement('canvas');
+    maskC.width = w;
+    maskC.height = h;
+    const mctx = maskC.getContext('2d');
+    const fx = Math.min(46, w * 0.22);
+    const fy = Math.min(42, h * 0.22);
+
+    mctx.fillStyle = '#000';
+    mctx.fillRect(fx, fy, Math.max(1, w - fx * 2), Math.max(1, h - fy * 2));
+
+    const gL = mctx.createLinearGradient(0, 0, fx, 0);
+    gL.addColorStop(0, 'rgba(0,0,0,0)'); gL.addColorStop(1, 'rgba(0,0,0,1)');
+    mctx.fillStyle = gL; mctx.fillRect(0, fy, fx, Math.max(1, h - fy * 2));
+
+    const gR = mctx.createLinearGradient(w - fx, 0, w, 0);
+    gR.addColorStop(0, 'rgba(0,0,0,1)'); gR.addColorStop(1, 'rgba(0,0,0,0)');
+    mctx.fillStyle = gR; mctx.fillRect(w - fx, fy, fx, Math.max(1, h - fy * 2));
+
+    const gT = mctx.createLinearGradient(0, 0, 0, fy);
+    gT.addColorStop(0, 'rgba(0,0,0,0)'); gT.addColorStop(1, 'rgba(0,0,0,1)');
+    mctx.fillStyle = gT; mctx.fillRect(fx, 0, Math.max(1, w - fx * 2), fy);
+
+    const gB = mctx.createLinearGradient(0, h - fy, 0, h);
+    gB.addColorStop(0, 'rgba(0,0,0,1)'); gB.addColorStop(1, 'rgba(0,0,0,0)');
+    mctx.fillStyle = gB; mctx.fillRect(fx, h - fy, Math.max(1, w - fx * 2), fy);
+
+    const corners = [
+      [fx, fy, 0, 0, fx, fy],
+      [w - fx, fy, w - fx, 0, fx, fy],
+      [fx, h - fy, 0, h - fy, fx, fy],
+      [w - fx, h - fy, w - fx, h - fy, fx, fy]
+    ];
+    for (let i = 0; i < 4; i++) {
+      const [cx, cy, rx, ry, rw, rh] = corners[i];
+      const rad = Math.max(fx, fy);
+      const rg = mctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      rg.addColorStop(0, 'rgba(0,0,0,1)');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      mctx.fillStyle = rg;
+      mctx.fillRect(rx, ry, rw, rh);
+    }
+
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(maskC, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ==========================================================================
+   * WebGL1 Shaders (Branch-early-out optimized for SwiftShader ≥120fps)
+   * ========================================================================== */
+
+  const VERT_SRC = `
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main() {
+      vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+
+  const GLSL_COMMON = `
+    precision mediump float;
+
+    float hash21(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+
+    vec3 triFacet(vec2 p, float scale) {
+      vec2 s = p * scale;
+      vec2 i = floor(s);
+      vec2 f = fract(s);
+      float upper = step(1.0, f.x + f.y);
+      vec2 id = i + vec2(upper * 0.5, upper * 0.37);
+      vec2 ctr = (i + mix(vec2(0.33, 0.33), vec2(0.67, 0.67), upper)) / scale;
+      float h = hash21(id + vec2(3.1, 7.7));
+      return vec3(ctr, h);
+    }
+
+    vec2 coverUv(vec2 uv, vec2 canvasRes, vec2 texRes) {
+      float cAspect = canvasRes.x / max(canvasRes.y, 1.0);
+      float tAspect = texRes.x / max(texRes.y, 1.0);
+      vec2 outUv = uv;
+      if (cAspect > tAspect) {
+        float scale = tAspect / cAspect;
+        outUv.y = (uv.y - 0.5) * scale + 0.5;
+      } else {
+        float scale = cAspect / tAspect;
+        outUv.x = (uv.x - 0.5) * scale + 0.5;
+      }
+      return clamp(outUv, 0.0, 1.0);
+    }
+
+    // Fast low-poly calligraphy stroke with early-outs for inactive / finished strokes
+    vec3 evalPolyStroke(vec2 p, vec2 a, vec2 b, float halfW, float prog, float nibLen, float seed) {
+      if (prog <= 0.001) return vec3(0.0);
+
+      vec2 ab = b - a;
+      float L = max(length(ab), 0.0001);
+      vec2 dir = ab / L;
+      vec2 perp = vec2(-dir.y, dir.x);
+      vec2 rel = p - a;
+      float along = dot(rel, dir) / L;
+      float across = dot(rel, perp);
+
+      // Coarse bounding box reject (huge speedup on SwiftShader)
+      if (abs(across) > halfW * 1.32 || along < -0.14 || along > 1.14) {
+        return vec3(0.0);
+      }
+
+      float seg = floor(clamp(along, 0.0, 0.999) * 3.0);
+      float bend = (fract(seg * 0.37 + seed * 0.19) - 0.5) * 0.12 * halfW;
+      float ac = across - bend;
+
+      float qAlong = floor(clamp(along, 0.0, 0.999) * 5.0) * 0.2;
+      float edgeFacet = (hash21(vec2(qAlong * 7.0 + seed, ac > 0.0 ? 1.0 : 2.0)) - 0.5) * 0.11;
+      float startPress = 1.0 + 0.08 * (1.0 - smoothstep(0.0, 0.18, along));
+      float endTaper = 1.0 - 0.24 * smoothstep(0.80, 1.05, along);
+      float bodyHalfW = halfW * clamp(startPress * endTaper + edgeFacet, 0.48, 1.16);
+
+      float head = mix(-0.04, 1.04 + nibLen, prog);
+      float normAc = clamp(ac / max(bodyHalfW, 0.0001), -1.3, 1.3);
+      float tipPoint = (1.0 - abs(clamp(normAc, -1.0, 1.0))) * (nibLen * 0.34);
+      float slant = clamp(normAc, -1.0, 1.0) * (nibLen * 0.08) * (seed > 2.5 ? 1.0 : -1.0);
+      float front = head + tipPoint + slant;
+
+      float insideBand = 1.0 - smoothstep(bodyHalfW - 0.006, bodyHalfW + 0.006, abs(ac));
+      float inSegment = smoothstep(-0.03, 0.01, along) * (1.0 - smoothstep(0.99, 1.04, along));
+      float behindFront = smoothstep(-0.010, 0.010, front - along);
+      float started = smoothstep(0.0, 0.025, prog);
+      float revealed = insideBand * inSegment * behindFront * started;
+
+      // Skip nib + feibai calculation when stroke is complete or pixel is outside nib
+      if (prog >= 0.995) return vec3(revealed, 0.0, 0.0);
+      float s = (front - along) / max(nibLen, 0.001);
+      if (s < -0.02 || s > 1.02) return vec3(revealed, 0.0, 0.0);
+
+      float inNibLen = smoothstep(-0.02, 0.06, s) * (1.0 - smoothstep(0.84, 1.02, s)) *
+                       smoothstep(-0.10, 0.0, along) * (1.0 - smoothstep(1.0, 1.12, along));
+      float nibProfile = mix(0.86, 1.05, smoothstep(0.0, 0.24, s)) * (1.0 - 0.20 * smoothstep(0.66, 1.0, s));
+      float nibHalfW = bodyHalfW * nibProfile;
+      float inNibWidth = 1.0 - smoothstep(nibHalfW - 0.006, nibHalfW + 0.006, abs(ac));
+
+      float feibaiCut = 0.0;
+      float tailT = 0.0;
+      if (s > 0.44) {
+        tailT = clamp((s - 0.44) / 0.56, 0.0, 1.0);
+        float wSlit = 0.012 + 0.048 * tailT;
+        float slit1 = 1.0 - smoothstep(wSlit * 0.35, wSlit, abs(normAc - 0.40));
+        float slit2 = 1.0 - smoothstep(wSlit * 0.35, wSlit * 0.85, abs(normAc + 0.16));
+        float slit3 = 1.0 - smoothstep(wSlit * 0.35, wSlit * 1.05, abs(normAc + 0.64));
+        feibaiCut = clamp((slit1 + slit2 + slit3) * smoothstep(0.06, 0.36, tailT), 0.0, 1.0);
+      }
+
+      float strokeVis = smoothstep(0.0, 0.05, prog) * (1.0 - smoothstep(0.92, 1.0, prog));
+      float brushAlpha = inNibLen * inNibWidth * (1.0 - 0.86 * feibaiCut) * strokeVis;
+
+      float facetBand = floor(clamp(s, 0.0, 0.99) * 3.0) * 0.22 + abs(normAc) * 0.85;
+      float tone = facetBand < 0.42 ? 0.0 : (facetBand < 0.82 ? 1.0 : 2.0);
+      if (tailT > 0.58) tone = min(2.0, tone + 1.0);
+
+      return vec3(revealed, brushAlpha, tone);
+    }
+
+    vec3 inkToneColor(float tone) {
+      vec3 c0 = vec3(0.118, 0.102, 0.090);
+      vec3 c1 = vec3(0.208, 0.180, 0.153);
+      vec3 c2 = vec3(0.341, 0.302, 0.259);
+      return tone < 0.5 ? c0 : (tone < 1.5 ? c1 : c2);
+    }
+  `;
+
+  // 1. SEAL (Menu -> Creator, 1450ms — identical T14 choreography & visuals, fast early-outs)
+  const SEAL_FRAG_SRC = GLSL_COMMON + `
+    uniform sampler2D uFrom;
+    uniform sampler2D uTo;
+    uniform vec2 uRes;
+    uniform vec2 uFromRes;
+    uniform vec2 uToRes;
+    uniform float uProgress;
+    uniform vec2 uDropCenter;
+    uniform vec4 uView3d;
+    uniform vec4 uPanel;
+    varying vec2 vUv;
+
+    void main() {
+      float t = clamp(uProgress, 0.0, 1.0);
+      float aspect = uRes.x / max(uRes.y, 1.0);
+      vec2 p = vec2(vUv.x * aspect, vUv.y);
+      vec2 dropP = vec2(uDropCenter.x * aspect, uDropCenter.y);
+
+      float p1 = clamp((t - 0.30) / 0.16, 0.0, 1.0);
+      float p2 = clamp((t - 0.49) / 0.16, 0.0, 1.0);
+      float p3 = clamp((t - 0.68) / 0.17, 0.0, 1.0);
+      p1 = p1 * p1 * (3.0 - 2.0 * p1);
+      p2 = p2 * p2 * (3.0 - 2.0 * p2);
+      p3 = p3 * p3 * (3.0 - 2.0 * p3);
+
+      vec3 s1 = vec3(0.0);
+      vec3 s2 = vec3(0.0);
+      vec3 s3 = vec3(0.0);
+
+      if (t > 0.30) {
+        if (aspect > 1.1) {
+          float figMidX = (uView3d.x + uView3d.z) * 0.5 * aspect;
+          float panelX0 = uPanel.x * aspect;
+          float lCx = figMidX * 0.5;
+          float lHalfW = figMidX * 0.53;
+          s1 = evalPolyStroke(p, vec2(lCx - 0.015 * aspect, -0.02), vec2(lCx + 0.01 * aspect, 1.02), lHalfW, p1, 0.25, 1.1);
+          if (p2 > 0.0) {
+            float rCx = (figMidX + panelX0) * 0.5;
+            float rHalfW = (panelX0 - figMidX) * 0.56;
+            s2 = evalPolyStroke(p, vec2(rCx + 0.01 * aspect, -0.02), vec2(rCx - 0.01 * aspect, 1.02), rHalfW, p2, 0.25, 2.7);
+          }
+          if (p3 > 0.0) {
+            float pCx = (panelX0 + aspect) * 0.5;
+            float pHalfW = (aspect - panelX0) * 0.54;
+            s3 = evalPolyStroke(p, vec2(pCx - 0.01 * aspect, -0.02), vec2(pCx + 0.01 * aspect, 1.02), pHalfW, p3, 0.26, 4.3);
+          }
+        } else {
+          float stageBot = uPanel.y;
+          float halfStageW = 0.275 * aspect;
+          s1 = evalPolyStroke(p, vec2(0.24 * aspect, -0.02), vec2(0.25 * aspect, stageBot - 0.01), halfStageW, p1, 0.28, 1.3);
+          if (p2 > 0.0) {
+            s2 = evalPolyStroke(p, vec2(0.76 * aspect, -0.02), vec2(0.75 * aspect, stageBot - 0.01), halfStageW, p2, 0.28, 2.9);
+          }
+          if (p3 > 0.0) {
+            float pCy = (stageBot + 1.0) * 0.5;
+            float pHalfH = (1.0 - stageBot) * 0.53;
+            s3 = evalPolyStroke(p, vec2(-0.02 * aspect, pCy - 0.01), vec2(1.02 * aspect, pCy + 0.01), pHalfH, p3, 0.30, 4.5);
+          }
+        }
+      }
+
+      float revealed = max(max(s1.x, s2.x), s3.x);
+      float finalSettle = smoothstep(0.86, 0.95, t);
+      revealed = max(revealed, finalSettle);
+
+      vec3 cinnabar = vec3(0.702, 0.196, 0.165);
+      vec3 toyPink  = vec3(0.886, 0.447, 0.522);
+      vec3 inkDark  = vec3(0.118, 0.102, 0.090);
+      float gridScale = aspect > 1.1 ? 16.0 : 19.0;
+
+      vec3 col;
+      if (revealed >= 0.999) {
+        // Fast path: pixel already painted by brush -> skip menu + ink pool completely
+        col = texture2D(uTo, coverUv(vUv, uRes, uToRes)).rgb;
+      } else {
+        vec3 colFrom = texture2D(uFrom, coverUv(vUv, uRes, uFromRes)).rgb;
+        float poolFade = 1.0 - finalSettle;
+        vec3 baseCol = colFrom;
+
+        if (poolFade > 0.002) {
+          float spreadT = clamp((t - 0.06) / 0.26, 0.0, 1.0);
+          float spreadEase = spreadT * spreadT * (3.0 - 2.0 * spreadT);
+          float maxPoolR = aspect > 1.1 ? 0.58 : 0.46;
+          float poolR = mix(0.035, maxPoolR, spreadEase) * smoothstep(0.0, 0.05, t);
+
+          if (length(p - dropP) < poolR + 0.14) {
+            vec3 tf = triFacet(p, gridScale);
+            float distFacet = length(tf.xy - dropP);
+            float jitter = (tf.z - 0.5) * 0.085;
+            float poolEdge = poolR - (distFacet + jitter);
+            float inPool = smoothstep(-0.004, 0.004, poolEdge);
+            float tideRing = smoothstep(-0.042, -0.002, poolEdge) * (1.0 - inPool);
+
+            vec3 inkMid   = vec3(0.196, 0.169, 0.145);
+            vec3 inkLight = vec3(0.310, 0.271, 0.231);
+            vec3 inkPale  = vec3(0.455, 0.408, 0.353);
+            vec3 tideCol  = vec3(0.565, 0.518, 0.451);
+
+            float normR = clamp((distFacet + jitter * 0.6) / max(poolR, 0.01), 0.0, 1.0);
+            vec3 poolCol = normR < 0.30 ? inkDark :
+                           (normR < 0.56 ? inkMid :
+                           (normR < 0.78 ? inkLight : inkPale));
+            poolCol *= (0.94 + 0.12 * tf.z);
+
+            if (t < 0.28) {
+              float dropT = clamp(t / 0.12, 0.0, 1.0);
+              float dropEase = 1.0 - pow(1.0 - dropT, 3.0);
+              float dropVis = smoothstep(0.0, 0.04, t) * (1.0 - smoothstep(0.16, 0.28, t));
+              float dropR = mix(0.085, 0.055, dropEase);
+              float inDrop = (1.0 - smoothstep(dropR - 0.005, dropR + 0.005, distFacet + jitter * 0.4)) * dropVis;
+              poolCol = mix(poolCol, cinnabar * (0.92 + 0.14 * tf.z), inDrop * 0.92);
+            }
+
+            baseCol = mix(baseCol, tideCol, tideRing * 0.42 * poolFade);
+            baseCol = mix(baseCol, poolCol, inPool * 0.90 * poolFade);
+          }
+        }
+
+        if (revealed > 0.001) {
+          vec3 colTo = texture2D(uTo, coverUv(vUv, uRes, uToRes)).rgb;
+          col = mix(baseCol, colTo, revealed);
+        } else {
+          col = baseCol;
+        }
+      }
+
+      // Active faceted brush head
+      float bA = 0.0;
+      vec3 bCol = inkDark;
+      if (s1.y > bA) { bA = s1.y; bCol = inkToneColor(s1.z); }
+      if (s2.y > bA) { bA = s2.y; bCol = inkToneColor(s2.z); }
+      if (s3.y > bA) { bA = s3.y; bCol = inkToneColor(s3.z); }
+      if (bA > 0.001) col = mix(col, bCol, bA * 0.94);
+
+      // Step 4 low-poly pink & cinnabar settle flecks
+      if (t > 0.86 && t < 0.985) {
+        float fleckEnv = smoothstep(0.86, 0.90, t) * (1.0 - smoothstep(0.93, 0.985, t));
+        if (length(p - dropP) < 0.38) {
+          vec3 ff = triFacet(p + vec2(0.0, (1.0 - t) * 0.05), gridScale * 1.45);
+          float dFleck = length(ff.xy - dropP);
+          float isFleck = step(0.945, ff.z) * step(dFleck, 0.32) * step(0.05, dFleck);
+          vec3 fCol = ff.z > 0.975 ? cinnabar : toyPink;
+          col = mix(col, fCol, isFleck * fleckEnv * 0.72);
+        }
+      }
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  // 2. INKBLEED (Creator -> Menu, 1100ms — early-out optimized)
+  const INKBLEED_FRAG_SRC = GLSL_COMMON + `
+    uniform sampler2D uFrom;
+    uniform sampler2D uTo;
+    uniform vec2 uRes;
+    uniform vec2 uFromRes;
+    uniform vec2 uToRes;
+    uniform float uProgress;
+    uniform vec2 uDropCenter;
+    uniform vec4 uView3d;
+    uniform vec4 uPanel;
+    varying vec2 vUv;
+
+    void main() {
+      float t = clamp(uProgress, 0.0, 1.0);
+      float aspect = uRes.x / max(uRes.y, 1.0);
+      vec2 p = vec2(vUv.x * aspect, vUv.y);
+      vec2 dropP = vec2(uDropCenter.x * aspect, uDropCenter.y);
+
+      float revealed = smoothstep(0.58, 0.68, t);
+      float bA = 0.0;
+      vec3 bCol = vec3(0.118, 0.102, 0.090);
+
+      if (t < 0.68) {
+        float p1 = clamp(t / 0.30, 0.0, 1.0);
+        float p2 = clamp((t - 0.18) / 0.30, 0.0, 1.0);
+        float p3 = clamp((t - 0.36) / 0.28, 0.0, 1.0);
+        p1 = p1 * p1 * (3.0 - 2.0 * p1);
+        p2 = p2 * p2 * (3.0 - 2.0 * p2);
+        p3 = p3 * p3 * (3.0 - 2.0 * p3);
+
+        vec3 s1, s2, s3;
+        if (aspect > 1.1) {
+          float pxMid = (uPanel.x + uPanel.z) * 0.5 * aspect;
+          float vxMid = (uView3d.x + uView3d.z) * 0.5 * aspect;
+          s1 = evalPolyStroke(p, vec2(pxMid + 0.04 * aspect, 1.04), vec2(pxMid - 0.04 * aspect, -0.04), 0.32 * aspect, p1, 0.26, 1.7);
+          s2 = evalPolyStroke(p, vec2(vxMid + 0.04 * aspect, -0.04), vec2(vxMid - 0.04 * aspect, 1.04), 0.34 * aspect, p2, 0.26, 3.1);
+          s3 = evalPolyStroke(p, vec2(aspect + 0.04, 0.50), vec2(-0.04, 0.50), 0.62, p3, 0.24, 4.9);
+        } else {
+          float pyMid = (uPanel.y + uPanel.w) * 0.5;
+          float vyMid = (uView3d.y + uView3d.w) * 0.5;
+          s1 = evalPolyStroke(p, vec2(1.06 * aspect, pyMid + 0.02), vec2(-0.06 * aspect, pyMid - 0.02), 0.28, p1, 0.30, 1.9);
+          s2 = evalPolyStroke(p, vec2(-0.06 * aspect, vyMid), vec2(1.06 * aspect, vyMid + 0.02), 0.32, p2, 0.30, 3.3);
+          s3 = evalPolyStroke(p, vec2(1.06 * aspect, 0.08), vec2(-0.06 * aspect, 0.08), 0.20, p3, 0.26, 4.7);
+        }
+
+        revealed = max(revealed, max(max(s1.x, s2.x), s3.x));
+        if (s1.y > bA) { bA = s1.y; bCol = inkToneColor(s1.z); }
+        if (s2.y > bA) { bA = s2.y; bCol = inkToneColor(s2.z); }
+        if (s3.y > bA) { bA = s3.y; bCol = inkToneColor(s3.z); }
+      }
+
+      vec3 col;
+      if (revealed <= 0.001) {
+        col = texture2D(uFrom, coverUv(vUv, uRes, uFromRes)).rgb;
+      } else if (revealed >= 0.999) {
+        col = texture2D(uTo, coverUv(vUv, uRes, uToRes)).rgb;
+      } else {
+        vec3 colFrom = texture2D(uFrom, coverUv(vUv, uRes, uFromRes)).rgb;
+        vec3 colTo   = texture2D(uTo,   coverUv(vUv, uRes, uToRes)).rgb;
+        col = mix(colFrom, colTo, revealed);
+      }
+
+      if (bA > 0.001) col = mix(col, bCol, bA * 0.92);
+
+      // Low-poly ink pool gathers briefly around center and retracts cleanly to 0 by t=0.92
+      if (t > 0.28 && t < 0.92) {
+        float gatherIn   = smoothstep(0.28, 0.50, t);
+        float retractOut = 1.0 - smoothstep(0.54, 0.90, t);
+        float poolR = (aspect > 1.1 ? 0.36 : 0.28) * gatherIn * retractOut;
+        if (poolR > 0.005 && length(p - dropP) < poolR + 0.12) {
+          float gridScale = aspect > 1.1 ? 16.0 : 19.0;
+          vec3 tf = triFacet(p, gridScale);
+          float distFacet = length(tf.xy - dropP);
+          float jitter = (tf.z - 0.5) * 0.07;
+          float poolEdge = poolR - (distFacet + jitter);
+          float inPool = smoothstep(-0.004, 0.004, poolEdge);
+          float tideRing = smoothstep(-0.036, -0.002, poolEdge) * (1.0 - inPool);
+
+          vec3 inkDark  = vec3(0.118, 0.102, 0.090);
+          vec3 inkMid   = vec3(0.208, 0.180, 0.153);
+          vec3 inkLight = vec3(0.341, 0.302, 0.259);
+          vec3 tideCol  = vec3(0.565, 0.518, 0.451);
+
+          float normR = clamp((distFacet + jitter * 0.5) / max(poolR, 0.01), 0.0, 1.0);
+          vec3 poolCol = normR < 0.35 ? inkDark : (normR < 0.70 ? inkMid : inkLight);
+          poolCol *= (0.94 + 0.12 * tf.z);
+
+          float env = smoothstep(0.28, 0.38, t) * (1.0 - smoothstep(0.84, 0.92, t));
+          col = mix(col, tideCol, tideRing * 0.36 * env);
+          col = mix(col, poolCol, inPool * 0.84 * env);
+        }
+      }
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  // 3. TABS (Body -> Head, <=200ms)
+  const TABS_FRAG_SRC = GLSL_COMMON + `
+    uniform sampler2D uFrom;
+    uniform sampler2D uTo;
+    uniform vec2 uRes;
+    uniform vec2 uFromRes;
+    uniform vec2 uToRes;
+    uniform float uProgress;
+    uniform vec4 uView3d;
+    uniform vec4 uPanel;
+    uniform vec2 uHeadAnchor;
+    uniform vec2 uHeadTarget;
+    uniform float uHeadZoom;
+    uniform float uIsPortrait;
+    varying vec2 vUv;
+
+    void main() {
+      float t = clamp(uProgress, 0.0, 1.0);
+      float e = 1.0 - pow(1.0 - t, 3.0);
+
+      vec2 uvBaseFrom = coverUv(vUv, uRes, uFromRes);
+      vec2 uvBaseTo   = coverUv(vUv, uRes, uToRes);
+
+      float inView = step(uView3d.x, vUv.x) * step(vUv.x, uView3d.z) *
+                     step(uView3d.y, vUv.y) * step(vUv.y, uView3d.w);
+      float inPanel = step(uPanel.x, vUv.x) * step(vUv.x, uPanel.z) *
+                      step(uPanel.y, vUv.y) * step(vUv.y, uPanel.w);
+
+      if (inView > 0.5) {
+        float zoom = exp(mix(0.0, log(uHeadZoom), e));
+        vec2 curTarget = mix(uHeadAnchor, uHeadTarget, e);
+        vec2 fromSampleUv = (vUv - curTarget) / zoom + uHeadAnchor;
+        float toZoom = zoom / uHeadZoom;
+        vec2 toSampleUv = (vUv - curTarget) / max(toZoom, 0.01) + uHeadTarget;
+
+        vec3 cFrom = texture2D(uFrom, coverUv(fromSampleUv, uRes, uFromRes)).rgb;
+        vec3 cTo   = texture2D(uTo,   coverUv(toSampleUv,   uRes, uToRes)).rgb;
+
+        float sw = smoothstep(0.50, 0.62, e);
+        gl_FragColor = vec4(mix(cFrom, cTo, sw), 1.0);
+        return;
+      }
+
+      if (inPanel > 0.5) {
+        float axis = uIsPortrait > 0.5
+          ? (vUv.x - uPanel.x) / max(uPanel.z - uPanel.x, 0.001)
+          : (vUv.y - uPanel.y) / max(uPanel.w - uPanel.y, 0.001);
+        float soft = uIsPortrait > 0.5 ? (10.0 / max(uRes.x * (uPanel.z - uPanel.x), 1.0))
+                                       : (10.0 / max(uRes.y * (uPanel.w - uPanel.y), 1.0));
+        float front = mix(-soft, 1.0 + soft, e);
+        float m = 1.0 - smoothstep(front - soft, front + soft, axis);
+        vec3 cFrom = texture2D(uFrom, uvBaseFrom).rgb;
+        vec3 cTo   = texture2D(uTo,   uvBaseTo).rgb;
+        gl_FragColor = vec4(mix(cFrom, cTo, m), 1.0);
+        return;
+      }
+
+      vec3 cFrom = texture2D(uFrom, uvBaseFrom).rgb;
+      vec3 cTo   = texture2D(uTo,   uvBaseTo).rgb;
+      gl_FragColor = vec4(mix(cFrom, cTo, step(0.5, e)), 1.0);
+    }
+  `;
+
+  // 4. BRUSH_IN / BRUSH_OUT (Strictly inside panel rect)
+  const BRUSH_FRAG_SRC = GLSL_COMMON + `
+    uniform sampler2D uFrom;
+    uniform sampler2D uTo;
+    uniform vec2 uFullRes;
+    uniform vec2 uFromRes;
+    uniform vec2 uToRes;
+    uniform vec4 uPanelUv;
+    uniform float uProgress;
+    uniform float uReverse;
+    uniform float uIsPortrait;
+    varying vec2 vUv;
+
+    void main() {
+      float t = clamp(uProgress, 0.0, 1.0);
+      float e = -(cos(3.14159265 * t) - 1.0) * 0.5;
+
+      vec2 fullUv = mix(uPanelUv.xy, uPanelUv.zw, vUv);
+      float pW = max((uPanelUv.z - uPanelUv.x) * uFullRes.x, 1.0);
+      float pH = max((uPanelUv.w - uPanelUv.y) * uFullRes.y, 1.0);
+      float pAspect = pW / pH;
+      vec2 p = vec2(vUv.x * pAspect, vUv.y);
+
+      vec2 a, b;
+      float halfW;
+      if (uIsPortrait > 0.5) {
+        if (uReverse < 0.5) {
+          a = vec2(-0.06 * pAspect, 0.48);
+          b = vec2( 1.06 * pAspect, 0.52);
+        } else {
+          a = vec2( 1.06 * pAspect, 0.52);
+          b = vec2(-0.06 * pAspect, 0.48);
+        }
+        halfW = 0.62;
+      } else {
+        if (uReverse < 0.5) {
+          a = vec2(0.46 * pAspect, -0.05);
+          b = vec2(0.54 * pAspect,  1.05);
+        } else {
+          a = vec2(0.54 * pAspect,  1.05);
+          b = vec2(0.46 * pAspect, -0.05);
+        }
+        halfW = 0.62 * pAspect;
+      }
+
+      vec3 s = evalPolyStroke(p, a, b, halfW, e, 0.28, uReverse < 0.5 ? 2.1 : 4.7);
+      float rev = max(s.x, smoothstep(0.92, 0.99, e));
+
+      vec3 col;
+      if (rev <= 0.001) {
+        col = texture2D(uFrom, coverUv(fullUv, uFullRes, uFromRes)).rgb;
+      } else if (rev >= 0.999) {
+        col = texture2D(uTo, coverUv(fullUv, uFullRes, uToRes)).rgb;
+      } else {
+        vec3 colFrom = texture2D(uFrom, coverUv(fullUv, uFullRes, uFromRes)).rgb;
+        vec3 colTo   = texture2D(uTo,   coverUv(fullUv, uFullRes, uToRes)).rgb;
+        col = mix(colFrom, colTo, rev);
+      }
+
+      if (s.y > 0.001) col = mix(col, inkToneColor(s.z), s.y * 0.92);
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  /* ==========================================================================
+   * WebGL1 Context Wrapper (preserveDrawingBuffer:false for zero-copy swap)
+   * ========================================================================== */
+
+  function createGLRenderer(canvas, programDefs) {
+    const gl = canvas.getContext('webgl', {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      premultipliedAlpha: false,
+      preserveDrawingBuffer: false,
+      powerPreference: 'high-performance'
+    });
+    if (!gl) return null;
+
+    function compile(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    }
+
+    const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
+    const quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+    const programs = {};
+    for (const [name, fsrc] of Object.entries(programDefs)) {
+      const fs = compile(gl.FRAGMENT_SHADER, fsrc);
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      const aPos = gl.getAttribLocation(prog, 'aPos');
+      const uniforms = {};
+      const uCount = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+      for (let i = 0; i < uCount; i++) {
+        const info = gl.getActiveUniform(prog, i);
+        if (info) uniforms[info.name] = gl.getUniformLocation(prog, info.name);
+      }
+      programs[name] = { prog, aPos, uniforms };
+    }
+
+    const textures = new Map();
+    let uploadedSizeKey = '';
+
+    function uploadTexture(key, source) {
+      let entry = textures.get(key);
+      if (!entry) {
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        entry = { tex, w: 1, h: 1 };
+        textures.set(key, entry);
+      } else {
+        gl.bindTexture(gl.TEXTURE_2D, entry.tex);
+      }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      entry.w = source.naturalWidth || source.width || 1;
+      entry.h = source.naturalHeight || source.height || 1;
+      return entry;
+    }
+
+    function ensureSizeTextures(sizeKey) {
+      if (uploadedSizeKey === sizeKey) return;
+      for (let i = 0; i < ASSET_KEYS.length; i++) {
+        const k = ASSET_KEYS[i];
+        const a = getAsset(k, sizeKey);
+        if (a && a.loaded && a.source) uploadTexture(k, a.source);
+      }
+      uploadedSizeKey = sizeKey;
+    }
+
+    function resize(cssW, cssH, maxEdge) {
+      const targetScale = Math.min(0.65, maxEdge / Math.max(cssW, cssH, 1));
+      const bw = Math.max(2, Math.round(cssW * targetScale));
+      const bh = Math.max(2, Math.round(cssH * targetScale));
+      if (canvas.width !== bw || canvas.height !== bh) {
+        canvas.width = bw;
+        canvas.height = bh;
+      }
+      gl.viewport(0, 0, bw, bh);
+    }
+
+    let activeProg = null;
+    function use(name) {
+      const p = programs[name];
+      if (activeProg !== p) {
+        gl.useProgram(p.prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.enableVertexAttribArray(p.aPos);
+        gl.vertexAttribPointer(p.aPos, 2, gl.FLOAT, false, 0, 0);
+        activeProg = p;
+      }
+      return p.uniforms;
+    }
+
+    function bindTex(unit, key) {
+      const entry = textures.get(key);
+      if (!entry) return null;
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, entry.tex);
+      return entry;
+    }
+
+    function drawQuad() {
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    return { gl, ensureSizeTextures, resize, use, bindTex, drawQuad, textures };
+  }
+
+  const fullGL = createGLRenderer(fullCanvas, {
+    seal: SEAL_FRAG_SRC,
+    inkbleed: INKBLEED_FRAG_SRC,
+    tabs: TABS_FRAG_SRC
+  });
+
+  const panelGL = createGLRenderer(panelCanvas, {
+    brush: BRUSH_FRAG_SRC
+  });
+
+  // Precomputed geometry metrics (zero layout reads during playback)
+  const geom = {
+    vw: window.innerWidth,
+    vh: window.innerHeight,
+    view3dUv: [0.16, 0.13, 0.44, 0.90],
+    panelUv: [0.60, 0.14, 0.99, 0.98],
+    haircutPanelUv: [0.60, 0.14, 0.99, 0.98],
+    haircutPanelPx: { x: 0, y: 0, w: 100, h: 100 },
+    dropCenter: [0.30, 0.48],
+    headAnchor: [0.305, 0.305],
+    headTarget: [0.305, 0.440],
+    headZoom: 2.25,
+    isPortrait: 0
+  };
+
+  function updateLayoutGeometry() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    currentSize = detectSize(vw, vh);
+    document.body.className = 'size-' + currentSize;
+    metaSizeEl.textContent = currentSize;
+
+    const layout = LAYOUTS[currentSize];
+    const tf = getCoverTransform(vw, vh, layout.baseW, layout.baseH);
+
+    const v3 = mapRect(layout.view3d, tf);
+    const pn = mapRect(layout.panel, tf);
+    const hp = mapRect(layout.haircutPanel, tf);
+    const mb = mapRect(layout.menuBox, tf);
+
+    geom.vw = vw;
+    geom.vh = vh;
+    geom.view3dUv[0] = clamp01(v3.x / vw);
+    geom.view3dUv[1] = clamp01(v3.y / vh);
+    geom.view3dUv[2] = clamp01((v3.x + v3.w) / vw);
+    geom.view3dUv[3] = clamp01((v3.y + v3.h) / vh);
+
+    geom.panelUv[0] = clamp01(pn.x / vw);
+    geom.panelUv[1] = clamp01(pn.y / vh);
+    geom.panelUv[2] = clamp01((pn.x + pn.w) / vw);
+    geom.panelUv[3] = clamp01((pn.y + pn.h) / vh);
+
+    geom.haircutPanelUv[0] = clamp01(hp.x / vw);
+    geom.haircutPanelUv[1] = clamp01(hp.y / vh);
+    geom.haircutPanelUv[2] = clamp01((hp.x + hp.w) / vw);
+    geom.haircutPanelUv[3] = clamp01((hp.y + hp.h) / vh);
+
+    geom.haircutPanelPx.x = Math.round(hp.x);
+    geom.haircutPanelPx.y = Math.round(hp.y);
+    geom.haircutPanelPx.w = Math.max(4, Math.round(hp.w));
+    geom.haircutPanelPx.h = Math.max(4, Math.round(hp.h));
+
+    geom.dropCenter[0] = (geom.view3dUv[0] + geom.view3dUv[2]) * 0.5;
+    geom.dropCenter[1] = (geom.view3dUv[1] + geom.view3dUv[3]) * 0.48;
+
+    geom.headAnchor[0] = (tf.ox + layout.headAnchor[0] * layout.baseW * tf.scale) / vw;
+    geom.headAnchor[1] = (tf.oy + layout.headAnchor[1] * layout.baseH * tf.scale) / vh;
+    geom.headTarget[0] = (tf.ox + layout.headTarget[0] * layout.baseW * tf.scale) / vw;
+    geom.headTarget[1] = (tf.oy + layout.headTarget[1] * layout.baseH * tf.scale) / vh;
+    geom.headZoom = layout.headZoom;
+    geom.isPortrait = layout.isPortrait ? 1.0 : 0.0;
+
+    panelClipEl.style.left = geom.haircutPanelPx.x + 'px';
+    panelClipEl.style.top = geom.haircutPanelPx.y + 'px';
+    panelClipEl.style.width = geom.haircutPanelPx.w + 'px';
+    panelClipEl.style.height = geom.haircutPanelPx.h + 'px';
+
+    menuItemsLayer.style.left = Math.round(mb.x) + 'px';
+    menuItemsLayer.style.top = Math.round(mb.y) + 'px';
+    menuItemsLayer.style.width = Math.max(4, Math.round(mb.w)) + 'px';
+    menuItemsLayer.style.height = Math.max(4, Math.round(mb.h)) + 'px';
+
+    if (fullGL) fullGL.resize(vw, vh, FULL_MAX_EDGE);
+    if (panelGL) panelGL.resize(geom.haircutPanelPx.w, geom.haircutPanelPx.h, PANEL_MAX_EDGE);
+  }
+
+  // Force full SwiftShader pipeline JIT + texture sampling + framebuffer allocation BEFORE playback
+  let gpuWarmedFor = '';
+
+  function warmAllGPU(sizeKey) {
+    const warmKey = `${sizeKey}_${geom.vw}x${geom.vh}`;
+    if (gpuWarmedFor === warmKey) return;
+    gpuWarmedFor = warmKey;
+
+    if (fullGL) {
+      fullGL.resize(geom.vw, geom.vh, FULL_MAX_EDGE);
+      fullGL.ensureSizeTextures(sizeKey);
+      // Warm every shader program & every branch (drop, strokes 1-3, pink flecks, ink retract, tabs)
+      drawFullShader('seal', 'menu', 'creator', 0.15);
+      drawFullShader('seal', 'menu', 'creator', 0.40);
+      drawFullShader('seal', 'menu', 'creator', 0.90);
+      drawFullShader('inkbleed', 'creator', 'menu', 0.25);
+      drawFullShader('inkbleed', 'creator', 'menu', 0.55);
+      drawFullShader('tabs', 'creator', 'creator_head', 0.50);
+      fullGL.gl.finish();
+    }
+    if (panelGL) {
+      panelGL.resize(geom.haircutPanelPx.w, geom.haircutPanelPx.h, PANEL_MAX_EDGE);
+      panelGL.ensureSizeTextures(sizeKey);
+      drawBrushShader('creator_head', 'haircut', 0.50, 0.0);
+      drawBrushShader('haircut', 'creator_head', 0.50, 1.0);
+      panelGL.gl.finish();
+    }
+  }
+
+  /* ==========================================================================
+   * Deterministic Unified Rendering Path (shared by seek() and play())
+   * ========================================================================== */
+
+  function drawFullShader(progName, fromKey, toKey, t) {
+    if (!fullGL) return;
+    const gl = fullGL.gl;
+    const u = fullGL.use(progName);
+    const tFrom = fullGL.bindTex(0, fromKey);
+    const tTo = fullGL.bindTex(1, toKey);
+    if (!tFrom || !tTo) return;
+
+    gl.uniform1i(u.uFrom, 0);
+    gl.uniform1i(u.uTo, 1);
+    gl.uniform2f(u.uRes, geom.vw, geom.vh);
+    gl.uniform2f(u.uFromRes, tFrom.w, tFrom.h);
+    gl.uniform2f(u.uToRes, tTo.w, tTo.h);
+    gl.uniform1f(u.uProgress, t);
+
+    if (u.uDropCenter) gl.uniform2f(u.uDropCenter, geom.dropCenter[0], geom.dropCenter[1]);
+    if (u.uView3d) gl.uniform4f(u.uView3d, geom.view3dUv[0], geom.view3dUv[1], geom.view3dUv[2], geom.view3dUv[3]);
+    if (u.uPanel) gl.uniform4f(u.uPanel, geom.panelUv[0], geom.panelUv[1], geom.panelUv[2], geom.panelUv[3]);
+    if (u.uHeadAnchor) gl.uniform2f(u.uHeadAnchor, geom.headAnchor[0], geom.headAnchor[1]);
+    if (u.uHeadTarget) gl.uniform2f(u.uHeadTarget, geom.headTarget[0], geom.headTarget[1]);
+    if (u.uHeadZoom) gl.uniform1f(u.uHeadZoom, geom.headZoom);
+    if (u.uIsPortrait) gl.uniform1f(u.uIsPortrait, geom.isPortrait);
+
+    fullGL.drawQuad();
+  }
+
+  function drawBrushShader(fromKey, toKey, t, reverseFlag) {
+    if (!panelGL) return;
+    const gl = panelGL.gl;
+    const u = panelGL.use('brush');
+    const tFrom = panelGL.bindTex(0, fromKey);
+    const tTo = panelGL.bindTex(1, toKey);
+    if (!tFrom || !tTo) return;
+
+    gl.uniform1i(u.uFrom, 0);
+    gl.uniform1i(u.uTo, 1);
+    gl.uniform2f(u.uFullRes, geom.vw, geom.vh);
+    gl.uniform2f(u.uFromRes, tFrom.w, tFrom.h);
+    gl.uniform2f(u.uToRes, tTo.w, tTo.h);
+    gl.uniform4f(u.uPanelUv, geom.haircutPanelUv[0], geom.haircutPanelUv[1], geom.haircutPanelUv[2], geom.haircutPanelUv[3]);
+    gl.uniform1f(u.uProgress, t);
+    gl.uniform1f(u.uReverse, reverseFlag);
+    gl.uniform1f(u.uIsPortrait, geom.isPortrait);
+
+    panelGL.drawQuad();
+  }
+
+  // Track visible flags to avoid redundant DOM style writes during playback
+  const vis = {
+    full: false,
+    panel: false,
+    reduced: false,
+    menu: false,
+    bgTo: false
+  };
+
+  function setLayerVis(full, panel, reduced, menu, bgTo) {
+    if (vis.full !== full) { fullCanvas.style.opacity = full ? '1' : '0'; vis.full = full; }
+    if (vis.panel !== panel) { panelClipEl.style.opacity = panel ? '1' : '0'; vis.panel = panel; }
+    if (vis.reduced !== reduced) { reducedVeilEl.style.opacity = reduced ? '1' : '0'; vis.reduced = reduced; }
+    if (vis.menu !== menu) {
+      menuPatchCanvas.style.display = menu ? 'block' : 'none';
+      menuItemsLayer.style.display = menu ? 'block' : 'none';
+      vis.menu = menu;
+    }
+    if (vis.bgTo !== bgTo) { bgToEl.style.opacity = bgTo ? '1' : '0'; vis.bgTo = bgTo; }
+  }
+
+  function bindEndpointsFor(name) {
+    const meta = TRANSITION_META[name];
+    if (!meta) return;
+    setImgFromAsset(bgFromEl, getAsset(meta.from, currentSize));
+    setImgFromAsset(bgToEl, getAsset(meta.to, currentSize));
+  }
+
+  function renderMenuItems(t, reduced) {
+    setLayerVis(false, false, false, true, false);
+    if (reduced) {
+      const a = String(clamp01(t));
+      menuCardEl.style.opacity = a;
+      for (let i = 0; i < menuEntryEls.length; i++) {
+        menuEntryEls[i].style.opacity = a;
+        menuEntryEls[i].style.transform = 'translate3d(0,0,0)';
+      }
+      return;
+    }
+
+    const elapsed = t * DURATIONS.menu_items;
+    const cardA = easeOutCubic(clamp01(elapsed / 260));
+    menuCardEl.style.opacity = String(cardA);
+
+    for (let i = 0; i < menuEntryEls.length; i++) {
+      const local = clamp01((elapsed - i * 60) / 300);
+      const e = easeOutCubic(local);
+      menuEntryEls[i].style.opacity = String(e);
+      menuEntryEls[i].style.transform = `translate3d(0, ${(1 - e) * 6}px, 0)`;
+    }
+  }
+
+  function renderReducedMotion(name, t) {
+    if (name === 'menu_items') {
+      renderMenuItems(t, true);
+      return;
+    }
+    if (t <= 0.0005) {
+      setLayerVis(false, false, false, false, false);
+      return;
+    }
+    if (t >= 0.9995) {
+      setLayerVis(false, false, false, false, true);
+      return;
+    }
+    if (t < 0.5) {
+      setLayerVis(false, false, true, false, false);
+      reducedVeilEl.style.opacity = String(clamp01(t * 2.0));
+    } else {
+      setLayerVis(false, false, true, false, true);
+      reducedVeilEl.style.opacity = String(clamp01((1.0 - t) * 2.0));
+    }
+  }
+
+  function renderTransitionFrame(name, t) {
+    t = clamp01(t);
+    const meta = TRANSITION_META[name];
+    if (!meta) return;
+
+    if (prefersReduced) {
+      renderReducedMotion(name, t);
+      return;
+    }
+
+    if (name === 'menu_items') {
+      renderMenuItems(t, false);
+      return;
+    }
+
+    if (t <= 0.0005) {
+      setLayerVis(false, false, false, false, false);
+      return;
+    }
+    if (t >= 0.9995) {
+      setLayerVis(false, false, false, false, true);
+      return;
+    }
+
+    if (name === 'brush_in' || name === 'brush_out') {
+      setLayerVis(false, true, false, false, false);
+      drawBrushShader(meta.from, meta.to, t, name === 'brush_out' ? 1.0 : 0.0);
+      return;
+    }
+
+    setLayerVis(true, false, false, false, false);
+    drawFullShader(name, meta.from, meta.to, t);
+  }
+
+  /* ==========================================================================
+   * Playback Engine (Wall-clock driven, strict hard deadline, zero alloc/frame)
+   * ========================================================================== */
+
+  const frameStatsMap = {};
+  TRANSITION_NAMES.forEach((n) => { frameStatsMap[n] = []; });
+
+  const state = {
+    activeName: 'seal',
+    playing: false,
+    looping: false,
+    rafId: 0,
+    deadlineId: 0,
+    loopTimerId: 0,
+    startTime: 0,
+    duration: 800,
+    lastFrameTime: 0,
+    playToken: 0,
+    resolvePlay: null
+  };
+
+  function setShield(active) {
+    if (active) inputShield.classList.add('blocking');
+    else inputShield.classList.remove('blocking');
+  }
+
+  function updateToolbarActive(name) {
+    for (let i = 0; i < trButtons.length; i++) {
+      const btn = trButtons[i];
+      if (btn.dataset.tr === name) btn.classList.add('active');
+      else btn.classList.remove('active');
+    }
+  }
+
+  function cancelTimers() {
+    if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = 0; }
+    if (state.deadlineId) { clearTimeout(state.deadlineId); state.deadlineId = 0; }
+    if (state.loopTimerId) { clearTimeout(state.loopTimerId); state.loopTimerId = 0; }
+  }
+
+  function stopAll() {
+    state.playToken++;
+    cancelTimers();
+    const pending = state.resolvePlay;
+    state.resolvePlay = null;
+    state.playing = false;
+    state.looping = false;
+    setShield(false);
+    metaStateEl.textContent = '已停止';
+    if (pending) {
+      const elapsed = state.startTime ? (performance.now() - state.startTime) : 0;
+      window.__tr.lastPlayMs = Math.round(elapsed);
+      pending(elapsed);
+    }
+  }
+
+  function runSingleForward(name, onDone) {
+    const token = ++state.playToken;
+    cancelTimers();
+
+    const dur = prefersReduced ? REDUCED_TOTAL_MS : (DURATIONS[name] || 400);
+    state.activeName = name;
+    state.playing = true;
+    state.duration = dur;
+    updateToolbarActive(name);
+    setShield(true);
+    metaStateEl.textContent = `${name} 播放中`;
+
+    bindEndpointsFor(name);
+    if (name === 'menu_items') buildMenuPaperPatch(currentSize);
+
+    const intervals = [];
+    frameStatsMap[name] = intervals;
+
+    const t0 = performance.now();
+    state.startTime = t0;
+    state.lastFrameTime = t0;
+
+    let finished = false;
+    function finishNow(skipped) {
+      if (finished || token !== state.playToken) return;
+      finished = true;
+      cancelTimers();
+      state.playing = false;
+      setShield(false);
+
+      renderTransitionFrame(name, 1.0);
+
+      const elapsed = performance.now() - t0;
+      window.__tr.lastPlayMs = Math.round(elapsed);
+      metaStateEl.textContent = skipped ? `${name} 已跳过` : `${name} (100%)`;
+
+      const pending = state.resolvePlay;
+      state.resolvePlay = null;
+      if (pending) pending(elapsed);
+      if (onDone) onDone(elapsed);
+    }
+
+    state.deadlineId = setTimeout(() => finishNow(false), dur);
+    renderTransitionFrame(name, 0.0);
+
+    function step() {
+      if (finished || token !== state.playToken) return;
+      const cur = performance.now();
+      const dt = cur - state.lastFrameTime;
+      if (dt > 0) intervals.push(dt);
+      state.lastFrameTime = cur;
+
+      const elapsed = cur - t0;
+      if (elapsed >= dur - 3) {
+        finishNow(false);
+        return;
+      }
+      renderTransitionFrame(name, elapsed / dur);
+      state.rafId = requestAnimationFrame(step);
+    }
+
+    state.rafId = requestAnimationFrame(step);
+    return finishNow;
+  }
+
+  let activeFinishFn = null;
+
+  function playOnce(name) {
+    if (!TRANSITION_META[name]) name = 'seal';
+    if (state.resolvePlay) {
+      const prev = state.resolvePlay;
+      state.resolvePlay = null;
+      prev(0);
+    }
+    state.looping = false;
+    return new Promise((resolve) => {
+      state.resolvePlay = resolve;
+      activeFinishFn = runSingleForward(name, null);
+    });
+  }
+
+  function startLoop(name) {
+    if (!TRANSITION_META[name]) name = 'seal';
+    stopAll();
+    state.looping = true;
+    state.activeName = name;
+    updateToolbarActive(name);
+
+    function cycle() {
+      if (!state.looping) return;
+      activeFinishFn = runSingleForward(name, () => {
+        if (!state.looping) return;
+        metaStateEl.textContent = `${name} 停留`;
+        state.loopTimerId = setTimeout(() => {
+          if (!state.looping) return;
+          renderTransitionFrame(name, 0.0);
+          metaStateEl.textContent = `${name} 重置`;
+          state.loopTimerId = setTimeout(cycle, LOOP_RESET_MS);
+        }, LOOP_HOLD_MS);
+      });
+    }
+    cycle();
+  }
+
+  function skipCurrent() {
+    if (!state.playing) return;
+    if (activeFinishFn) activeFinishFn(true);
+  }
+
+  function seekTo(name, t) {
+    if (!TRANSITION_META[name]) return;
+    stopAll();
+    state.activeName = name;
+    updateToolbarActive(name);
+    bindEndpointsFor(name);
+    if (name === 'menu_items') buildMenuPaperPatch(currentSize);
+    if (fullGL) fullGL.ensureSizeTextures(currentSize);
+    if (panelGL) panelGL.ensureSizeTextures(currentSize);
+    renderTransitionFrame(name, clamp01(Number(t) || 0));
+    metaStateEl.textContent = `${name} (${Math.round(clamp01(Number(t) || 0) * 100)}%)`;
+  }
+
+  /* ==========================================================================
+   * Event Wiring
+   * ========================================================================== */
+
+  inputShield.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    skipCurrent();
+  });
+
+  btnExpand.addEventListener('click', () => {
+    reviewDock.classList.remove('collapsed');
+  });
+
+  btnCollapse.addEventListener('click', () => {
+    reviewDock.classList.add('collapsed');
+  });
+
+  trButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      startLoop(btn.dataset.tr);
+    });
+  });
+
+  btnOnce.addEventListener('click', () => {
+    playOnce(state.activeName || 'seal');
+  });
+
+  btnStop.addEventListener('click', () => {
+    stopAll();
+  });
+
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const prevSize = currentSize;
+      updateLayoutGeometry();
+      preloadSize(currentSize).then(() => {
+        buildMenuPaperPatch(currentSize);
+        warmAllGPU(currentSize);
+        if (!state.playing && prevSize !== currentSize) {
+          bindEndpointsFor(state.activeName);
+          renderTransitionFrame(state.activeName, 0.0);
+        }
+      });
+    }, 80);
+  });
+
+  /* ==========================================================================
+   * Initialization & Public window.__tr API
+   * ========================================================================== */
+
+  updateLayoutGeometry();
+
+  const readyPromise = preloadSize(currentSize).then(() => {
+    buildMenuPaperPatch(currentSize);
+    warmAllGPU(currentSize);
+    bindEndpointsFor('seal');
+    renderTransitionFrame('seal', 0.0);
+    metaStateEl.textContent = '就绪';
+    return new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => resolve(true));
+      });
+    });
+  });
+
+  function prepare(name) {
+    return readyPromise.then(() => {
+      updateLayoutGeometry();
+      return preloadSize(currentSize);
+    }).then(() => {
+      buildMenuPaperPatch(currentSize);
+      warmAllGPU(currentSize);
+      if (name && TRANSITION_META[name]) {
+        bindEndpointsFor(name);
+        setLayerVis(false, false, false, false, false);
+        // Perform one explicit pre-warm draw for the requested transition so its exact
+        // program + texture pair is hot in SwiftShader before playP begins
+        const meta = TRANSITION_META[name];
+        if (name === 'brush_in' || name === 'brush_out') {
+          drawBrushShader(meta.from, meta.to, 0.5, name === 'brush_out' ? 1.0 : 0.0);
+          if (panelGL) panelGL.gl.finish();
+        } else if (name !== 'menu_items') {
+          drawFullShader(name, meta.from, meta.to, 0.5);
+          if (fullGL) fullGL.gl.finish();
+        }
+      }
+      return new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => resolve(true));
+        });
+      });
+    });
+  }
+
+  window.__tr = {
+    names: TRANSITION_NAMES.slice(),
+    meta: TRANSITION_META,
+    ready: readyPromise,
+    prepare: prepare,
+    play: function (name) {
+      playOnce(name);
+    },
+    playP: function (name) {
+      return playOnce(name);
+    },
+    seek: function (name, t) {
+      seekTo(name, t);
+    },
+    stop: function () {
+      stopAll();
+    },
+    frameStats: function (name) {
+      const key = name || state.activeName;
+      return (frameStatsMap[key] || []).map((v) => Number(v.toFixed(2)));
+    },
+    lastPlayMs: 0
+  };
+})();
+</script>
+</body>
+</html>
